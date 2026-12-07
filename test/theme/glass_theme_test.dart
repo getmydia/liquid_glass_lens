@@ -9,7 +9,9 @@ import 'package:liquid_glass_lens/src/kit/glass_icon_button.dart';
 import 'package:liquid_glass_lens/src/kit/glass_popover.dart';
 import 'package:liquid_glass_lens/src/kit/glass_sheet.dart';
 import 'package:liquid_glass_lens/src/kit/glass_slider.dart';
+import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
 import 'package:liquid_glass_lens/src/theme/glass_theme.dart';
+import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 
 const _red = Color(0xFFFF0000);
 const _blue = Color(0xFF0000FF);
@@ -55,6 +57,121 @@ void main() {
     expect(t.resolvedButtonHeight, 40);
     expect(t.resolvedProminentButtonHeight, 44);
     expect(t.resolvedFontFamily, 'Outfit');
+    expect(t.resolvedOnGlass, const Color(0xFFFFFFFF));
+    expect(t.resolvedProminentFill, const Color(0xFFFFFFFF));
+  });
+
+  test('onGlass and prominentFill go through copyWith, lerp and ==', () {
+    const a = GlassTheme(onGlass: _red, prominentFill: _red);
+    const b = GlassTheme(onGlass: _blue, prominentFill: _blue);
+    final copy = const GlassTheme().copyWith(
+      onGlass: _red,
+      prominentFill: _red,
+    );
+    expect(copy, a);
+    expect(copy.hashCode, a.hashCode);
+    expect(a, isNot(b));
+    expect(const GlassTheme(onGlass: _red), isNot(const GlassTheme()));
+    expect(const GlassTheme(prominentFill: _red), isNot(const GlassTheme()));
+    final mid = a.lerp(b, 0.5);
+    expect(mid.resolvedOnGlass, Color.lerp(_red, _blue, 0.5));
+    expect(mid.resolvedProminentFill, Color.lerp(_red, _blue, 0.5));
+  });
+
+  group('a custom onGlass and prominentFill reach the kit', () {
+    const custom = GlassTheme(onGlass: _red, prominentFill: _blue);
+    Widget host(Widget child, {required bool liquid}) => MaterialApp(
+      theme: ThemeData(
+        brightness: Brightness.dark,
+        extensions: [
+          GlassStyle(liquid: liquid),
+          custom,
+        ],
+      ),
+      home: Scaffold(body: Center(child: child)),
+    );
+
+    testWidgets('liquid GlassButton label and icon', (tester) async {
+      await tester.pumpWidget(
+        host(
+          GlassButton(label: 'Go', icon: Icons.add, onPressed: () {}),
+          liquid: true,
+        ),
+      );
+      expect(tester.widget<Text>(find.text('Go')).style!.color, _red);
+      expect(tester.widget<Icon>(find.byIcon(Icons.add)).color, _red);
+    });
+
+    testWidgets('a disabled liquid GlassButton keeps foregroundDisabled', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(const GlassButton(label: 'Go', onPressed: null), liquid: true),
+      );
+      expect(
+        tester.widget<Text>(find.text('Go')).style!.color,
+        GlassTheme.defaultForegroundDisabled,
+      );
+    });
+
+    testWidgets('liquid selected GlassChip fill', (tester) async {
+      await tester.pumpWidget(
+        host(
+          GlassChip(
+            label: const Text('Sort'),
+            selected: true,
+            onSelected: (_) {},
+          ),
+          liquid: true,
+        ),
+      );
+      final surface = tester.widget<GlassSurface>(find.byType(GlassSurface));
+      expect(
+        surface.fillColor,
+        _blue.withValues(alpha: GlassTokens.prominentTintOpacity),
+      );
+    });
+
+    testWidgets('frosted selected GlassChip fill', (tester) async {
+      await tester.pumpWidget(
+        host(
+          GlassChip(
+            label: const Text('Sort'),
+            selected: true,
+            onSelected: (_) {},
+          ),
+          liquid: false,
+        ),
+      );
+      expect(
+        tester.widget<ChoiceChip>(find.byType(ChoiceChip)).selectedColor,
+        _blue,
+      );
+    });
+
+    testWidgets('GlassDialog primary action fill', (tester) async {
+      const ok = Key('ok');
+      await tester.pumpWidget(
+        host(
+          GlassDialog(
+            title: const Text('Dialog'),
+            actions: [
+              TextButton(onPressed: () {}, child: const Text('Cancel')),
+              TextButton(key: ok, onPressed: () {}, child: const Text('OK')),
+            ],
+          ),
+          liquid: false,
+        ),
+      );
+      final fill = tester
+          .widget<Material>(
+            find
+                .descendant(of: find.byKey(ok), matching: find.byType(Material))
+                .first,
+          )
+          .color;
+      expect(fill, _blue);
+    });
   });
 
   testWidgets('the default ambient tint is the background and surface', (

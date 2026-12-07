@@ -421,7 +421,7 @@ class _GlassDialogState extends State<GlassDialog> {
           ? enabledOnly(
               destructive
                   ? theme.resolvedError.withValues(alpha: 0.16)
-                  : Colors.white,
+                  : theme.resolvedProminentFill,
             )
           : null,
       foregroundColor: primary

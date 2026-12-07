@@ -57,6 +57,8 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
     this.hairline,
     this.hairlineSubtle,
     this.error,
+    this.onGlass,
+    this.prominentFill,
     this.controlRadius,
     this.modalRadius,
     this.buttonHeight,
@@ -106,6 +108,12 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
   /// The default [error].
   static const Color defaultError = Color(0xFFF04D4D);
 
+  /// The default [onGlass].
+  static const Color defaultOnGlass = Color(0xFFFFFFFF);
+
+  /// The default [prominentFill].
+  static const Color defaultProminentFill = Color(0xFFFFFFFF);
+
   /// The default [controlRadius].
   static const double defaultControlRadius = 10;
 
@@ -133,8 +141,8 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
   /// Focus sides and the Frosted dialog's icon.
   final Color? accent;
 
-  /// The app ground; also the label colour on a white selected chip or
-  /// prominent dialog action.
+  /// The app ground; also the label colour on [prominentFill] (a selected
+  /// chip, a dialog's primary action).
   final Color? background;
 
   /// The surface tinted glass fills with, unless [ambientTintOf] says
@@ -158,6 +166,15 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
 
   /// Destructive dialog actions.
   final Color? error;
+
+  /// The label of an enabled `GlassButton` on Liquid Glass. Default white;
+  /// set it dark for a light theme.
+  final Color? onGlass;
+
+  /// The fill of a selected `GlassChip` (prominent glass on Liquid Glass,
+  /// the chip colour when Frosted) and of a dialog's primary action. Labels
+  /// on it take [background]. Default white.
+  final Color? prominentFill;
 
   /// Corner radius of Frosted buttons and dialog actions.
   final double? controlRadius;
@@ -207,6 +224,8 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
   Color get resolvedHairline => hairline ?? defaultHairline;
   Color get resolvedHairlineSubtle => hairlineSubtle ?? defaultHairlineSubtle;
   Color get resolvedError => error ?? defaultError;
+  Color get resolvedOnGlass => onGlass ?? defaultOnGlass;
+  Color get resolvedProminentFill => prominentFill ?? defaultProminentFill;
   double get resolvedControlRadius => controlRadius ?? defaultControlRadius;
   double get resolvedModalRadius => modalRadius ?? defaultModalRadius;
   double get resolvedButtonHeight => buttonHeight ?? defaultButtonHeight;
@@ -252,6 +271,8 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
     Color? hairline,
     Color? hairlineSubtle,
     Color? error,
+    Color? onGlass,
+    Color? prominentFill,
     double? controlRadius,
     double? modalRadius,
     double? buttonHeight,
@@ -274,6 +295,8 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
     hairline: hairline ?? this.hairline,
     hairlineSubtle: hairlineSubtle ?? this.hairlineSubtle,
     error: error ?? this.error,
+    onGlass: onGlass ?? this.onGlass,
+    prominentFill: prominentFill ?? this.prominentFill,
     controlRadius: controlRadius ?? this.controlRadius,
     modalRadius: modalRadius ?? this.modalRadius,
     buttonHeight: buttonHeight ?? this.buttonHeight,
@@ -312,6 +335,8 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
       hairline: c(resolvedHairline, other.resolvedHairline),
       hairlineSubtle: c(resolvedHairlineSubtle, other.resolvedHairlineSubtle),
       error: c(resolvedError, other.resolvedError),
+      onGlass: c(resolvedOnGlass, other.resolvedOnGlass),
+      prominentFill: c(resolvedProminentFill, other.resolvedProminentFill),
       controlRadius: d(resolvedControlRadius, other.resolvedControlRadius),
       modalRadius: d(resolvedModalRadius, other.resolvedModalRadius),
       buttonHeight: d(resolvedButtonHeight, other.resolvedButtonHeight),
@@ -342,6 +367,8 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
       other.hairline == hairline &&
       other.hairlineSubtle == hairlineSubtle &&
       other.error == error &&
+      other.onGlass == onGlass &&
+      other.prominentFill == prominentFill &&
       other.controlRadius == controlRadius &&
       other.modalRadius == modalRadius &&
       other.buttonHeight == buttonHeight &&
@@ -366,6 +393,8 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
     hairline,
     hairlineSubtle,
     error,
+    onGlass,
+    prominentFill,
     controlRadius,
     modalRadius,
     buttonHeight,

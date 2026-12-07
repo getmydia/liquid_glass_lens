@@ -7,8 +7,9 @@ import 'package:liquid_glass_lens/src/render/glass_hit_target.dart';
 import 'package:liquid_glass_lens/src/render/glass_interaction.dart';
 import 'package:liquid_glass_lens/src/theme/glass_theme.dart';
 
-/// A toolbar chip (sort, filter) on Liquid Glass: a glass capsule, white
-/// prominent glass when selected. Elsewhere it is the [ChoiceChip] (or
+/// A toolbar chip (sort, filter) on Liquid Glass: a glass capsule,
+/// prominent glass in [GlassTheme.prominentFill] (white by default) when
+/// selected. Elsewhere it is the [ChoiceChip] (or
 /// [FilterChip] with [multiSelect]) the row used before.
 ///
 /// Put a row of these in a `BackdropGroup`: the chips pass `grouped: true`
@@ -72,7 +73,7 @@ class GlassChip extends StatelessWidget {
               shape: shape,
               side: side,
               backgroundColor: Colors.transparent,
-              selectedColor: Colors.white,
+              selectedColor: theme.resolvedProminentFill,
               labelStyle: labelStyle,
               iconTheme: IconThemeData(color: foreground),
               visualDensity: VisualDensity.compact,
@@ -88,7 +89,7 @@ class GlassChip extends StatelessWidget {
               shape: shape,
               side: side,
               backgroundColor: Colors.transparent,
-              selectedColor: Colors.white,
+              selectedColor: theme.resolvedProminentFill,
               labelStyle: labelStyle,
               iconTheme: IconThemeData(color: foreground),
               visualDensity: VisualDensity.compact,
@@ -126,7 +127,7 @@ class GlassChip extends StatelessWidget {
           enabled: onSelected != null,
           child: GlassSurface.control(
             borderRadius: radius,
-            prominentColor: selected ? Colors.white : null,
+            prominentColor: selected ? theme.resolvedProminentFill : null,
             grouped: BackdropGroup.of(context) != null,
             child: Material(
               type: MaterialType.transparency,

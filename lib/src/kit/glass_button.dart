@@ -105,7 +105,7 @@ class GlassButton extends StatelessWidget {
     final radius = BorderRadius.circular(glassHeight / 2);
     final foreground = onPressed == null
         ? theme.resolvedForegroundDisabled
-        : Colors.white;
+        : theme.resolvedOnGlass;
     final glass = GlassInteraction(
       enabled: onPressed != null,
       child: GlassSurface.control(
