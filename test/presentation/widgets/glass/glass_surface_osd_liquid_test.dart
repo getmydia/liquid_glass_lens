@@ -7,6 +7,7 @@ import '../../../test_utils/mydia/depth_tokens.dart';
 
 import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/a11y/glass_accessibility.dart';
+import 'package:liquid_glass_lens/src/core/glass_style.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_support.dart';
 import 'package:liquid_glass_lens/src/render/dry_liquid_glass.dart';
@@ -67,9 +68,19 @@ Widget _host(
   theme: glassTestTheme(liquid: liquid),
   home: GlassAccessibilityScope(
     value: access,
-    child: OsdGlassScope(
-      surfaceOutput: surfaceOutput,
-      child: Scaffold(body: Center(child: surface)),
+    // The app resolves the mode and mounts it; the package no longer does.
+    child: Builder(
+      builder: (context) => OsdGlassScope(
+        mode: resolveOsdGlassMode(
+          liquidStyle: GlassStyle.of(context),
+          isWeb: kIsWeb,
+          platform: defaultTargetPlatform,
+          reduceTransparency: access.reduceTransparency,
+          shaderAvailable: LiquidGlassSupport.available,
+          surfaceOutput: surfaceOutput,
+        ),
+        child: Scaffold(body: Center(child: surface)),
+      ),
     ),
   ),
 );

@@ -2,9 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:liquid_glass_lens/src/a11y/native_tab_bar_channel.dart';
+import 'package:liquid_glass_lens/src/a11y/accessibility_channel.dart';
 
 /// The two system settings the glass follows. Flutter exposes neither
 /// Reduce Transparency nor (on macOS) Increase Contrast, so native reports
@@ -48,63 +47,7 @@ class GlassAccessibility {
       '$reduceTransparency, increaseContrast: $increaseContrast)';
 }
 
-final glassAccessibilityProvider =
-    NotifierProvider<GlassAccessibilityNotifier, GlassAccessibility>(
-      GlassAccessibilityNotifier.new,
-    );
-
-/// Queries the flags once, follows native pushes, and re-queries on app resume
-/// because iOS does not replay notifications missed while suspended.
-class GlassAccessibilityNotifier extends Notifier<GlassAccessibility> {
-  /// Forces the platform check in tests. Reset to null in `tearDown`.
-  @visibleForTesting
-  static bool? debugIsApple;
-
-  static bool get _isApple =>
-      debugIsApple ??
-      (!kIsWeb &&
-          (defaultTargetPlatform == TargetPlatform.iOS ||
-              defaultTargetPlatform == TargetPlatform.macOS));
-
-  /// Counts applied native pushes so a late query reply can tell it was
-  /// overtaken.
-  int _pushes = 0;
-
-  @override
-  GlassAccessibility build() {
-    if (!_isApple) return GlassAccessibility.none;
-    final channel = ref.watch(nativeTabBarChannelProvider);
-    final sub = channel.events.listen((event) {
-      if (event is NativeGlassAccessibilityChanged) {
-        _pushes++;
-        state = event.value;
-      }
-    });
-    ref.onDispose(sub.cancel);
-    final lifecycle = AppLifecycleListener(
-      onResume: () => unawaited(_refresh(channel)),
-    );
-    ref.onDispose(lifecycle.dispose);
-    unawaited(_refresh(channel));
-    return GlassAccessibility.none;
-  }
-
-  /// Bounded like the tab bar probe: no answer in 2 seconds keeps the
-  /// current value, and a later push still applies.
-  Future<void> _refresh(NativeTabBarChannel channel) async {
-    final pushesBefore = _pushes;
-    final value = await channel.queryGlassAccessibility().timeout(
-      const Duration(seconds: 2),
-      onTimeout: () => null,
-    );
-    // A push that arrived while the query was in flight is newer than this
-    // reply, so the reply must not overwrite it with stale values.
-    if (value != null && ref.mounted && _pushes == pushesBefore) state = value;
-  }
-}
-
-/// Carries [GlassAccessibility] to `GlassSurface`, which is a plain
-/// `StatelessWidget` used outside any `ProviderScope` in many tests.
+/// Carries [GlassAccessibility] to `GlassSurface`.
 class GlassAccessibilityScope extends InheritedWidget {
   const GlassAccessibilityScope({
     super.key,
@@ -125,15 +68,88 @@ class GlassAccessibilityScope extends InheritedWidget {
       oldWidget.value != value;
 }
 
-/// Mounted once in `MaterialApp.router`'s builder.
-class GlassAccessibilityHost extends ConsumerWidget {
-  const GlassAccessibilityHost({super.key, required this.child});
+/// Mount once above the glass, e.g. in `MaterialApp.builder`. Queries the
+/// flags once, follows native pushes, and re-queries on app resume because
+/// iOS does not replay notifications missed while suspended.
+class GlassAccessibilityHost extends StatefulWidget {
+  const GlassAccessibilityHost({
+    super.key,
+    required this.child,
+    this.channel,
+    @visibleForTesting this.isApple,
+  });
 
   final Widget child;
 
+  /// The channel to use; by default the host owns one on the plugin channel.
+  final GlassAccessibilityChannel? channel;
+
+  /// Forces the platform check in tests.
+  final bool? isApple;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) => GlassAccessibilityScope(
-    value: ref.watch(glassAccessibilityProvider),
-    child: child,
-  );
+  State<GlassAccessibilityHost> createState() => _GlassAccessibilityHostState();
+}
+
+class _GlassAccessibilityHostState extends State<GlassAccessibilityHost> {
+  GlassAccessibility _value = GlassAccessibility.none;
+
+  /// Counts applied native pushes so a late query reply can tell it was
+  /// overtaken.
+  int _pushes = 0;
+
+  GlassAccessibilityChannel? _channel;
+  bool _ownsChannel = false;
+  StreamSubscription<GlassAccessibility>? _sub;
+  AppLifecycleListener? _lifecycle;
+
+  bool get _isApple =>
+      widget.isApple ??
+      (!kIsWeb &&
+          (defaultTargetPlatform == TargetPlatform.iOS ||
+              defaultTargetPlatform == TargetPlatform.macOS));
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_isApple) return;
+    _ownsChannel = widget.channel == null;
+    final channel = _channel = widget.channel ?? GlassAccessibilityChannel();
+    _sub = channel.changes.listen((value) {
+      if (!mounted) return;
+      _pushes++;
+      setState(() => _value = value);
+    });
+    _lifecycle = AppLifecycleListener(onResume: () => unawaited(_refresh()));
+    unawaited(_refresh());
+  }
+
+  /// Bounded: no answer in 2 seconds keeps the current value, and a later
+  /// push still applies.
+  Future<void> _refresh() async {
+    final channel = _channel;
+    if (channel == null) return;
+    final pushesBefore = _pushes;
+    final value = await channel.query().timeout(
+      const Duration(seconds: 2),
+      onTimeout: () => null,
+    );
+    // A push that arrived while the query was in flight is newer than this
+    // reply, so the reply must not overwrite it with stale values.
+    if (value != null && mounted && _pushes == pushesBefore) {
+      setState(() => _value = value);
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_sub?.cancel());
+    _lifecycle?.dispose();
+    if (_ownsChannel) _channel?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      GlassAccessibilityScope(value: _value, child: widget.child);
 }

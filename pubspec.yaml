@@ -13,8 +13,6 @@ dependencies:
   material_ui: 1.11.1
   # The legacy palette and ambient tint use it; both leave with the shim.
   material_color_utilities: ^0.13.0
-  # Removed in a later task, once the accessibility state no longer needs it.
-  flutter_riverpod: ^3.5.0
 
 dev_dependencies:
   flutter_test:
@@ -22,5 +20,11 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
 flutter:
+  plugin:
+    platforms:
+      ios:
+        pluginClass: LiquidGlassLensPlugin
+      macos:
+        pluginClass: LiquidGlassLensPlugin
   shaders:
     - shaders/liquid_glass.frag
