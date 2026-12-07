@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
+import 'package:liquid_glass_lens/liquid_glass_lens.dart';
 
 /// Mydia `DepthTokens.osdFillOpacity` and `DepthTokens.osdTitleScrimOpacity`
 /// at 3c5740959, the two OSD tokens the scrim reads.

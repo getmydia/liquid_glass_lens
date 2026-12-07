@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:liquid_glass_lens/src/core/glass_style.dart';
-import 'package:liquid_glass_lens/src/theme/glass_theme.dart';
+import 'package:liquid_glass_lens/liquid_glass_lens.dart';
 
 // The ThemeData the kit scene renders under: Mydia's `AppTheme.build` for
 // the Projection Booth preset at 3c5740959, carried here so the scene keeps

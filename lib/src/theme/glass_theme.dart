@@ -41,7 +41,7 @@ typedef GlassPressBuilder = Widget Function(
 ///
 /// Every field is optional: unset, it resolves to the default below, so
 /// `GlassTheme()` (or no `GlassTheme` at all, see [of]) renders the kit with
-/// a dark neutral look. The default colours are Mydia's default dark preset.
+/// a dark neutral look.
 @immutable
 class GlassTheme extends ThemeExtension<GlassTheme> {
   const GlassTheme({
@@ -68,60 +68,57 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
     this.directionalInput = false,
   });
 
-  // Defaults. The colours are Mydia's `Palettes.projectionBooth`
-  // (palette.dart), `SurfaceRoles.fromPalette` (surface_roles.dart),
-  // `AppColors` (colors.dart) and `AppTheme` (app_theme.dart), all at
-  // 3c5740959.
+  // Defaults: a warm dark neutral palette.
 
-  /// `Palettes.projectionBooth.textPrimary`.
+  /// The default [foreground].
   static const Color defaultForeground = Color(0xFFF0EFED);
 
-  /// `Palettes.projectionBooth.textSecondary`.
+  /// The default [foregroundSecondary].
   static const Color defaultForegroundSecondary = Color(0xFF9A9894);
 
-  /// `Palettes.projectionBooth.textDisabled`.
+  /// The default [foregroundDisabled].
   static const Color defaultForegroundDisabled = Color(0xFF7A7975);
 
-  /// `Palettes.projectionBooth.primary`.
+  /// The default [accent].
   static const Color defaultAccent = Color(0xFFE9A23B);
 
-  /// `Palettes.projectionBooth.background`.
+  /// The default [background].
   static const Color defaultBackground = Color(0xFF0C0B0A);
 
-  /// `Palettes.projectionBooth.surface`.
+  /// The default [surface].
   static const Color defaultSurface = Color(0xFF151413);
 
-  /// `Palettes.projectionBooth.surfaceVariant`.
+  /// The default [surfaceVariant].
   static const Color defaultSurfaceVariant = Color(0xFF1F1E1D);
 
-  /// `Palettes.projectionBooth.surfaceHigh`.
+  /// The default [surfaceHigh].
   static const Color defaultSurfaceHigh = Color(0xFF1B1A19);
 
-  /// `Palettes.projectionBooth.border`.
+  /// The default [border].
   static const Color defaultBorder = Color(0xFF2F2E2D);
 
-  /// `SurfaceRoles.hairlineStrong`.
+  /// The default [hairline].
   static const Color defaultHairline = Color(0x24FFFFFF);
 
-  /// `SurfaceRoles.hairline`.
+  /// The default [hairlineSubtle].
   static const Color defaultHairlineSubtle = Color(0x14FFFFFF);
 
-  /// `AppColors.error`.
+  /// The default [error].
   static const Color defaultError = Color(0xFFF04D4D);
 
-  /// `SurfaceRoles.radiusControl`.
+  /// The default [controlRadius].
   static const double defaultControlRadius = 10;
 
-  /// `SurfaceRoles.radiusModal`.
+  /// The default [modalRadius].
   static const double defaultModalRadius = 20;
 
-  /// `AppTheme.secondaryButtonHeight`.
+  /// The default [buttonHeight].
   static const double defaultButtonHeight = 40;
 
-  /// `AppTheme.primaryButtonHeight`.
+  /// The default [prominentButtonHeight].
   static const double defaultProminentButtonHeight = 44;
 
-  /// `AppTheme.displayFamily`.
+  /// The default [fontFamily].
   static const String defaultFontFamily = 'Outfit';
 
   /// Text and icons on glass and Frosted controls.

@@ -37,7 +37,7 @@ class LiquidGlassFilter extends SingleChildRenderObjectWidget {
   });
 
   /// The material: [LiquidGlassProfile.lens] for controls and pills,
-  /// [LiquidGlassProfile.panel] for dialogs, sheets and the sidebar.
+  /// [LiquidGlassProfile.panel] for dialogs, sheets and side panes.
   final LiquidGlassProfile profile;
 
   /// Corner radius, logical pixels.

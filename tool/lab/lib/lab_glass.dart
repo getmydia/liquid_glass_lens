@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
-import 'package:liquid_glass_lens/src/render/liquid_glass_filter.dart';
+import 'package:liquid_glass_lens/liquid_glass_lens.dart';
 
 /// A Liquid Glass sample: [LiquidGlassFilter] clipped to [radius], tinted
 /// with [base] at [opacity].

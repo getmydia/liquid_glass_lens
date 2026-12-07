@@ -8,9 +8,9 @@ import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
 import 'package:liquid_glass_lens/src/render/glass_interaction.dart';
 import 'package:liquid_glass_lens/src/theme/glass_theme.dart';
 
-/// A floating icon button over content (back, cast) on Liquid Glass: a
-/// glass circle with the Liquid Glass press feel. Elsewhere it is the plain
-/// [IconButton] the call site used before.
+/// A floating icon button over content (back, close) on Liquid Glass: a
+/// glass circle with the Liquid Glass press feel. Elsewhere it is a plain
+/// [IconButton].
 class GlassIconButton extends StatelessWidget {
   const GlassIconButton({
     super.key,

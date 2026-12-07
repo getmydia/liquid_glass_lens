@@ -33,12 +33,11 @@ class LiquidGlassProfile {
     required this.shadow,
   });
 
-  /// Small UI in the kit: buttons, chips, badges, the dock pill, the cast
-  /// pill. The kit's Small UI (blur 6, distortion 0.4, depth 0.8, side and
+  /// Small UI in the kit: buttons, chips, badges and pills. The reference Small UI (blur 6, distortion 0.4, depth 0.8, side and
   /// volume light) rendered nearly clear with a white outline here, so the
   /// lens keeps the frosted material it had before the kit mapping: a heavy
   /// blur, a rim lit at the top and bottom, a faint hairline elsewhere, and
-  /// the kit's shadow. Tune it by eye with `./dev player glass-diff`.
+  /// the kit's shadow. Tune it by eye with `tool/glass-diff.sh`.
   static const LiquidGlassProfile lens = LiquidGlassProfile(
     blurSigma: 20,
     depth: 0.4,
@@ -62,8 +61,8 @@ class LiquidGlassProfile {
     ],
   );
 
-  /// Large UI in the kit: dialogs, sheets, popovers, menus, the login cards
-  /// and the floating sidebar. Kit: blur 30, saturation 1.2, distortion 0.3,
+  /// Large UI in the kit: dialogs, sheets, popovers, menus, cards
+  /// and floating side panes. Reference: blur 30, saturation 1.2, distortion 0.3,
   /// depth 0.9, a grey 25 luminosity wash, shadow 0 18 48 at 45%. [lumaMix]
   /// uses the Medium UI share: the Large share plus our role tint reads as an
   /// opaque slab.

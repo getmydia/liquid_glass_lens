@@ -5,7 +5,7 @@ import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
 
 /// A small label over artwork ("Next Up · S1 E13") on Liquid Glass: a glass
 /// capsule with no press interaction. Elsewhere it paints
-/// [fallbackDecoration], the call site's previous look.
+/// [fallbackDecoration], the app's own look.
 class GlassBadge extends StatelessWidget {
   const GlassBadge({
     super.key,

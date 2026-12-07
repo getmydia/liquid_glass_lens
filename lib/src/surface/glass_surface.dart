@@ -36,7 +36,7 @@ enum OsdRole { pill, panel }
 ///
 /// The named constructors are the kit's own treatments: [GlassSurface.control]
 /// (a floating control) and [GlassSurface.faux] (no live blur). An app builds
-/// its own roles (toolbars, sidebars, overlays) on the unnamed constructor.
+/// its own roles (toolbars, side panes, overlays) on the unnamed constructor.
 ///
 /// When several real-blur surfaces are visible at once, wrap them in a
 /// [BackdropGroup] and pass `grouped: true` so they share a single backdrop
@@ -146,8 +146,8 @@ class GlassSurface extends StatelessWidget {
     this.child,
   });
 
-  /// A floating control: a circle or capsule over content (back, close,
-  /// cast, Play; the white prominent pill with [prominentColor]). Casts the
+  /// A floating control: a circle or capsule over content (back, close, a
+  /// primary action; the white prominent pill with [prominentColor]). Casts the
   /// lens shadow on Liquid Glass. Only used on Liquid Glass; the
   /// control widgets render Material elsewhere.
   GlassSurface.control({

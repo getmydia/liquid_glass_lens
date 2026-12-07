@@ -24,9 +24,7 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
-import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
-import 'package:liquid_glass_lens/src/core/liquid_glass_support.dart';
+import 'package:liquid_glass_lens/liquid_glass_lens.dart';
 
 import 'artwork_scene.dart';
 import 'lab_glass.dart';
@@ -327,9 +325,7 @@ class _LabState extends State<_Lab> {
 
   Widget _scrollEdgeBand() {
     const ground = Color(0xFF101014);
-    final top = ground.withValues(
-      alpha: GlassTokens.scrollEdgeTopOpacity,
-    );
+    final top = ground.withValues(alpha: GlassTokens.scrollEdgeTopOpacity);
     return ClipRect(
       child: BackdropFilter(
         filter: ui.ImageFilter.blur(
@@ -345,9 +341,7 @@ class _LabState extends State<_Lab> {
               colors: [
                 top,
                 top,
-                ground.withValues(
-                  alpha: GlassTokens.scrollEdgeBottomOpacity,
-                ),
+                ground.withValues(alpha: GlassTokens.scrollEdgeBottomOpacity),
               ],
             ),
           ),

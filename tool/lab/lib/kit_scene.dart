@@ -1,13 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:liquid_glass_lens/src/core/glass_style.dart';
-import 'package:liquid_glass_lens/src/kit/glass_badge.dart';
-import 'package:liquid_glass_lens/src/kit/glass_button.dart';
-import 'package:liquid_glass_lens/src/kit/glass_chip.dart';
-import 'package:liquid_glass_lens/src/kit/glass_dialog.dart';
-import 'package:liquid_glass_lens/src/kit/glass_icon_button.dart';
-import 'package:liquid_glass_lens/src/kit/glass_popover.dart';
-import 'package:liquid_glass_lens/src/kit/glass_slider.dart';
-import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
+import 'package:liquid_glass_lens/liquid_glass_lens.dart';
 
 import 'artwork_scene.dart';
 import 'lab_theme.dart';

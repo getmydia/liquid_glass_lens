@@ -12,10 +12,8 @@ const _channel = MethodChannel(_name);
 const _contrast = GlassAccessibility(increaseContrast: true);
 const _transparency = GlassAccessibility(reduceTransparency: true);
 
-Map<String, bool> _flags({bool transparency = false, bool contrast = false}) => {
-  'reduceTransparency': transparency,
-  'increaseContrast': contrast,
-};
+Map<String, bool> _flags({bool transparency = false, bool contrast = false}) =>
+    {'reduceTransparency': transparency, 'increaseContrast': contrast};
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -94,23 +92,21 @@ void main() {
     tester,
   ) async {
     messenger.setMockMethodCallHandler(_channel, (call) async {
-      return call.method == 'query'
-          ? _flags(contrast: true)
-          : null;
+      return call.method == 'query' ? _flags(contrast: true) : null;
     });
     await pump(tester);
     expect(seen, GlassAccessibility.none);
     await tester.pump();
     expect(seen, _contrast);
 
-    await fromNative(
-      'changed',
-      _flags(transparency: true, contrast: true),
-    );
+    await fromNative('changed', _flags(transparency: true, contrast: true));
     await tester.pump();
     expect(
       seen,
-      const GlassAccessibility(reduceTransparency: true, increaseContrast: true),
+      const GlassAccessibility(
+        reduceTransparency: true,
+        increaseContrast: true,
+      ),
     );
   });
 

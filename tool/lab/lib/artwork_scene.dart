@@ -1,8 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
-import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
+import 'package:liquid_glass_lens/liquid_glass_lens.dart';
 
 import 'lab_glass.dart';
 

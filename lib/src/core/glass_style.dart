@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Whether this tree draws the Liquid Glass design language, carried on the
-/// app theme so the capsule buttons in `AppTheme.build` and every glass
-/// control agree. Set from `GlassMaterialSetting`.
+/// app theme so an app's own capsule buttons and every glass control agree.
 ///
 /// Says nothing about the shader: `LiquidGlassSupport.available` answers
 /// whether the material itself can render.

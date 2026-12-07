@@ -9,10 +9,9 @@ import 'package:liquid_glass_lens/src/render/glass_hit_target.dart';
 import 'package:liquid_glass_lens/src/render/glass_interaction.dart';
 import 'package:liquid_glass_lens/src/theme/glass_theme.dart';
 
-/// A text button floating over content (the home hero's secondary action) on
-/// Liquid Glass: a neutral glass capsule with a white label and the Liquid
-/// Glass press feel. Elsewhere it is the [OutlinedButton] the call site used
-/// before.
+/// A text button floating over content (a secondary action) on Liquid
+/// Glass: a neutral glass capsule with a white label and the Liquid Glass
+/// press feel. Elsewhere it is a plain [OutlinedButton].
 class GlassButton extends StatelessWidget {
   const GlassButton({
     super.key,

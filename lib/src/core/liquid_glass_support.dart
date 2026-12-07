@@ -5,12 +5,11 @@ import 'package:flutter/foundation.dart';
 /// Whether the Liquid Glass shader loaded, resolved once at startup.
 ///
 /// Answers only whether the material can render. Whether a tree draws Liquid
-/// Glass at all is `GlassStyle`, set from the `GlassMaterial` setting.
+/// Glass at all is `GlassStyle`, carried on the app theme.
 ///
-/// Follows `NativeTabBarSupport`: [initialize] is awaited from `_startApp` in
-/// `main.dart`, and the getters are read synchronously in `build`
-/// afterwards. `flutter test` never calls [initialize] (and has no Impeller),
-/// so tests see the frosted path unless they set [debugOverride].
+/// Await [initialize] once before `runApp`; the getters are then read
+/// synchronously in `build`. `flutter test` never calls [initialize] (and has no
+/// Impeller), so tests see the frosted path unless they set [debugOverride].
 abstract final class LiquidGlassSupport {
   static const String assetKey =
       'packages/liquid_glass_lens/shaders/liquid_glass.frag';
@@ -51,7 +50,7 @@ abstract final class LiquidGlassSupport {
   static ui.FragmentProgram? get program => _program;
 
   /// Loads the shader once, on every platform, whatever the current
-  /// `GlassMaterial` setting, so switching to Liquid Glass needs no restart.
+  /// `GlassStyle`, so switching to Liquid Glass needs no restart.
   /// Never throws: missing shader filter support or a load failure leaves
   /// [available] false and every surface on its frosted recipe.
   static Future<void> initialize() async {

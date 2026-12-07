@@ -122,29 +122,25 @@ abstract final class GlassTokens {
   // is unavailable: a plain backdrop blur under a translucent fill.
   // ---------------------------------------------------------------------------
 
-  /// Blur behind a frosted control (Mydia `DepthTokens.blurChrome`).
+  /// Blur behind a frosted control.
   static const double chromeBlurSigma = 10.0;
 
-  /// Blur behind modal surfaces: popovers, sheets, dialogs (Mydia
-  /// `DepthTokens.blurModal`).
+  /// Blur behind modal surfaces: popovers, sheets, dialogs.
   static const double modalBlurSigma = 8.0;
 
-  /// Default fill opacity of a tinted surface off Liquid Glass (Mydia
-  /// `DepthTokens.chromeFillOpacity`).
+  /// Default fill opacity of a tinted surface off Liquid Glass.
   static const double chromeFillOpacity = 0.8;
 
-  /// Fill opacity of modal surfaces (Mydia `DepthTokens.modalFillOpacity`).
+  /// Fill opacity of modal surfaces.
   static const double modalFillOpacity = 0.6;
 
-  /// Alpha of the theme border drawn around a modal surface (the literal in
-  /// Mydia's `GlassSurface.modal`).
+  /// Alpha of the theme border drawn around a modal surface.
   static const double modalBorderAlpha = 0.2;
 
-  /// A faint white edge highlight: the faux surface's rim (Mydia
-  /// `DepthTokens.rimColor`).
+  /// A faint white edge highlight: the faux surface's rim.
   static const Color rimColor = Color(0x14FFFFFF); // white @ ~0.08
 
-  /// Rim and hairline width (Mydia `DepthTokens.rimWidth`).
+  /// Rim and hairline width.
   static const double rimWidth = 1.0;
 
   // ---------------------------------------------------------------------------
@@ -153,6 +149,6 @@ abstract final class GlassTokens {
 
   /// The tint of an OSD-role surface (`GlassSurface.osdRole`) on sampled and
   /// dry glass: a warm near-black, fixed because the OSD sits over video, not
-  /// the app ground (Mydia `DepthTokens.osdTint`).
+  /// the app ground.
   static const Color osdTint = Color(0xFF0C0B0A);
 }
