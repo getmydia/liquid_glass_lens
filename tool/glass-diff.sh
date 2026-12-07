@@ -60,77 +60,8 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# with_tool <binary> <nixpkgs attr> <command...>: run the command, through
-# `nix shell` when the binary is not on PATH.
-with_tool() {
-  local bin=$1 pkg=$2
-  shift 2
-  if command -v "$bin" >/dev/null 2>&1; then
-    "$@"
-  else
-    nix shell "nixpkgs#$pkg" -c "$@"
-  fi
-}
-# Not named `magick`: `command -v magick` would find the function itself.
-im() { with_tool magick imagemagick magick "$@"; }
-
-# stage <src> <dest>: copy a tree into the cache, keeping the dest's build
-# output and .dart_tool so rebuilds are incremental.
-stage() {
-  mkdir -p "$2"
-  with_tool rsync rsync rsync -a --delete \
-    --exclude=/.git --exclude=.dart_tool --exclude=build \
-    "$1/" "$2/"
-}
-
-# build <staged tree>: a release bundle of the lab; the log stays beside it.
-build() {
-  (
-    cd "$1/tool/lab"
-    { flutter pub get --offline || flutter pub get; } >build.log 2>&1
-    flutter build linux --release >>build.log 2>&1
-  )
-}
-
-# NixOS: the bundle links libwayland-client through GTK, which the loader
-# cannot find on its own. Resolve it once through nix when it is missing.
-extra_ld=""
-wayland_libs() {
-  local bin=$1 linked
-  [ -z "$extra_ld" ] && command -v ldd >/dev/null 2>&1 || return 0
-  linked="$(ldd "$bin" 2>/dev/null || true)"
-  case $linked in
-    *"libwayland-client"*"not found"*)
-      if ! extra_ld="$(nix build --no-link --print-out-paths 'nixpkgs#wayland^out')"; then
-        echo "error: nix could not provide libwayland-client for the lab bundle" >&2
-        exit 1
-      fi
-      extra_ld="$extra_ld/lib"
-      ;;
-  esac
-}
-
-# render <staged tree> <scene> <png>
-render() {
-  local bin="$1/tool/lab/build/linux/x64/release/bundle/liquid_glass_lab"
-  wayland_libs "$bin"
-  local ld_path="${LD_LIBRARY_PATH:-}"
-  if [ -n "$extra_ld" ]; then ld_path="$extra_ld${ld_path:+:$ld_path}"; fi
-  rm -f "$3"
-  with_tool xvfb-run xvfb-run xvfb-run -a -s "-screen 0 2560x1800x24" \
-    env GDK_SCALE=2 "LD_LIBRARY_PATH=$ld_path" LAB_SNAPSHOT="$3" LAB_SCENE="$2" timeout 120 "$bin" \
-    >"$3.log" 2>&1 || true
-  if [ ! -s "$3" ]; then
-    echo "error: the lab wrote no snapshot for '$2'; see $3.log" >&2
-    exit 1
-  fi
-  rm -f "$3.log"
-}
-
-label() { # label <in> <out> <text>
-  im "$1" -gravity north -background '#222' -fill white -pointsize 34 \
-    -splice 0x60 -annotate +0+12 "$3" "$2"
-}
+# shellcheck source=tool/render-lib.sh
+. "$root/tool/render-lib.sh"
 
 echo "glass-diff: base $short, after = working tree"
 

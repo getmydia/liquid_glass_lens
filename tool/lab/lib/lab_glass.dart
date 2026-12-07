@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:liquid_glass_lens/liquid_glass_lens.dart';
 
+import 'lab_env.dart';
+
 /// A Liquid Glass sample: [LiquidGlassFilter] clipped to [radius], tinted
 /// with [base] at [opacity].
 Widget labGlass(
@@ -21,16 +23,16 @@ Widget labGlass(
   ),
 );
 
-/// An icon and a white label, centred, as on the Play button.
+/// An icon and a label in [labInk], centred, as on the Play button.
 Widget labLabel(IconData icon, String text, {double fontSize = 16}) => Row(
   mainAxisAlignment: MainAxisAlignment.center,
   children: [
-    Icon(icon, color: Colors.white, size: 22),
+    Icon(icon, color: labInk, size: 22),
     const SizedBox(width: 4),
     Text(
       text,
       style: TextStyle(
-        color: Colors.white,
+        color: labInk,
         fontWeight: FontWeight.w600,
         fontSize: fontSize,
       ),

@@ -12,6 +12,12 @@
 //   LAB_GRID=true            start with the grid backdrop.
 //   LAB_SCROLL=<pixels>      initial scroll offset of the backdrop.
 //   LAB_SCENE=<grid|artwork|panel|osd|kit>  which scene to draw (default grid).
+//   LAB_THEME=<dark|light>   light: a daylight backdrop, light glass tints and
+//                            dark labels (default dark). The OSD scene is
+//                            video chrome and ignores it; the kit scene shows
+//                            where the kit still draws white labels.
+//   LAB_A11Y=<none|reduceTransparency|increaseContrast>  the scene under a
+//                            GlassAccessibilityScope with that flag set.
 //
 // Every LAB_* value can also come from the process environment, which is how
 // `tool/glass-diff.sh` runs one release build per scene. `GDK_SCALE=2` gives
@@ -27,25 +33,22 @@ import 'package:flutter/rendering.dart';
 import 'package:liquid_glass_lens/liquid_glass_lens.dart';
 
 import 'artwork_scene.dart';
+import 'lab_env.dart';
 import 'lab_glass.dart';
 import 'kit_scene.dart';
 import 'osd_scene.dart';
 
-/// A LAB_* value from the process environment, else from --dart-define.
-String _define(String key, String compiled) =>
-    Platform.environment[key] ?? compiled;
-
-final String _snapshotPath = _define(
+final String _snapshotPath = labDefine(
   'LAB_SNAPSHOT',
   const String.fromEnvironment('LAB_SNAPSHOT'),
 );
 final bool _initialGrid =
-    _define('LAB_GRID', const String.fromEnvironment('LAB_GRID')) == 'true';
-final String _scrollDefine = _define(
+    labDefine('LAB_GRID', const String.fromEnvironment('LAB_GRID')) == 'true';
+final String _scrollDefine = labDefine(
   'LAB_SCROLL',
   const String.fromEnvironment('LAB_SCROLL'),
 );
-final String _scene = _define(
+final String _scene = labDefine(
   'LAB_SCENE',
   const String.fromEnvironment('LAB_SCENE'),
 );
@@ -124,17 +127,22 @@ class _LabState extends State<_Lab> {
       home: Scaffold(
         body: RepaintBoundary(
           key: _captureKey,
-          child: switch (_scene) {
+          child: _accessible(switch (_scene) {
             'artwork' => const ArtworkScene(),
             'panel' => const PanelScene(),
             'osd' => const OsdScene(),
             'kit' => const KitScene(),
             _ => _gridScene(),
-          },
+          }),
         ),
       ),
     );
   }
+
+  /// [scene] under the LAB_A11Y flags; unchanged when none is set.
+  Widget _accessible(Widget scene) => labAccessibility == GlassAccessibility.none
+      ? scene
+      : GlassAccessibilityScope(value: labAccessibility, child: scene);
 
   Widget _gridScene() => Stack(
     children: [
@@ -148,7 +156,7 @@ class _LabState extends State<_Lab> {
         height: 88,
         child: labGlass(
           0,
-          const Color(0xFF101014),
+          labGround,
           GlassTokens.chromeTintOpacity,
           adaptiveMax: GlassTokens.chromeAdaptiveMax,
         ),
@@ -160,7 +168,7 @@ class _LabState extends State<_Lab> {
         height: 44,
         child: labGlass(
           22,
-          const Color(0xFF101014),
+          labGround,
           GlassTokens.controlTintOpacity,
           adaptiveMax: GlassTokens.controlAdaptiveMax,
         ),
@@ -184,7 +192,7 @@ class _LabState extends State<_Lab> {
         // A dialog: the panel profile.
         child: labGlass(
           28,
-          const Color(0xFF101014),
+          labGround,
           GlassTokens.modalTintOpacity,
           adaptiveMax: GlassTokens.modalAdaptiveMax,
           profile: LiquidGlassProfile.panel,
@@ -206,7 +214,7 @@ class _LabState extends State<_Lab> {
         height: 48,
         child: labGlass(
           24,
-          const Color(0xFF101014),
+          labGround,
           GlassTokens.controlTintOpacity,
           adaptiveMax: GlassTokens.controlAdaptiveMax,
           child: labLabel(Icons.play_arrow_rounded, 'Play'),
@@ -219,7 +227,7 @@ class _LabState extends State<_Lab> {
         height: 48,
         child: labGlass(
           24,
-          const Color(0xFF101014),
+          labGround,
           GlassTokens.controlTintOpacity,
           adaptiveMax: GlassTokens.controlAdaptiveMax,
           child: labLabel(Icons.play_arrow_rounded, 'Play'),
@@ -241,7 +249,7 @@ class _LabState extends State<_Lab> {
         height: 32,
         child: labGlass(
           16,
-          const Color(0xFF101014),
+          labGround,
           GlassTokens.controlTintOpacity,
           adaptiveMax: GlassTokens.controlAdaptiveMax,
         ),
@@ -253,7 +261,7 @@ class _LabState extends State<_Lab> {
         height: 32,
         child: labGlass(
           16,
-          const Color(0xFF101014),
+          labGround,
           GlassTokens.controlTintOpacity,
           adaptiveMax: GlassTokens.controlAdaptiveMax,
         ),
@@ -297,7 +305,7 @@ class _LabState extends State<_Lab> {
         height: 50,
         child: labGlass(
           25,
-          const Color(0xFF101014),
+          labGround,
           GlassTokens.controlTintOpacity,
           adaptiveMax: GlassTokens.controlAdaptiveMax,
           child: labLabel(Icons.play_arrow_rounded, 'Play'),
@@ -324,7 +332,7 @@ class _LabState extends State<_Lab> {
   );
 
   Widget _scrollEdgeBand() {
-    const ground = Color(0xFF101014);
+    final ground = labGround;
     final top = ground.withValues(alpha: GlassTokens.scrollEdgeTopOpacity);
     return ClipRect(
       child: BackdropFilter(

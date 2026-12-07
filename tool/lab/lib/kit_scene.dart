@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:liquid_glass_lens/liquid_glass_lens.dart';
 
 import 'artwork_scene.dart';
+import 'lab_env.dart';
 import 'lab_theme.dart';
 
 /// Every widget of the kit over the artwork backdrop, once with
@@ -36,7 +37,8 @@ class _KitColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = LabTheme.build(liquid: liquid);
+    final dark = LabTheme.build(liquid: liquid);
+    final theme = labLight ? _light(dark) : dark;
     assert(theme.extension<GlassStyle>()?.liquid == liquid);
     return Theme(
       data: theme,
@@ -56,8 +58,8 @@ class _KitColumn extends StatelessWidget {
               left: 24,
               child: Text(
                 liquid ? 'liquid: true' : 'liquid: false',
-                style: const TextStyle(
-                  color: Colors.white,
+                style: TextStyle(
+                  color: labInk,
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                 ),
@@ -102,15 +104,22 @@ class _KitColumn extends StatelessWidget {
                     onSelected: (_) {},
                   ),
                   const SizedBox(width: 12),
-                  const GlassBadge(
-                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  GlassBadge(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
                     fallbackDecoration: BoxDecoration(
-                      color: Color(0x99000000),
-                      borderRadius: BorderRadius.all(Radius.circular(999)),
+                      color: labLight
+                          ? const Color(0xCCFFFFFF)
+                          : const Color(0x99000000),
+                      borderRadius: const BorderRadius.all(
+                        Radius.circular(999),
+                      ),
                     ),
                     child: Text(
                       'Next Up',
-                      style: TextStyle(color: Colors.white, fontSize: 12),
+                      style: TextStyle(color: labInk, fontSize: 12),
                     ),
                   ),
                 ],
@@ -184,6 +193,30 @@ class _KitColumn extends StatelessWidget {
       ),
     );
   }
+}
+
+/// [dark] with a light colour scheme, dark text and [labLightGlassTheme], for
+/// `LAB_THEME=light`. The dark lab never calls it.
+ThemeData _light(ThemeData dark) {
+  final glass = labLightGlassTheme;
+  final ink = glass.resolvedForeground;
+  return dark.copyWith(
+    brightness: Brightness.light,
+    colorScheme: dark.colorScheme.copyWith(
+      brightness: Brightness.light,
+      surface: glass.resolvedSurface,
+      surfaceContainer: glass.resolvedSurface,
+      surfaceContainerHigh: glass.resolvedSurfaceHigh,
+      surfaceContainerHighest: glass.resolvedSurfaceVariant,
+      onSurface: ink,
+      onSurfaceVariant: glass.resolvedForegroundSecondary,
+      outline: glass.resolvedBorder,
+    ),
+    textTheme: dark.textTheme.apply(bodyColor: ink, displayColor: ink),
+    listTileTheme: dark.listTileTheme.copyWith(textColor: ink, iconColor: ink),
+    iconTheme: dark.iconTheme.copyWith(color: ink),
+    extensions: [dark.extension<GlassStyle>()!, glass],
+  );
 }
 
 /// High-contrast content behind the small controls: saturated vertical bands

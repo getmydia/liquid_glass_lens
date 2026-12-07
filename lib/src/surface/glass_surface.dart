@@ -66,7 +66,7 @@ class GlassSurface extends StatelessWidget {
   final double blurSigma;
 
   /// Whether to render a live [BackdropFilter] (real glass) or omit it
-  /// (faux-glass, R8). Defaults to true.
+  /// (faux-glass). Defaults to true.
   final bool live;
 
   /// Solid fill painted over the blur. Ignored when [gradient] is set.
@@ -179,8 +179,8 @@ class GlassSurface extends StatelessWidget {
 
   /// Faux-glass: a token-driven translucent surface with **no** live blur
   /// ([BackdropFilter] is omitted). Used for surfaces that appear in scrolling
-  /// quantity — rails, grids, per-card overlays — where a live blur pass would
-  /// be too expensive on Flutter web (R8). Renders the translucent [fillColor]
+  /// quantity (rails, grids, per-card overlays), where a live blur pass would
+  /// be too expensive on Flutter web. Renders the translucent [fillColor]
   /// (or [gradient]) plus, by default, the light rim token as a 1px edge.
   ///
   /// Pass `showRim: false` to drop the rim (e.g. a darkening scrim over a
@@ -402,7 +402,7 @@ class GlassSurface extends StatelessWidget {
   }
 
   Widget _surface(Color? fill, BoxBorder? border) {
-    // Faux-glass: no BackdropFilter at all (R8).
+    // Faux-glass: no BackdropFilter at all.
     if (!live) {
       return RepaintBoundary(
         child: ClipRRect(

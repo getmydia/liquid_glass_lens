@@ -3,14 +3,13 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:liquid_glass_lens/liquid_glass_lens.dart';
 
+import 'lab_env.dart';
 import 'lab_glass.dart';
-
-const _ground = Color(0xFF101014);
 
 Widget _control(double radius, {Widget child = const SizedBox.expand()}) =>
     labGlass(
       radius,
-      _ground,
+      labGround,
       GlassTokens.controlTintOpacity,
       adaptiveMax: GlassTokens.controlAdaptiveMax,
       child: child,
@@ -23,8 +22,10 @@ class ArtworkBackdrop extends StatelessWidget {
   const ArtworkBackdrop({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      CustomPaint(painter: _ArtworkPainter(), size: Size.infinite);
+  Widget build(BuildContext context) => CustomPaint(
+    painter: labLight ? _DaylightPainter() : _ArtworkPainter(),
+    size: Size.infinite,
+  );
 }
 
 class _ArtworkPainter extends CustomPainter {
@@ -103,6 +104,72 @@ class _ArtworkPainter extends CustomPainter {
   bool shouldRepaint(_ArtworkPainter oldDelegate) => false;
 }
 
+/// The light theme's backdrop: a daylight sky painted as flat bands (a
+/// gradient shader renders unevenly under Xvfb's software GL), a sun, the
+/// same saturated shapes and the same invented text.
+class _DaylightPainter extends CustomPainter {
+  static const _sky = [Color(0xFF8EC5F0), Color(0xFFD9ECFA), Color(0xFFFBEAD8)];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const steps = 240;
+    final band = size.height / steps;
+    for (var i = 0; i < steps; i++) {
+      final t = i / (steps - 1);
+      final color = t < 0.5
+          ? Color.lerp(_sky[0], _sky[1], t * 2)!
+          : Color.lerp(_sky[1], _sky[2], (t - 0.5) * 2)!;
+      canvas.drawRect(
+        Rect.fromLTWH(0, i * band, size.width, band + 1),
+        Paint()..color = color,
+      );
+    }
+    final sun = Offset(size.width * 0.78, size.height * 0.18);
+    for (var r = 90.0; r > 40; r -= 10) {
+      canvas.drawCircle(
+        sun,
+        r,
+        Paint()..color = const Color(0xFFFFF1C2).withValues(alpha: 0.18),
+      );
+    }
+    canvas.drawCircle(sun, 40, Paint()..color = const Color(0xFFFFE9A8));
+    const bands = [
+      Color(0xFFE94F8A),
+      Color(0xFF39C6E8),
+      Color(0xFFF2B33D),
+      Color(0xFF6CE07A),
+    ];
+    for (var i = 0; i < bands.length; i++) {
+      final path = Path()
+        ..moveTo(0, size.height * (0.45 + i * 0.08))
+        ..lineTo(size.width, size.height * (0.25 + i * 0.08))
+        ..lineTo(size.width, size.height * (0.29 + i * 0.08))
+        ..lineTo(0, size.height * (0.49 + i * 0.08))
+        ..close();
+      canvas.drawPath(path, Paint()..color = bands[i].withValues(alpha: 0.85));
+    }
+    for (var line = 0; line < 9; line++) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text:
+              'The lantern keeper of Velmora counts the tides at dusk '
+              'while the harbour bells answer from across the bay.',
+          style: TextStyle(
+            color: line.isEven ? Colors.black : Colors.white,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout(maxWidth: size.width - 40);
+      painter.paint(canvas, Offset(20, 300 + line * 34.0));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DaylightPainter oldDelegate) => false;
+}
+
 /// The detail screen's floating controls over [ArtworkBackdrop].
 class ArtworkScene extends StatelessWidget {
   const ArtworkScene({super.key});
@@ -127,7 +194,7 @@ class ArtworkScene extends StatelessWidget {
           height: 44,
           child: _control(
             22,
-            child: const Icon(Icons.arrow_back, color: Colors.white),
+            child: Icon(Icons.arrow_back, color: labInk),
           ),
         ),
         Positioned(
@@ -137,7 +204,7 @@ class ArtworkScene extends StatelessWidget {
           height: 44,
           child: _control(
             22,
-            child: const Icon(Icons.cast, color: Colors.white),
+            child: Icon(Icons.cast, color: labInk),
           ),
         ),
         Positioned(
@@ -147,11 +214,11 @@ class ArtworkScene extends StatelessWidget {
           height: 34,
           child: _control(
             17,
-            child: const Center(
+            child: Center(
               child: Text(
                 'Next Up · S1 E3',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: labInk,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -176,7 +243,7 @@ class ArtworkScene extends StatelessWidget {
             height: 44,
             child: _control(
               22,
-              child: Icon(_actions[i], color: Colors.white, size: 22),
+              child: Icon(_actions[i], color: labInk, size: 22),
             ),
           ),
         for (var i = 0; i < 2; i++)
@@ -190,7 +257,7 @@ class ArtworkScene extends StatelessWidget {
               child: Center(
                 child: Text(
                   i == 0 ? 'Drama' : 'Mystery',
-                  style: const TextStyle(color: Colors.white),
+                  style: TextStyle(color: labInk),
                 ),
               ),
             ),
@@ -202,17 +269,17 @@ class ArtworkScene extends StatelessWidget {
           height: 62,
           child: labGlass(
             31,
-            _ground,
+            labGround,
             GlassTokens.chromeTintOpacity,
             adaptiveMax: GlassTokens.chromeAdaptiveMax,
-            child: const Row(
+            child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                Icon(Icons.home_rounded, color: Colors.white),
-                Icon(Icons.movie_outlined, color: Colors.white),
-                Icon(Icons.tv_rounded, color: Colors.white),
-                Icon(Icons.download_rounded, color: Colors.white),
-                Icon(Icons.settings_outlined, color: Colors.white),
+                Icon(Icons.home_rounded, color: labInk),
+                Icon(Icons.movie_outlined, color: labInk),
+                Icon(Icons.tv_rounded, color: labInk),
+                Icon(Icons.download_rounded, color: labInk),
+                Icon(Icons.settings_outlined, color: labInk),
               ],
             ),
           ),
@@ -242,7 +309,7 @@ class PanelScene extends StatelessWidget {
           width: 300,
           child: labGlass(
             28,
-            _ground,
+            labGround,
             GlassTokens.chromeTintOpacity,
             adaptiveMax: GlassTokens.chromeAdaptiveMax,
             profile: LiquidGlassProfile.panel,
@@ -255,7 +322,7 @@ class PanelScene extends StatelessWidget {
           height: 220,
           child: labGlass(
             34,
-            _ground,
+            labGround,
             GlassTokens.modalTintOpacity,
             adaptiveMax: GlassTokens.modalAdaptiveMax,
             profile: LiquidGlassProfile.panel,
