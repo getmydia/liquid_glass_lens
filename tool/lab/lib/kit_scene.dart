@@ -216,6 +216,7 @@ class _BusyBand extends StatelessWidget {
       children: [
         Positioned.fill(
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final c in _colors)
                 Expanded(child: ColoredBox(color: c)),
@@ -224,6 +225,7 @@ class _BusyBand extends StatelessWidget {
         ),
         Positioned.fill(
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               for (var i = 0; i < 8; i++)
@@ -231,6 +233,7 @@ class _BusyBand extends StatelessWidget {
                   'Harbour bells answer the lantern keeper at dusk',
                   maxLines: 1,
                   overflow: TextOverflow.clip,
+                  textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
