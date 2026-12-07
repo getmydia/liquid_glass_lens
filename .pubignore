@@ -1,0 +1,10 @@
+# Keep the archive to the package: the lab, build output and test fixtures
+# are repository tooling.
+build/
+.dart_tool/
+tool/lab/build/
+tool/lab/.dart_tool/
+tool/lab/linux/
+example/build/
+example/.dart_tool/
+test/

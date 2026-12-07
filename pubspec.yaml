@@ -1,23 +1,31 @@
 name: liquid_glass_lens
-description: Liquid Glass for Flutter, a refracting lens shader with a glass widget kit.
+description: Liquid Glass for Flutter, a refracting lens shader with glass surfaces and controls that fall back to a frosted look.
+homepage: https://github.com/getmydia/liquid_glass_lens
+repository: https://github.com/getmydia/liquid_glass_lens
+issue_tracker: https://github.com/getmydia/liquid_glass_lens/issues
+topics:
+  - glass
+  - shader
+  - ui
+  - liquid-glass
+  - widgets
 version: 0.1.0-dev
-publish_to: 'none'
 
 environment:
   sdk: '>=3.14.0 <4.0.0'
-  flutter: '>=3.50.0 <3.51.0'
+  flutter: '>=3.50.0'
 
 dependencies:
   flutter:
     sdk: flutter
-  material_ui: 1.11.1
-  # The legacy palette and ambient tint use it; both leave with the shim.
-  material_color_utilities: ^0.13.0
+  material_ui: ^1.11.1
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  # Used by the test utilities only.
+  material_color_utilities: ^0.13.0
 
 flutter:
   plugin:
