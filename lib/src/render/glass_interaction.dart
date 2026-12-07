@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/depth_tokens.dart';
-import '../../../core/ui/reduced_motion.dart';
-import 'glass_pointer.dart';
+import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/legacy/reduced_motion.dart';
+import 'package:liquid_glass_lens/src/render/glass_pointer.dart';
 
 /// Press and hover feel for a Liquid Glass control: the glass swells and
 /// stretches toward the finger, the specular follows the pointer, and on

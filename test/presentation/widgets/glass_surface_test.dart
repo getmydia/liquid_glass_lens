@@ -2,11 +2,11 @@ import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:player/core/theme/ambient_tint/ambient_tint.dart';
-import 'package:player/core/theme/ambient_tint/ambient_tint_colors.dart';
-import 'package:player/core/theme/palette.dart';
-import 'package:player/core/theme/depth_tokens.dart';
-import 'package:player/presentation/widgets/glass_surface.dart';
+import 'package:liquid_glass_lens/src/legacy/ambient_tint.dart';
+import 'package:liquid_glass_lens/src/legacy/ambient_tint_colors.dart';
+import 'package:liquid_glass_lens/src/legacy/palette.dart';
+import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
 
 Widget _host(Widget child) => MaterialApp(
   home: Scaffold(body: Center(child: child)),

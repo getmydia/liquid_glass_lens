@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:player/core/theme/liquid_glass/liquid_glass_support.dart';
+import 'package:liquid_glass_lens/src/core/liquid_glass_support.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

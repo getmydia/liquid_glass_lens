@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:player/core/theme/depth_tokens.dart';
-import 'package:player/core/theme/liquid_glass/liquid_glass_adaptive.dart';
+import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/core/liquid_glass_adaptive.dart';
 
 void main() {
   group('liquidAdaptiveAlpha', () {

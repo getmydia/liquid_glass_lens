@@ -7,11 +7,18 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:player/core/theme/app_theme.dart';
-import 'package:player/core/theme/palette.dart';
-import 'package:player/presentation/widgets/glass/glass_button.dart';
+import 'package:liquid_glass_lens/src/legacy/app_theme.dart';
+import 'package:liquid_glass_lens/src/legacy/palette.dart';
+import 'package:liquid_glass_lens/src/kit/glass_button.dart';
+import 'package:liquid_glass_lens/src/legacy/input_capabilities.dart';
 
-import '../../../test_utils/tv_shell_harness.dart';
+
+/// `skip:` for the television tier: false under
+/// `--dart-define=MYDIA_FORCE_TV=true`, a reason otherwise.
+final Object tvSkipReason = InputCapabilities.directionalPrimary
+    ? false
+    : 'requires --dart-define=MYDIA_FORCE_TV=true to force '
+          'InputCapabilities.directionalPrimary';
 
 void main() {
   testWidgets('a focused Frosted GlassButton keeps the hairline', (

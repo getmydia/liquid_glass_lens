@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/liquid_glass/glass_style.dart';
-import '../../../core/theme/liquid_glass/liquid_geometry.dart';
-import '../../../core/theme/palette.dart';
-import '../../../core/theme/surface_roles.dart';
-import '../../../core/ui/reduced_motion.dart';
-import '../glass_surface.dart';
-import 'glass_emergence.dart';
+import 'package:liquid_glass_lens/src/core/glass_style.dart';
+import 'package:liquid_glass_lens/src/core/liquid_geometry.dart';
+import 'package:liquid_glass_lens/src/legacy/palette.dart';
+import 'package:liquid_glass_lens/src/legacy/surface_roles.dart';
+import 'package:liquid_glass_lens/src/legacy/reduced_motion.dart';
+import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
+import 'package:liquid_glass_lens/src/render/glass_emergence.dart';
 
 const Duration _frostedSheetDuration = Duration(milliseconds: 450);
 const Curve _frostedSheetCurve = Cubic(0.32, 0.72, 0, 1);

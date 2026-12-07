@@ -1,14 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/liquid_glass/glass_style.dart';
-import '../../../core/theme/liquid_glass/liquid_geometry.dart';
-import '../../../core/theme/palette.dart';
-import '../../../core/theme/surface_roles.dart';
-import '../controls/press_scale.dart';
-import '../focus_emphasis.dart';
-import '../glass_surface.dart';
-import 'glass_hit_target.dart';
-import 'glass_interaction.dart';
+import 'package:liquid_glass_lens/src/core/glass_style.dart';
+import 'package:liquid_glass_lens/src/core/liquid_geometry.dart';
+import 'package:liquid_glass_lens/src/legacy/palette.dart';
+import 'package:liquid_glass_lens/src/legacy/surface_roles.dart';
+import 'package:liquid_glass_lens/src/legacy/press_scale.dart';
+import 'package:liquid_glass_lens/src/legacy/focus_emphasis.dart';
+import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
+import 'package:liquid_glass_lens/src/render/glass_hit_target.dart';
+import 'package:liquid_glass_lens/src/render/glass_interaction.dart';
 
 /// A toolbar chip (sort, filter) on Liquid Glass: a glass capsule, white
 /// prominent glass when selected. Elsewhere it is the [ChoiceChip] (or

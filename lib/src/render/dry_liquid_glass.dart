@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
-import 'package:player/core/theme/depth_tokens.dart';
-import 'package:player/core/theme/liquid_glass/liquid_glass_profile.dart';
-import 'package:player/presentation/widgets/glass/glass_pointer.dart';
+import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
+import 'package:liquid_glass_lens/src/render/glass_pointer.dart';
 
 /// Liquid Glass without a backdrop pass: for surfaces whose backdrop cannot be
 /// sampled, such as the macOS native video surface. It paints a fixed tint,

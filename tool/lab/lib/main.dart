@@ -28,9 +28,9 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:player/core/theme/depth_tokens.dart';
-import 'package:player/core/theme/liquid_glass/liquid_glass_profile.dart';
-import 'package:player/core/theme/liquid_glass/liquid_glass_support.dart';
+import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
+import 'package:liquid_glass_lens/src/core/liquid_glass_support.dart';
 
 import 'artwork_scene.dart';
 import 'lab_glass.dart';

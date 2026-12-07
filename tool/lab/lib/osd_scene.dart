@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:player/core/theme/depth_tokens.dart';
-import 'package:player/core/theme/liquid_glass/liquid_glass_profile.dart';
-import 'package:player/presentation/widgets/glass/dry_liquid_glass.dart';
-import 'package:player/presentation/widgets/video_controls/chrome_scrim.dart';
+import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
+import 'package:liquid_glass_lens/src/render/dry_liquid_glass.dart';
+import 'package:liquid_glass_lens/src/legacy/chrome_scrim.dart';
 
 import 'lab_glass.dart';
 

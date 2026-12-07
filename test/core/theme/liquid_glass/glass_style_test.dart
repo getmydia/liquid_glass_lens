@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:player/core/theme/app_theme.dart';
-import 'package:player/core/theme/liquid_glass/glass_style.dart';
-import 'package:player/core/theme/palette.dart';
+import 'package:liquid_glass_lens/src/legacy/app_theme.dart';
+import 'package:liquid_glass_lens/src/core/glass_style.dart';
+import 'package:liquid_glass_lens/src/legacy/palette.dart';
 
 void main() {
   Future<bool> read(WidgetTester tester, ThemeData? theme) async {

@@ -2,10 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:player/core/theme/app_theme.dart';
-import 'package:player/core/theme/liquid_glass/liquid_glass_support.dart';
-import 'package:player/core/theme/palette.dart';
-import 'package:player/presentation/widgets/glass/osd_glass.dart';
+import 'package:liquid_glass_lens/src/legacy/app_theme.dart';
+import 'package:liquid_glass_lens/src/core/liquid_glass_support.dart';
+import 'package:liquid_glass_lens/src/legacy/palette.dart';
+import 'package:liquid_glass_lens/src/surface/osd_glass.dart';
 
 OsdGlassMode _resolve({
   bool liquidStyle = true,

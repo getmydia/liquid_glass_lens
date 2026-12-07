@@ -4,14 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:player/core/theme/app_theme.dart';
-import 'package:player/core/theme/depth_tokens.dart';
-import 'package:player/core/theme/liquid_glass/glass_accessibility.dart';
-import 'package:player/core/theme/liquid_glass/liquid_geometry.dart';
-import 'package:player/core/theme/liquid_glass/liquid_glass_profile.dart';
-import 'package:player/core/theme/palette.dart';
-import 'package:player/presentation/widgets/glass/glass_slider.dart';
-import 'package:player/presentation/widgets/glass/liquid_glass_filter.dart';
+import 'package:liquid_glass_lens/src/legacy/app_theme.dart';
+import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/a11y/glass_accessibility.dart';
+import 'package:liquid_glass_lens/src/core/liquid_geometry.dart';
+import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
+import 'package:liquid_glass_lens/src/legacy/palette.dart';
+import 'package:liquid_glass_lens/src/kit/glass_slider.dart';
+import 'package:liquid_glass_lens/src/render/liquid_glass_filter.dart';
 
 const _width = 300.0;
 

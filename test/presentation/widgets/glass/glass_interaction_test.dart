@@ -1,9 +1,9 @@
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:player/core/theme/depth_tokens.dart';
-import 'package:player/presentation/widgets/glass/glass_interaction.dart';
-import 'package:player/presentation/widgets/glass/glass_pointer.dart';
+import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/render/glass_interaction.dart';
+import 'package:liquid_glass_lens/src/render/glass_pointer.dart';
 
 GlassPointer? _pointer;
 

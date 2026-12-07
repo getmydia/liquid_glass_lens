@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 
-import '../../../core/theme/liquid_glass/liquid_geometry.dart';
+import 'package:liquid_glass_lens/src/core/liquid_geometry.dart';
 
 /// Holds a glass control at its kit [height] inside a tappable area of at
 /// least 44 pt, keeping the width constraints as they were. A tap in the

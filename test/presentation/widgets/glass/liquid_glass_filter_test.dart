@@ -3,11 +3,11 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:player/core/theme/depth_tokens.dart';
-import 'package:player/core/theme/liquid_glass/liquid_glass_profile.dart';
-import 'package:player/core/theme/liquid_glass/liquid_glass_support.dart';
-import 'package:player/presentation/widgets/glass/glass_pointer.dart';
-import 'package:player/presentation/widgets/glass/liquid_glass_filter.dart';
+import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
+import 'package:liquid_glass_lens/src/core/liquid_glass_support.dart';
+import 'package:liquid_glass_lens/src/render/glass_pointer.dart';
+import 'package:liquid_glass_lens/src/render/liquid_glass_filter.dart';
 
 Widget _host(Widget child) => MaterialApp(home: Center(child: child));
 
@@ -216,8 +216,10 @@ void main() {
     testWidgets('with the lens loaded, the blur leaves the group', (
       tester,
     ) async {
+      // The package's own bundle serves the asset without the
+      // `packages/liquid_glass_lens/` prefix that apps use.
       final program = await tester.runAsync(
-        () => ui.FragmentProgram.fromAsset(LiquidGlassSupport.assetKey),
+        () => ui.FragmentProgram.fromAsset('shaders/liquid_glass.frag'),
       );
       LiquidGlassSupport.debugProgram = program;
       await tester.pumpWidget(grouped());

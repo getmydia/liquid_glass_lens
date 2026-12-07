@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:player/core/theme/app_theme.dart';
-import 'package:player/core/theme/colors.dart';
-import 'package:player/core/theme/palette.dart';
-import 'package:player/presentation/widgets/glass/glass_dialog.dart';
-import 'package:player/presentation/widgets/glass/glass_dialog_layout.dart';
-import 'package:player/presentation/widgets/glass_surface.dart';
+import 'package:liquid_glass_lens/src/legacy/app_theme.dart';
+import 'package:liquid_glass_lens/src/legacy/colors.dart';
+import 'package:liquid_glass_lens/src/legacy/palette.dart';
+import 'package:liquid_glass_lens/src/kit/glass_dialog.dart';
+import 'package:liquid_glass_lens/src/kit/glass_dialog_layout.dart';
+import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
 
 ThemeData _theme({required bool liquid}) =>
     AppTheme.build(Palettes.projectionBooth, liquid: liquid);

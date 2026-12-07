@@ -1,15 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/colors.dart';
-import '../../../core/theme/depth_tokens.dart';
-import '../../../core/theme/liquid_glass/glass_style.dart';
-import '../../../core/theme/liquid_glass/liquid_geometry.dart';
-import '../../../core/theme/palette.dart';
-import '../../../core/theme/surface_roles.dart';
-import '../controls/press_scale.dart';
-import '../glass_surface.dart';
-import 'glass_dialog_layout.dart';
+import 'package:liquid_glass_lens/src/legacy/app_theme.dart';
+import 'package:liquid_glass_lens/src/legacy/colors.dart';
+import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/core/glass_style.dart';
+import 'package:liquid_glass_lens/src/core/liquid_geometry.dart';
+import 'package:liquid_glass_lens/src/legacy/palette.dart';
+import 'package:liquid_glass_lens/src/legacy/surface_roles.dart';
+import 'package:liquid_glass_lens/src/legacy/press_scale.dart';
+import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
+import 'package:liquid_glass_lens/src/kit/glass_dialog_layout.dart';
 
 /// An alert dialog on Liquid Glass modal glass, and a Frosted card otherwise.
 ///

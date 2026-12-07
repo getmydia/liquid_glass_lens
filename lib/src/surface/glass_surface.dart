@@ -2,16 +2,16 @@ import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme/ambient_tint/ambient_tint.dart';
-import '../../core/theme/depth_tokens.dart';
-import '../../core/theme/liquid_glass/glass_accessibility.dart';
-import '../../core/theme/liquid_glass/glass_style.dart';
-import '../../core/theme/liquid_glass/liquid_glass_profile.dart';
-import '../../core/theme/liquid_glass/liquid_glass_support.dart';
-import '../../core/theme/palette.dart';
-import 'glass/dry_liquid_glass.dart';
-import 'glass/liquid_glass_filter.dart';
-import 'glass/osd_glass.dart';
+import 'package:liquid_glass_lens/src/legacy/ambient_tint.dart';
+import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/a11y/glass_accessibility.dart';
+import 'package:liquid_glass_lens/src/core/glass_style.dart';
+import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
+import 'package:liquid_glass_lens/src/core/liquid_glass_support.dart';
+import 'package:liquid_glass_lens/src/legacy/palette.dart';
+import 'package:liquid_glass_lens/src/render/dry_liquid_glass.dart';
+import 'package:liquid_glass_lens/src/render/liquid_glass_filter.dart';
+import 'package:liquid_glass_lens/src/surface/osd_glass.dart';
 
 /// Which ambient tint colour a glass surface fills with.
 enum GlassTint { ground, surface }

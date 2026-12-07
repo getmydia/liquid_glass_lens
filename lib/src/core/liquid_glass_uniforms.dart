@@ -4,8 +4,8 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
-import '../depth_tokens.dart';
-import 'liquid_glass_profile.dart';
+import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
 
 /// The Liquid Glass shader's uniforms for one surface, in the order
 /// `shaders/liquid_glass.frag` declares them after `uSize`.

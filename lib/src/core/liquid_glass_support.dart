@@ -12,7 +12,8 @@ import 'package:flutter/foundation.dart';
 /// afterwards. `flutter test` never calls [initialize] (and has no Impeller),
 /// so tests see the frosted path unless they set [debugOverride].
 abstract final class LiquidGlassSupport {
-  static const String assetKey = 'shaders/liquid_glass.frag';
+  static const String assetKey =
+      'packages/liquid_glass_lens/shaders/liquid_glass.frag';
 
   static ui.FragmentProgram? _program;
 

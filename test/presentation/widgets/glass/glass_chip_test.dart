@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:player/core/theme/app_theme.dart';
-import 'package:player/core/theme/liquid_glass/liquid_geometry.dart';
-import 'package:player/core/theme/palette.dart';
-import 'package:player/presentation/widgets/controls/press_scale.dart';
-import 'package:player/presentation/widgets/focus_emphasis.dart';
-import 'package:player/presentation/widgets/glass/glass_button.dart';
-import 'package:player/presentation/widgets/glass/glass_chip.dart';
-import 'package:player/presentation/widgets/glass_surface.dart';
+import 'package:liquid_glass_lens/src/legacy/app_theme.dart';
+import 'package:liquid_glass_lens/src/core/liquid_geometry.dart';
+import 'package:liquid_glass_lens/src/legacy/palette.dart';
+import 'package:liquid_glass_lens/src/legacy/press_scale.dart';
+import 'package:liquid_glass_lens/src/legacy/focus_emphasis.dart';
+import 'package:liquid_glass_lens/src/kit/glass_button.dart';
+import 'package:liquid_glass_lens/src/kit/glass_chip.dart';
+import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
 
 Widget _host(Widget chip, {required bool liquid}) => MaterialApp(
   theme: AppTheme.build(Palettes.projectionBooth, liquid: liquid),

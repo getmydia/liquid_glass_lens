@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import '../depth_tokens.dart';
+import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
 
 /// The tint alpha the Liquid Glass shader uses at a pixel whose brightest
 /// nearby backdrop luma is [backdropLuma] (0..1): [base] over dark content,

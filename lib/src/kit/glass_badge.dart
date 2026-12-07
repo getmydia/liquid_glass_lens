@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/liquid_glass/glass_style.dart';
-import '../glass_surface.dart';
+import 'package:liquid_glass_lens/src/core/glass_style.dart';
+import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
 
 /// A small label over artwork ("Next Up · S1 E13") on Liquid Glass: a glass
 /// capsule with no press interaction. Elsewhere it paints

@@ -2,9 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/theme/liquid_glass/glass_accessibility.dart';
-import '../../../core/theme/liquid_glass/glass_style.dart';
-import '../../../core/theme/liquid_glass/liquid_glass_support.dart';
+import 'package:liquid_glass_lens/src/a11y/glass_accessibility.dart';
+import 'package:liquid_glass_lens/src/core/glass_style.dart';
+import 'package:liquid_glass_lens/src/core/liquid_glass_support.dart';
 
 /// How the playback OSD draws its glass.
 enum OsdGlassMode {

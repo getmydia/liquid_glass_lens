@@ -3,11 +3,11 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-import '../../../core/theme/depth_tokens.dart';
-import '../../../core/theme/liquid_glass/liquid_glass_profile.dart';
-import '../../../core/theme/liquid_glass/liquid_glass_support.dart';
-import '../../../core/theme/liquid_glass/liquid_glass_uniforms.dart';
-import 'glass_pointer.dart';
+import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
+import 'package:liquid_glass_lens/src/core/liquid_glass_support.dart';
+import 'package:liquid_glass_lens/src/core/liquid_glass_uniforms.dart';
+import 'package:liquid_glass_lens/src/render/glass_pointer.dart';
 
 /// Smallest outer blur sigma, logical px. A zero-sigma blur layer is a no-op
 /// that leaves the nested lens an empty texture (the clear profile rendered

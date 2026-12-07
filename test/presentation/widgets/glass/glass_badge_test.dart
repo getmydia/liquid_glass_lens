@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:player/core/theme/app_theme.dart';
-import 'package:player/core/theme/palette.dart';
-import 'package:player/presentation/widgets/glass/glass_badge.dart';
-import 'package:player/presentation/widgets/glass/glass_interaction.dart';
-import 'package:player/presentation/widgets/glass_surface.dart';
+import 'package:liquid_glass_lens/src/legacy/app_theme.dart';
+import 'package:liquid_glass_lens/src/legacy/palette.dart';
+import 'package:liquid_glass_lens/src/kit/glass_badge.dart';
+import 'package:liquid_glass_lens/src/render/glass_interaction.dart';
+import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
 
 Widget _host({required bool liquid}) => MaterialApp(
   theme: AppTheme.build(Palettes.projectionBooth, liquid: liquid),

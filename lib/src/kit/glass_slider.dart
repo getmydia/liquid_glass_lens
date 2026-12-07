@@ -2,13 +2,13 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/depth_tokens.dart';
-import '../../../core/theme/liquid_glass/glass_accessibility.dart';
-import '../../../core/theme/liquid_glass/glass_style.dart';
-import '../../../core/theme/liquid_glass/liquid_geometry.dart';
-import '../../../core/theme/liquid_glass/liquid_glass_profile.dart';
-import '../../../core/theme/liquid_glass/liquid_glass_support.dart';
-import 'liquid_glass_filter.dart';
+import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/a11y/glass_accessibility.dart';
+import 'package:liquid_glass_lens/src/core/glass_style.dart';
+import 'package:liquid_glass_lens/src/core/liquid_geometry.dart';
+import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
+import 'package:liquid_glass_lens/src/core/liquid_glass_support.dart';
+import 'package:liquid_glass_lens/src/render/liquid_glass_filter.dart';
 
 /// A slider whose knob is a clear Liquid Glass lens. Elsewhere it is the
 /// plain Material [Slider], with the same arguments.

@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:player/core/platform/native_tab_bar_channel.dart';
-import 'package:player/core/theme/liquid_glass/glass_accessibility.dart';
+import 'package:liquid_glass_lens/src/legacy/native_tab_bar_channel.dart';
+import 'package:liquid_glass_lens/src/a11y/glass_accessibility.dart';
 
 const _name = 'test/glass-accessibility';
 const _channel = MethodChannel(_name);

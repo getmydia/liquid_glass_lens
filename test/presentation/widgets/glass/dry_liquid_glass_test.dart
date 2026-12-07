@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:player/core/theme/depth_tokens.dart';
-import 'package:player/core/theme/liquid_glass/liquid_glass_profile.dart';
-import 'package:player/presentation/widgets/glass/dry_liquid_glass.dart';
-import 'package:player/presentation/widgets/glass/glass_pointer.dart';
+import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
+import 'package:liquid_glass_lens/src/render/dry_liquid_glass.dart';
+import 'package:liquid_glass_lens/src/render/glass_pointer.dart';
 
 final _tint = DepthTokens.osdTint.withValues(
   alpha: DepthTokens.osdDryTintOpacity,

@@ -1,19 +1,16 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:player/core/theme/app_theme.dart';
-import 'package:player/core/theme/depth_tokens.dart';
-import 'package:player/core/theme/liquid_glass/glass_accessibility.dart';
-import 'package:player/core/theme/liquid_glass/liquid_glass_profile.dart';
-import 'package:player/core/theme/liquid_glass/liquid_glass_support.dart';
-import 'package:player/core/theme/palette.dart';
-import 'package:player/presentation/widgets/glass/dry_liquid_glass.dart';
-import 'package:player/presentation/widgets/glass/liquid_glass_filter.dart';
-import 'package:player/presentation/widgets/glass/osd_glass.dart';
-import 'package:player/presentation/widgets/glass_surface.dart';
-import 'package:player/presentation/widgets/osd_dialog.dart';
-import 'package:player/presentation/widgets/osd_sheet.dart';
+import 'package:liquid_glass_lens/src/legacy/app_theme.dart';
+import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/a11y/glass_accessibility.dart';
+import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
+import 'package:liquid_glass_lens/src/core/liquid_glass_support.dart';
+import 'package:liquid_glass_lens/src/legacy/palette.dart';
+import 'package:liquid_glass_lens/src/render/dry_liquid_glass.dart';
+import 'package:liquid_glass_lens/src/render/liquid_glass_filter.dart';
+import 'package:liquid_glass_lens/src/surface/osd_glass.dart';
+import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
 
 const _child = SizedBox(width: 80, height: 40);
 
@@ -233,62 +230,4 @@ void main() {
       expect(find.byType(LiquidGlassFilter), findsOneWidget);
     });
   });
-
-  group('routes under OsdGlassHost', () {
-    Widget app(void Function(BuildContext) onTap) => ProviderScope(
-      overrides: [videoSurfaceOutputProvider.overrideWith(_SurfaceOn.new)],
-      child: MaterialApp(
-        theme: AppTheme.build(Palettes.projectionBooth, liquid: true),
-        builder: (context, child) => OsdGlassHost(child: child!),
-        home: Builder(
-          builder: (context) => TextButton(
-            onPressed: () => onTap(context),
-            child: const Text('open'),
-          ),
-        ),
-      ),
-    );
-
-    testWidgets('a bottom sheet is dry glass', (tester) async {
-      await _on(tester, TargetPlatform.macOS, () async {
-        await tester.pumpWidget(
-          app(
-            (c) => showOsdBottomSheet<void>(
-              context: c,
-              builder: (_) => const SizedBox(height: 60, child: Text('sheet')),
-            ),
-          ),
-        );
-        await tester.tap(find.text('open'));
-        await tester.pumpAndSettle();
-        expect(find.byType(DryLiquidGlass), findsOneWidget);
-        expect(find.byType(LiquidGlassFilter), findsNothing);
-      });
-    });
-
-    testWidgets('a dialog is dry glass', (tester) async {
-      await _on(tester, TargetPlatform.macOS, () async {
-        await tester.pumpWidget(
-          app(
-            (c) => showDialog<void>(
-              context: c,
-              builder: (_) => const OsdDialog(
-                title: Text('title'),
-                content: Text('content'),
-              ),
-            ),
-          ),
-        );
-        await tester.tap(find.text('open'));
-        await tester.pumpAndSettle();
-        expect(find.byType(DryLiquidGlass), findsOneWidget);
-        expect(find.byType(LiquidGlassFilter), findsNothing);
-      });
-    });
-  });
-}
-
-class _SurfaceOn extends VideoSurfaceOutputNotifier {
-  @override
-  bool build() => true;
 }

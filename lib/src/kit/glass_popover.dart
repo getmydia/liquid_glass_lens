@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/theme/liquid_glass/glass_style.dart';
-import '../../../core/theme/liquid_glass/liquid_geometry.dart';
-import '../../../core/theme/palette.dart';
-import '../glass_surface.dart';
+import 'package:liquid_glass_lens/src/core/glass_style.dart';
+import 'package:liquid_glass_lens/src/core/liquid_geometry.dart';
+import 'package:liquid_glass_lens/src/legacy/palette.dart';
+import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
 
 /// The popover's card: modal glass on Liquid Glass, the elevated
 /// `surfaceVariant` Material elsewhere (the source picker's previous look).
