@@ -8,3 +8,6 @@ tool/lab/linux/
 example/build/
 example/.dart_tool/
 test/
+# The comparison app pulls in other glass libraries; it is repository
+# tooling and its imports would fail the package's dependency check.
+tool/compare/

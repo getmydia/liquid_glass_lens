@@ -2,3 +2,4 @@
 build/
 .packages
 .flutter-plugins-dependencies
+build.log
