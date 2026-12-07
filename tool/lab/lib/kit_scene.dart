@@ -53,6 +53,13 @@ class _KitColumn extends StatelessWidget {
         type: MaterialType.transparency,
         child: Stack(
           children: [
+            const Positioned(
+              top: 40,
+              left: 0,
+              right: 0,
+              height: 190,
+              child: _BusyBand(),
+            ),
             Positioned(
               top: 16,
               left: 24,
@@ -184,6 +191,56 @@ class _KitColumn extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// High-contrast content behind the small controls: saturated vertical bands
+/// crossed by black and white text lines, so a change in refraction or blur
+/// moves many pixels. Static, invented words only.
+class _BusyBand extends StatelessWidget {
+  const _BusyBand();
+
+  static const _colors = [
+    Color(0xFFC8446E),
+    Color(0xFF2FA8C8),
+    Color(0xFFCF9A38),
+    Color(0xFF5DBF6B),
+    Color(0xFFFFFFFF),
+    Color(0xFF8E5BD0),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: Row(
+            children: [
+              for (final c in _colors)
+                Expanded(child: ColoredBox(color: c)),
+            ],
+          ),
+        ),
+        Positioned.fill(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              for (var i = 0; i < 8; i++)
+                Text(
+                  'Harbour bells answer the lantern keeper at dusk',
+                  maxLines: 1,
+                  overflow: TextOverflow.clip,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: i.isEven ? Colors.black : Colors.white,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

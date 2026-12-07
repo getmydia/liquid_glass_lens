@@ -101,7 +101,11 @@ wayland_libs() {
   linked="$(ldd "$bin" 2>/dev/null || true)"
   case $linked in
     *"libwayland-client"*"not found"*)
-      extra_ld="$(nix build --no-link --print-out-paths 'nixpkgs#wayland^out')/lib"
+      if ! extra_ld="$(nix build --no-link --print-out-paths 'nixpkgs#wayland^out')"; then
+        echo "error: nix could not provide libwayland-client for the lab bundle" >&2
+        exit 1
+      fi
+      extra_ld="$extra_ld/lib"
       ;;
   esac
 }
@@ -110,9 +114,11 @@ wayland_libs() {
 render() {
   local bin="$1/tool/lab/build/linux/x64/release/bundle/liquid_glass_lab"
   wayland_libs "$bin"
+  local ld_path="${LD_LIBRARY_PATH:-}"
+  if [ -n "$extra_ld" ]; then ld_path="$extra_ld${ld_path:+:$ld_path}"; fi
   rm -f "$3"
   with_tool xvfb-run xvfb-run xvfb-run -a -s "-screen 0 2560x1800x24" \
-    env GDK_SCALE=2 "LD_LIBRARY_PATH=$extra_ld${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" LAB_SNAPSHOT="$3" LAB_SCENE="$2" timeout 120 "$bin" \
+    env GDK_SCALE=2 "LD_LIBRARY_PATH=$ld_path" LAB_SNAPSHOT="$3" LAB_SCENE="$2" timeout 120 "$bin" \
     >"$3.log" 2>&1 || true
   if [ ! -s "$3" ]; then
     echo "error: the lab wrote no snapshot for '$2'; see $3.log" >&2
@@ -128,7 +134,10 @@ label() { # label <in> <out> <text>
 
 echo "glass-diff: base $short, after = working tree"
 
-git -C "$root" worktree add --detach "$tmp_wt" "$base_sha" >/dev/null 2>&1
+if ! git -C "$root" worktree add --detach "$tmp_wt" "$base_sha" >/dev/null 2>&1; then
+  echo "error: could not create a worktree of $short" >&2
+  exit 1
+fi
 if [ ! -f "$tmp_wt/tool/lab/pubspec.yaml" ]; then
   echo "error: $short has no tool/lab; nothing to compare against" >&2
   exit 1
