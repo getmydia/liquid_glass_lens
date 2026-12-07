@@ -22,7 +22,21 @@ abstract final class LiquidGlassSupport {
   static bool? debugOverride;
 
   @visibleForTesting
-  static void debugReset() => _program = null;
+  static void debugReset() {
+    _program = null;
+    debugLoader = null;
+    debugShaderFiltersSupported = null;
+  }
+
+  /// Replaces the asset load in tests, to drive the failure path. Cleared by
+  /// [debugReset].
+  @visibleForTesting
+  static Future<ui.FragmentProgram> Function(String key)? debugLoader;
+
+  /// Forces the shader filter support check in tests, which run without
+  /// Impeller. Cleared by [debugReset].
+  @visibleForTesting
+  static bool? debugShaderFiltersSupported;
 
   /// Installs a loaded shader in tests, to drive the lens path's layers.
   /// `flutter test` can load the program but cannot render it. Reset to
@@ -41,7 +55,7 @@ abstract final class LiquidGlassSupport {
   /// Never throws: missing shader filter support or a load failure leaves
   /// [available] false and every surface on its frosted recipe.
   static Future<void> initialize() async {
-    if (!ui.ImageFilter.isShaderFilterSupported) {
+    if (!(debugShaderFiltersSupported ?? ui.ImageFilter.isShaderFilterSupported)) {
       debugPrint(
         '[LiquidGlass] shader filters unsupported, '
         'using frosted glass',
@@ -49,7 +63,7 @@ abstract final class LiquidGlassSupport {
       return;
     }
     try {
-      _program = await ui.FragmentProgram.fromAsset(assetKey);
+      _program = await (debugLoader ?? ui.FragmentProgram.fromAsset)(assetKey);
     } on Object catch (e) {
       debugPrint(
         '[LiquidGlass] shader failed to load, using frosted glass: $e',

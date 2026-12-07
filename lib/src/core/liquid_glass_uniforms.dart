@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
-import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
 
 /// The Liquid Glass shader's uniforms for one surface, in the order
@@ -15,7 +15,7 @@ class LiquidGlassUniforms {
     required this.devicePixelRatio,
     required this.radius,
     required this.tint,
-    this.light = DepthTokens.liquidLightRest,
+    this.light = GlassTokens.lightRest,
     this.specularBoost = 0,
     this.adaptiveMax,
     this.glow = 0,
@@ -77,11 +77,11 @@ class LiquidGlassUniforms {
       tint.a,
       p.innerGlow,
       adaptiveMax ?? tint.a,
-      DepthTokens.liquidAdaptiveLumaLow,
-      DepthTokens.liquidAdaptiveLumaHigh,
+      GlassTokens.adaptiveLumaLow,
+      GlassTokens.adaptiveLumaHigh,
       glow,
-      DepthTokens.liquidPressGlowRadius,
-      DepthTokens.liquidAdaptiveRadius * dpr,
+      GlassTokens.pressGlowRadius,
+      GlassTokens.adaptiveRadius * dpr,
       p.rimHairline,
       p.bottomLight,
       p.sideLight,

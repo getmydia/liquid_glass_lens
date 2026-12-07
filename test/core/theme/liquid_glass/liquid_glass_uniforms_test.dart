@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_uniforms.dart';
 
@@ -76,11 +76,11 @@ void main() {
     expect(floats.sublist(16, 25), [
       p.innerGlow,
       0.7,
-      DepthTokens.liquidAdaptiveLumaLow,
-      DepthTokens.liquidAdaptiveLumaHigh,
+      GlassTokens.adaptiveLumaLow,
+      GlassTokens.adaptiveLumaHigh,
       0.3,
-      DepthTokens.liquidPressGlowRadius,
-      DepthTokens.liquidAdaptiveRadius * 2, // uAdaptRadius
+      GlassTokens.pressGlowRadius,
+      GlassTokens.adaptiveRadius * 2, // uAdaptRadius
       p.rimHairline,
       p.bottomLight,
     ]);

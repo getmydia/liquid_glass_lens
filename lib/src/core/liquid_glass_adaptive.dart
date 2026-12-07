@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 
 /// The tint alpha the Liquid Glass shader uses at a pixel whose brightest
 /// nearby backdrop luma is [backdropLuma] (0..1): [base] over dark content,
@@ -11,8 +11,8 @@ double liquidAdaptiveAlpha({
   required double max,
   required double backdropLuma,
 }) {
-  const lo = DepthTokens.liquidAdaptiveLumaLow;
-  const hi = DepthTokens.liquidAdaptiveLumaHigh;
+  const lo = GlassTokens.adaptiveLumaLow;
+  const hi = GlassTokens.adaptiveLumaHigh;
   final t = ((backdropLuma - lo) / (hi - lo)).clamp(0.0, 1.0);
   final s = t * t * (3 - 2 * t);
   final ceiling = math.max(max, base);

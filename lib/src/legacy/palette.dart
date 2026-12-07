@@ -3,6 +3,7 @@ import 'package:material_color_utilities/material_color_utilities.dart';
 
 import 'contrast.dart';
 import 'depth_tokens.dart';
+import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'linux_desktop.dart';
 
 /// Every colour that changes between theme presets. Colours that never
@@ -227,9 +228,9 @@ abstract final class Palettes {
   /// the lightest background accent text can sit on there.
   static final Color _osdDryPanelWorstCase = Color.alphaBlend(
     const Color(0xFFFFFFFF)
-        .withValues(alpha: DepthTokens.osdDryCatchLightAlpha),
+        .withValues(alpha: GlassTokens.dryCatchLightAlpha),
     Color.alphaBlend(
-      DepthTokens.osdTint.withValues(alpha: DepthTokens.osdDryPanelTintOpacity),
+      DepthTokens.osdTint.withValues(alpha: GlassTokens.dryPanelTintOpacity),
       const Color(0xFFFFFFFF),
     ),
   );

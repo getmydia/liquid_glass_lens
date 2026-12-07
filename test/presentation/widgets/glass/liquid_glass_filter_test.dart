@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_support.dart';
 import 'package:liquid_glass_lens/src/render/glass_pointer.dart';
@@ -99,7 +99,7 @@ void main() {
     final render = tester.renderObject<RenderLiquidGlass>(
       find.byType(LiquidGlassFilter),
     );
-    expect(render.uniforms.specularBoost, DepthTokens.liquidHoverSpecularBoost);
+    expect(render.uniforms.specularBoost, GlassTokens.hoverSpecularBoost);
   });
 
   testWidgets('reads light, hover and press from GlassPointer', (tester) async {
@@ -120,7 +120,7 @@ void main() {
       find.byType(LiquidGlassFilter),
     );
     expect(render.uniforms.light, const Offset(0.9, 0.1));
-    expect(render.uniforms.specularBoost, DepthTokens.liquidPressSpecularBoost);
+    expect(render.uniforms.specularBoost, GlassTokens.pressSpecularBoost);
   });
 
   testWidgets('passes the adaptive ceiling and a press glow', (tester) async {
@@ -141,7 +141,7 @@ void main() {
       find.byType(LiquidGlassFilter),
     );
     expect(render.uniforms.adaptiveMax, 0.7);
-    expect(render.uniforms.glow, DepthTokens.liquidPressGlow);
+    expect(render.uniforms.glow, GlassTokens.pressGlow);
   });
 
   testWidgets('has no glow and no adaptation by default', (tester) async {
@@ -176,7 +176,7 @@ void main() {
     final render = tester.renderObject<RenderLiquidGlass>(
       find.byType(LiquidGlassFilter),
     );
-    expect(render.uniforms.light, DepthTokens.liquidLightRest);
+    expect(render.uniforms.light, GlassTokens.lightRest);
     expect(render.uniforms.specularBoost, 0);
   });
 

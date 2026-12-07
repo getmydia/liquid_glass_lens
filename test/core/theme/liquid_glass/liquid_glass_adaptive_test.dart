@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_adaptive.dart';
 
 void main() {
@@ -15,8 +15,8 @@ void main() {
     });
     test('midpoint follows smoothstep', () {
       final mid =
-          (DepthTokens.liquidAdaptiveLumaLow +
-              DepthTokens.liquidAdaptiveLumaHigh) /
+          (GlassTokens.adaptiveLumaLow +
+              GlassTokens.adaptiveLumaHigh) /
           2;
       expect(
         liquidAdaptiveAlpha(base: 0.2, max: 0.6, backdropLuma: mid),

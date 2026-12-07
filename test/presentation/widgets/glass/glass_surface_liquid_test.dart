@@ -3,7 +3,7 @@ import 'dart:ui';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_lens/src/legacy/app_theme.dart';
-import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/legacy/palette.dart';
 import 'package:liquid_glass_lens/src/a11y/glass_accessibility.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
@@ -68,8 +68,8 @@ void main() {
       expect(
         backdrop.filter,
         ImageFilter.blur(
-          sigmaX: DepthTokens.liquidScrollEdgeBlurSigma,
-          sigmaY: DepthTokens.liquidScrollEdgeBlurSigma,
+          sigmaX: GlassTokens.scrollEdgeBlurSigma,
+          sigmaY: GlassTokens.scrollEdgeBlurSigma,
         ),
       );
       final box = tester.widget<DecoratedBox>(
@@ -82,11 +82,11 @@ void main() {
           (box.decoration as BoxDecoration).gradient! as LinearGradient;
       expect(
         gradient.colors.first.a,
-        closeTo(DepthTokens.liquidScrollEdgeTopOpacity, 0.002),
+        closeTo(GlassTokens.scrollEdgeTopOpacity, 0.002),
       );
       expect(
         gradient.colors.last.a,
-        closeTo(DepthTokens.liquidScrollEdgeBottomOpacity, 0.002),
+        closeTo(GlassTokens.scrollEdgeBottomOpacity, 0.002),
       );
     });
 
@@ -119,8 +119,8 @@ void main() {
     testWidgets('sidebar keeps the chrome tint roles', (tester) async {
       await tester.pumpWidget(_host(const GlassSurface.sidebar(child: _box)));
       final f = filterOf(tester);
-      expect(f.tint.a, closeTo(DepthTokens.liquidChromeTintOpacity, 0.002));
-      expect(f.adaptiveTintMax, DepthTokens.liquidChromeAdaptiveMax);
+      expect(f.tint.a, closeTo(GlassTokens.chromeTintOpacity, 0.002));
+      expect(f.adaptiveTintMax, GlassTokens.chromeAdaptiveMax);
     });
 
     testWidgets('chrome, modal and control use their adaptive roles', (
@@ -128,13 +128,13 @@ void main() {
     ) async {
       await tester.pumpWidget(_host(const GlassSurface.chrome(child: _box)));
       var f = filterOf(tester);
-      expect(f.tint.a, closeTo(DepthTokens.liquidChromeTintOpacity, 0.002));
-      expect(f.adaptiveTintMax, DepthTokens.liquidChromeAdaptiveMax);
+      expect(f.tint.a, closeTo(GlassTokens.chromeTintOpacity, 0.002));
+      expect(f.adaptiveTintMax, GlassTokens.chromeAdaptiveMax);
 
       await tester.pumpWidget(_host(GlassSurface.modal(child: _box)));
       f = filterOf(tester);
-      expect(f.tint.a, closeTo(DepthTokens.liquidModalTintOpacity, 0.002));
-      expect(f.adaptiveTintMax, DepthTokens.liquidModalAdaptiveMax);
+      expect(f.tint.a, closeTo(GlassTokens.modalTintOpacity, 0.002));
+      expect(f.adaptiveTintMax, GlassTokens.modalAdaptiveMax);
 
       await tester.pumpWidget(
         _host(
@@ -145,8 +145,8 @@ void main() {
         ),
       );
       f = filterOf(tester);
-      expect(f.tint.a, closeTo(DepthTokens.liquidControlTintOpacity, 0.002));
-      expect(f.adaptiveTintMax, DepthTokens.liquidControlAdaptiveMax);
+      expect(f.tint.a, closeTo(GlassTokens.controlTintOpacity, 0.002));
+      expect(f.adaptiveTintMax, GlassTokens.controlAdaptiveMax);
     });
 
     testWidgets('prominent white control never adapts', (tester) async {
@@ -217,8 +217,8 @@ void main() {
       expect(
         filterOf(tester).adaptiveTintMax,
         closeTo(
-          (DepthTokens.liquidChromeAdaptiveMax +
-                  DepthTokens.liquidHighContrastTintBoost)
+          (GlassTokens.chromeAdaptiveMax +
+                  GlassTokens.highContrastTintBoost)
               .clamp(0.0, 1.0),
           0.002,
         ),
@@ -252,7 +252,7 @@ void main() {
       );
       expect(
         filter.tint.a,
-        closeTo(DepthTokens.liquidChromeTintOpacity, 0.002),
+        closeTo(GlassTokens.chromeTintOpacity, 0.002),
       );
     });
 
@@ -271,7 +271,7 @@ void main() {
       );
       expect(
         filter.tint,
-        Colors.white.withValues(alpha: DepthTokens.liquidProminentTintOpacity),
+        Colors.white.withValues(alpha: GlassTokens.prominentTintOpacity),
       );
     });
 
@@ -349,8 +349,8 @@ void main() {
       expect(
         filter.tint.a,
         closeTo(
-          DepthTokens.liquidChromeTintOpacity +
-              DepthTokens.liquidHighContrastTintBoost,
+          GlassTokens.chromeTintOpacity +
+              GlassTokens.highContrastTintBoost,
           0.002,
         ),
       );

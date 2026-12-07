@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:liquid_glass_lens/src/legacy/app_theme.dart';
 import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/a11y/glass_accessibility.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_support.dart';
@@ -73,10 +74,10 @@ void main() {
         expect(
           f.tint,
           DepthTokens.osdTint.withValues(
-            alpha: DepthTokens.liquidControlTintOpacity,
+            alpha: GlassTokens.controlTintOpacity,
           ),
         );
-        expect(f.adaptiveTintMax, DepthTokens.liquidControlAdaptiveMax);
+        expect(f.adaptiveTintMax, GlassTokens.controlAdaptiveMax);
         expect(find.byType(DryLiquidGlass), findsNothing);
         expect(_shadows(tester), DepthTokens.osdShadowPill);
       });
@@ -92,10 +93,10 @@ void main() {
         expect(
           f.tint,
           DepthTokens.osdTint.withValues(
-            alpha: DepthTokens.liquidModalTintOpacity,
+            alpha: GlassTokens.modalTintOpacity,
           ),
         );
-        expect(f.adaptiveTintMax, DepthTokens.liquidModalAdaptiveMax);
+        expect(f.adaptiveTintMax, GlassTokens.modalAdaptiveMax);
         expect(_shadows(tester), DepthTokens.osdShadowPanel);
       });
     });
@@ -123,7 +124,7 @@ void main() {
         expect(d.profile, LiquidGlassProfile.lens);
         expect(
           d.tint,
-          DepthTokens.osdTint.withValues(alpha: DepthTokens.osdDryTintOpacity),
+          DepthTokens.osdTint.withValues(alpha: GlassTokens.dryTintOpacity),
         );
         expect(find.byType(LiquidGlassFilter), findsNothing);
         expect(_shadows(tester), DepthTokens.osdShadowPill);
@@ -136,7 +137,7 @@ void main() {
         expect(
           d.tint,
           DepthTokens.osdTint.withValues(
-            alpha: DepthTokens.osdDryPanelTintOpacity,
+            alpha: GlassTokens.dryPanelTintOpacity,
           ),
         );
         expect(find.byType(LiquidGlassFilter), findsNothing);

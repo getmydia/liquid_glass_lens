@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
-import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
 
 import 'lab_glass.dart';
@@ -12,8 +12,8 @@ Widget _control(double radius, {Widget child = const SizedBox.expand()}) =>
     labGlass(
       radius,
       _ground,
-      DepthTokens.liquidControlTintOpacity,
-      adaptiveMax: DepthTokens.liquidControlAdaptiveMax,
+      GlassTokens.controlTintOpacity,
+      adaptiveMax: GlassTokens.controlAdaptiveMax,
       child: child,
     );
 
@@ -204,8 +204,8 @@ class ArtworkScene extends StatelessWidget {
           child: labGlass(
             31,
             _ground,
-            DepthTokens.liquidChromeTintOpacity,
-            adaptiveMax: DepthTokens.liquidChromeAdaptiveMax,
+            GlassTokens.chromeTintOpacity,
+            adaptiveMax: GlassTokens.chromeAdaptiveMax,
             child: const Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
@@ -244,8 +244,8 @@ class PanelScene extends StatelessWidget {
           child: labGlass(
             28,
             _ground,
-            DepthTokens.liquidChromeTintOpacity,
-            adaptiveMax: DepthTokens.liquidChromeAdaptiveMax,
+            GlassTokens.chromeTintOpacity,
+            adaptiveMax: GlassTokens.chromeAdaptiveMax,
             profile: LiquidGlassProfile.panel,
           ),
         ),
@@ -257,8 +257,8 @@ class PanelScene extends StatelessWidget {
           child: labGlass(
             34,
             _ground,
-            DepthTokens.liquidModalTintOpacity,
-            adaptiveMax: DepthTokens.liquidModalAdaptiveMax,
+            GlassTokens.modalTintOpacity,
+            adaptiveMax: GlassTokens.modalAdaptiveMax,
             profile: LiquidGlassProfile.panel,
           ),
         ),

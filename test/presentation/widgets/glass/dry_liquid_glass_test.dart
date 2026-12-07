@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
 import 'package:liquid_glass_lens/src/render/dry_liquid_glass.dart';
 import 'package:liquid_glass_lens/src/render/glass_pointer.dart';
 
 final _tint = DepthTokens.osdTint.withValues(
-  alpha: DepthTokens.osdDryTintOpacity,
+  alpha: GlassTokens.dryTintOpacity,
 );
 const _radius = BorderRadius.all(Radius.circular(18));
 
@@ -51,7 +52,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(_host(_glass()));
-    expect(_painter(tester).catchLightAlpha, DepthTokens.osdDryCatchLightAlpha);
+    expect(_painter(tester).catchLightAlpha, GlassTokens.dryCatchLightAlpha);
   });
 
   testWidgets('clips to the border radius', (tester) async {
@@ -77,13 +78,13 @@ void main() {
     expect(
       p.tint.a,
       closeTo(
-        (DepthTokens.osdDryTintOpacity +
-                DepthTokens.liquidHighContrastTintBoost)
+        (GlassTokens.dryTintOpacity +
+                GlassTokens.highContrastTintBoost)
             .clamp(0.0, 1.0),
         1e-3,
       ),
     );
-    expect(p.rimAlpha, DepthTokens.liquidHighContrastRimAlpha);
+    expect(p.rimAlpha, GlassTokens.highContrastRimAlpha);
   });
 
   testWidgets('press glow follows the pointer on an interactive profile', (
@@ -99,7 +100,7 @@ void main() {
       ),
     );
     final p = _painter(tester);
-    expect(p.glow, DepthTokens.osdDryPressGlow);
+    expect(p.glow, GlassTokens.dryPressGlow);
     expect(p.light, const Offset(0.3, 0.6));
   });
 

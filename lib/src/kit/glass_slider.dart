@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/a11y/glass_accessibility.dart';
 import 'package:liquid_glass_lens/src/core/glass_style.dart';
 import 'package:liquid_glass_lens/src/core/liquid_geometry.dart';
@@ -182,10 +182,10 @@ class _GlassSliderState extends State<GlassSlider> {
                           opacity: enabled ? 1.0 : _disabledOpacity,
                           child: AnimatedScale(
                             scale: enabled && _dragging
-                                ? DepthTokens.liquidPressScale
+                                ? GlassTokens.pressScale
                                 : 1.0,
-                            duration: DepthTokens.liquidPressDuration,
-                            curve: DepthTokens.liquidPressCurve,
+                            duration: GlassTokens.pressDuration,
+                            curve: GlassTokens.pressCurve,
                             child: _Knob(opaque: opaque, ring: ring),
                           ),
                         ),
@@ -257,7 +257,7 @@ class _KnobFill extends StatelessWidget {
   Widget build(BuildContext context) => const DecoratedBox(
     key: Key('glass-slider-knob-fill'),
     decoration: BoxDecoration(
-      color: Color.fromRGBO(255, 255, 255, DepthTokens.liquidKnobFillOpacity),
+      color: Color.fromRGBO(255, 255, 255, GlassTokens.knobFillOpacity),
     ),
     child: SizedBox.expand(),
   );

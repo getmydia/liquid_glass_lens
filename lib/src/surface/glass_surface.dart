@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:liquid_glass_lens/src/legacy/ambient_tint.dart';
 import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/a11y/glass_accessibility.dart';
 import 'package:liquid_glass_lens/src/core/glass_style.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
@@ -169,7 +170,7 @@ class GlassSurface extends StatelessWidget {
          blurSigma: DepthTokens.blurChrome,
          tint: GlassTint.ground,
          tintOpacity: opacity,
-         liquidTintOpacity: DepthTokens.liquidChromeTintOpacity,
+         liquidTintOpacity: GlassTokens.chromeTintOpacity,
          liquidScrollEdge: true,
          grouped: grouped,
          child: child,
@@ -188,8 +189,8 @@ class GlassSurface extends StatelessWidget {
          blurSigma: DepthTokens.blurModal,
          tint: GlassTint.surface,
          tintOpacity: DepthTokens.modalFillOpacity,
-         liquidTintOpacity: DepthTokens.liquidModalTintOpacity,
-         liquidAdaptiveMax: DepthTokens.liquidModalAdaptiveMax,
+         liquidTintOpacity: GlassTokens.modalTintOpacity,
+         liquidAdaptiveMax: GlassTokens.modalAdaptiveMax,
          liquidProfile: LiquidGlassProfile.panel,
          borderRadius: borderRadius ?? BorderRadius.circular(20),
          paletteBorderAlpha: 0.2,
@@ -212,8 +213,8 @@ class GlassSurface extends StatelessWidget {
          blurSigma: DepthTokens.blurChrome,
          tint: GlassTint.surface,
          tintOpacity: opacity,
-         liquidTintOpacity: DepthTokens.liquidChromeTintOpacity,
-         liquidAdaptiveMax: DepthTokens.liquidChromeAdaptiveMax,
+         liquidTintOpacity: GlassTokens.chromeTintOpacity,
+         liquidAdaptiveMax: GlassTokens.chromeAdaptiveMax,
          borderRadius: borderRadius,
          border: border,
          shadows: shadows,
@@ -238,8 +239,8 @@ class GlassSurface extends StatelessWidget {
          blurSigma: DepthTokens.blurChrome,
          tint: GlassTint.surface,
          tintOpacity: opacity,
-         liquidTintOpacity: DepthTokens.liquidChromeTintOpacity,
-         liquidAdaptiveMax: DepthTokens.liquidChromeAdaptiveMax,
+         liquidTintOpacity: GlassTokens.chromeTintOpacity,
+         liquidAdaptiveMax: GlassTokens.chromeAdaptiveMax,
          liquidProfile: LiquidGlassProfile.panel,
          borderRadius: borderRadius,
          border: border,
@@ -262,18 +263,18 @@ class GlassSurface extends StatelessWidget {
          key: key,
          blurSigma: DepthTokens.blurChrome,
          fillColor: prominentColor?.withValues(
-           alpha: DepthTokens.liquidProminentTintOpacity,
+           alpha: GlassTokens.prominentTintOpacity,
          ),
          tint: prominentColor == null ? GlassTint.surface : null,
          // The frosted fallback cannot adapt, so it fills at the alpha white
          // control labels are rated at over pure white.
-         tintOpacity: DepthTokens.liquidControlAdaptiveMax,
+         tintOpacity: GlassTokens.controlAdaptiveMax,
          liquidTintOpacity: prominentColor != null
-             ? DepthTokens.liquidProminentTintOpacity
-             : DepthTokens.liquidControlTintOpacity,
+             ? GlassTokens.prominentTintOpacity
+             : GlassTokens.controlTintOpacity,
          liquidAdaptiveMax: prominentColor != null
              ? null
-             : DepthTokens.liquidControlAdaptiveMax,
+             : GlassTokens.controlAdaptiveMax,
          borderRadius: borderRadius,
          grouped: grouped,
          child: child,
@@ -374,7 +375,7 @@ class GlassSurface extends StatelessWidget {
          ),
          shadows: elevation.shadows,
          liquidProfile: LiquidGlassProfile.panel,
-         liquidAdaptiveMax: DepthTokens.liquidModalAdaptiveMax,
+         liquidAdaptiveMax: GlassTokens.modalAdaptiveMax,
          osdRole: OsdRole.panel,
          child: child,
        );
@@ -403,7 +404,7 @@ class GlassSurface extends StatelessWidget {
           width: DepthTokens.rimWidth,
         ),
         shadows: OsdElevation.pill.shadows,
-        liquidAdaptiveMax: DepthTokens.liquidControlAdaptiveMax,
+        liquidAdaptiveMax: GlassTokens.controlAdaptiveMax,
         osdRole: OsdRole.pill,
         child: child,
       );
@@ -460,8 +461,8 @@ class GlassSurface extends StatelessWidget {
           borderRadius: borderRadius,
           tint: DepthTokens.osdTint.withValues(
             alpha: pill
-                ? DepthTokens.osdDryTintOpacity
-                : DepthTokens.osdDryPanelTintOpacity,
+                ? GlassTokens.dryTintOpacity
+                : GlassTokens.dryPanelTintOpacity,
           ),
           profile: liquidProfile,
           increaseContrast: access.increaseContrast,
@@ -473,8 +474,8 @@ class GlassSurface extends StatelessWidget {
       context,
       DepthTokens.osdTint,
       pill
-          ? DepthTokens.liquidControlTintOpacity
-          : DepthTokens.liquidModalTintOpacity,
+          ? GlassTokens.controlTintOpacity
+          : GlassTokens.modalTintOpacity,
       access,
     );
   }
@@ -516,14 +517,14 @@ class GlassSurface extends StatelessWidget {
     GlassAccessibility access,
   ) {
     final boost = access.increaseContrast
-        ? DepthTokens.liquidHighContrastTintBoost
+        ? GlassTokens.highContrastTintBoost
         : 0.0;
     final adaptiveMax = liquidAdaptiveMax;
     final alpha = (opacity + boost).clamp(0.0, 1.0);
     final rim = access.increaseContrast
         ? Border.all(
             color: context.palette.textPrimary.withValues(
-              alpha: DepthTokens.liquidHighContrastRimAlpha,
+              alpha: GlassTokens.highContrastRimAlpha,
             ),
             width: DepthTokens.rimWidth,
           )
@@ -559,15 +560,15 @@ class GlassSurface extends StatelessWidget {
     GlassAccessibility access,
   ) {
     final boost = access.increaseContrast
-        ? DepthTokens.liquidHighContrastTintBoost
+        ? GlassTokens.highContrastTintBoost
         : 0.0;
     double a(double v) => (v + boost).clamp(0.0, 1.0);
     final top = base.withValues(
-      alpha: a(DepthTokens.liquidScrollEdgeTopOpacity),
+      alpha: a(GlassTokens.scrollEdgeTopOpacity),
     );
     final filter = ImageFilter.blur(
-      sigmaX: DepthTokens.liquidScrollEdgeBlurSigma,
-      sigmaY: DepthTokens.liquidScrollEdgeBlurSigma,
+      sigmaX: GlassTokens.scrollEdgeBlurSigma,
+      sigmaY: GlassTokens.scrollEdgeBlurSigma,
     );
     final fill = DecoratedBox(
       decoration: BoxDecoration(
@@ -579,7 +580,7 @@ class GlassSurface extends StatelessWidget {
             top,
             top,
             base.withValues(
-              alpha: a(DepthTokens.liquidScrollEdgeBottomOpacity),
+              alpha: a(GlassTokens.scrollEdgeBottomOpacity),
             ),
           ],
         ),

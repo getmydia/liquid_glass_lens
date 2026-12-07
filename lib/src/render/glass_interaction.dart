@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/legacy/reduced_motion.dart';
 import 'package:liquid_glass_lens/src/render/glass_pointer.dart';
 
@@ -67,7 +67,7 @@ class _GlassInteractionState extends State<GlassInteraction> {
     final light = reduce ? null : _light;
     final stretch = (light == null || !_pressed)
         ? Offset.zero
-        : (light - const Offset(0.5, 0.5)) * DepthTokens.liquidPressStretch;
+        : (light - const Offset(0.5, 0.5)) * GlassTokens.pressStretch;
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
@@ -77,9 +77,9 @@ class _GlassInteractionState extends State<GlassInteraction> {
         onPointerUp: (_) => _up(),
         onPointerCancel: (_) => _up(),
         child: AnimatedScale(
-          scale: _pressed && !reduce ? DepthTokens.liquidPressScale : 1.0,
-          duration: reduce ? Duration.zero : DepthTokens.liquidPressDuration,
-          curve: DepthTokens.liquidPressCurve,
+          scale: _pressed && !reduce ? GlassTokens.pressScale : 1.0,
+          duration: reduce ? Duration.zero : GlassTokens.pressDuration,
+          curve: GlassTokens.pressCurve,
           child: Transform.translate(
             offset: stretch,
             child: GlassPointer(

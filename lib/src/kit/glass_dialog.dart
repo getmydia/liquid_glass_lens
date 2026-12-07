@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:liquid_glass_lens/src/legacy/app_theme.dart';
 import 'package:liquid_glass_lens/src/legacy/colors.dart';
-import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/core/glass_style.dart';
 import 'package:liquid_glass_lens/src/core/liquid_geometry.dart';
 import 'package:liquid_glass_lens/src/legacy/palette.dart';
@@ -186,7 +186,7 @@ class _GlassDialogState extends State<GlassDialog> {
           type: MaterialType.transparency,
           child: ConstrainedBox(
             constraints: const BoxConstraints(
-              minWidth: DepthTokens.liquidDialogMinWidth,
+              minWidth: GlassTokens.dialogMinWidth,
             ),
             child: IntrinsicWidth(
               child: Column(

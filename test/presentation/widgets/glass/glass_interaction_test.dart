@@ -1,7 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/render/glass_interaction.dart';
 import 'package:liquid_glass_lens/src/render/glass_pointer.dart';
 
@@ -47,7 +47,7 @@ void main() {
       tester.getTopLeft(find.byType(GestureDetector)) + const Offset(75, 10),
     );
     await tester.pump();
-    expect(_scale(tester), DepthTokens.liquidPressScale);
+    expect(_scale(tester), GlassTokens.pressScale);
     expect(_pointer?.pressed, isTrue);
     expect(_pointer?.light?.dx, closeTo(0.75, 0.01));
     expect(_pointer?.light?.dy, closeTo(0.25, 0.01));

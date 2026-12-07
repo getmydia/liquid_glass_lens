@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/core/glass_style.dart';
 import 'package:liquid_glass_lens/src/legacy/palette.dart';
 import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
@@ -39,10 +39,10 @@ class GlassIconButton extends StatelessWidget {
       builder: (context, constraints) {
         final size = constraints.hasBoundedHeight
             ? math.min(
-                DepthTokens.liquidIconButtonSize,
-                constraints.maxHeight - 2 * DepthTokens.liquidIconButtonInset,
+                GlassTokens.iconButtonSize,
+                constraints.maxHeight - 2 * GlassTokens.iconButtonInset,
               )
-            : DepthTokens.liquidIconButtonSize;
+            : GlassTokens.iconButtonSize;
         return GlassInteraction(
           enabled: onPressed != null,
           child: SizedBox.square(

@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_lens/src/legacy/ambient_tint_colors.dart';
 import 'package:liquid_glass_lens/src/legacy/contrast.dart';
 import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_adaptive.dart';
 import 'package:liquid_glass_lens/src/legacy/palette.dart';
@@ -91,26 +92,26 @@ void main() {
       <String, (Color Function(AmbientTintColors), double, double, double)>{
         'chrome (ground)': (
           (t) => t.ground,
-          DepthTokens.liquidChromeTintOpacity,
-          DepthTokens.liquidChromeAdaptiveMax,
+          GlassTokens.chromeTintOpacity,
+          GlassTokens.chromeAdaptiveMax,
           LiquidGlassProfile.lens.brightness,
         ),
         'chrome (surface)': (
           (t) => t.surface,
-          DepthTokens.liquidChromeTintOpacity,
-          DepthTokens.liquidChromeAdaptiveMax,
+          GlassTokens.chromeTintOpacity,
+          GlassTokens.chromeAdaptiveMax,
           LiquidGlassProfile.lens.brightness,
         ),
         'sidebar': (
           (t) => t.surface,
-          DepthTokens.liquidChromeTintOpacity,
-          DepthTokens.liquidChromeAdaptiveMax,
+          GlassTokens.chromeTintOpacity,
+          GlassTokens.chromeAdaptiveMax,
           LiquidGlassProfile.panel.brightness,
         ),
         'modal': (
           (t) => t.surface,
-          DepthTokens.liquidModalTintOpacity,
-          DepthTokens.liquidModalAdaptiveMax,
+          GlassTokens.modalTintOpacity,
+          GlassTokens.modalAdaptiveMax,
           LiquidGlassProfile.panel.brightness,
         ),
       };
@@ -144,8 +145,8 @@ void main() {
 
       test('control: icons clear 3:1', () {
         final alpha = liquidAdaptiveAlpha(
-          base: DepthTokens.liquidControlTintOpacity,
-          max: DepthTokens.liquidControlAdaptiveMax,
+          base: GlassTokens.controlTintOpacity,
+          max: GlassTokens.controlAdaptiveMax,
           backdropLuma: 1.0,
         );
         final bg = _over(tint.surface, alpha);
@@ -158,13 +159,13 @@ void main() {
       test(
         'control: frosted fallback keeps white labels at 4.5:1 over white',
         () {
-          final bg = _over(tint.surface, DepthTokens.liquidControlAdaptiveMax);
+          final bg = _over(tint.surface, GlassTokens.controlAdaptiveMax);
           expect(contrastRatio(Colors.white, bg), greaterThanOrEqualTo(4.5));
         },
       );
 
       test('scroll edge band top: title text clears 4.5:1', () {
-        final bg = _over(tint.ground, DepthTokens.liquidScrollEdgeTopOpacity);
+        final bg = _over(tint.ground, GlassTokens.scrollEdgeTopOpacity);
         expect(
           contrastRatio(palette.textPrimary, bg),
           greaterThanOrEqualTo(4.5),
@@ -211,8 +212,8 @@ void main() {
       test('control: icons clear 3:1 at every grey', () {
         for (final v in greys) {
           final alpha = liquidAdaptiveAlpha(
-            base: DepthTokens.liquidControlTintOpacity,
-            max: DepthTokens.liquidControlAdaptiveMax,
+            base: GlassTokens.controlTintOpacity,
+            max: GlassTokens.controlAdaptiveMax,
             backdropLuma: v,
           );
           final bg = _overGrey(
@@ -234,8 +235,8 @@ void main() {
         () {
           for (final v in greys) {
             final alpha = liquidAdaptiveAlpha(
-              base: DepthTokens.liquidControlTintOpacity,
-              max: DepthTokens.liquidControlAdaptiveMax,
+              base: GlassTokens.controlTintOpacity,
+              max: GlassTokens.controlAdaptiveMax,
               backdropLuma: v,
             );
             final bg = _overGrey(
@@ -257,7 +258,7 @@ void main() {
 
   test('the prominent pill label clears 4.5:1 over pure black', () {
     final bg = Color.alphaBlend(
-      Colors.white.withValues(alpha: DepthTokens.liquidProminentTintOpacity),
+      Colors.white.withValues(alpha: GlassTokens.prominentTintOpacity),
       const Color(0xFF000000),
     );
     for (final preset in ThemePreset.values) {
@@ -277,13 +278,13 @@ void main() {
     // over the glass, because pills draw translucent whites, not pure white.
     final osdRoles = <String, (double, double, double)>{
       'pill': (
-        DepthTokens.liquidControlTintOpacity,
-        DepthTokens.liquidControlAdaptiveMax,
+        GlassTokens.controlTintOpacity,
+        GlassTokens.controlAdaptiveMax,
         LiquidGlassProfile.lens.brightness,
       ),
       'panel': (
-        DepthTokens.liquidModalTintOpacity,
-        DepthTokens.liquidModalAdaptiveMax,
+        GlassTokens.modalTintOpacity,
+        GlassTokens.modalAdaptiveMax,
         LiquidGlassProfile.panel.brightness,
       ),
     };
@@ -311,8 +312,8 @@ void main() {
       test('${preset.name}: sampled', () {
         for (final v in greys) {
           final alpha = liquidAdaptiveAlpha(
-            base: DepthTokens.liquidModalTintOpacity,
-            max: DepthTokens.liquidModalAdaptiveMax,
+            base: GlassTokens.modalTintOpacity,
+            max: GlassTokens.modalAdaptiveMax,
             backdropLuma: v,
           );
           final bg = _overGrey(
@@ -332,10 +333,10 @@ void main() {
       test('${preset.name}: dry', () {
         for (final v in greys) {
           final bg = Color.alphaBlend(
-            Colors.white.withValues(alpha: DepthTokens.osdDryCatchLightAlpha),
+            Colors.white.withValues(alpha: GlassTokens.dryCatchLightAlpha),
             _overGrey(
               DepthTokens.osdTint,
-              DepthTokens.osdDryPanelTintOpacity,
+              GlassTokens.dryPanelTintOpacity,
               v,
               0,
             ),
@@ -360,15 +361,15 @@ void main() {
     // every grey the video can show.
     final greys = [for (var i = 0; i <= 20; i++) i / 20];
     final roles = <String, double>{
-      'pill': DepthTokens.osdDryTintOpacity,
-      'panel': DepthTokens.osdDryPanelTintOpacity,
+      'pill': GlassTokens.dryTintOpacity,
+      'panel': GlassTokens.dryPanelTintOpacity,
     };
     roles.forEach((name, tint) {
       test('$name: every OSD text colour clears 4.5:1 and icon 3:1', () {
         for (final v in greys) {
           // Tint, then the catch light at its peak, then the glyph.
           final bg = Color.alphaBlend(
-            Colors.white.withValues(alpha: DepthTokens.osdDryCatchLightAlpha),
+            Colors.white.withValues(alpha: GlassTokens.dryCatchLightAlpha),
             _overGrey(DepthTokens.osdTint, tint, v, 0),
           );
           _expectOsdColours(name, bg, '$name dry grey $v');
@@ -380,17 +381,17 @@ void main() {
   group('OSD dry, pressed', () {
     // The press glow is white at its peak alpha over the tint and the catch
     // light, so it lifts the fill the glyph sits on. Dry-specific token: the sampled
-    // shader keeps DepthTokens.liquidPressGlow.
+    // shader keeps GlassTokens.pressGlow.
     final greys = [for (var i = 0; i <= 20; i++) i / 20];
     test('pill: every OSD text colour clears 4.5:1', () {
       // Icon-only colours (the error red) never sit on a pill: as in the
       // unpressed sweep, they are rated on panels, which are not pressable.
       for (final v in greys) {
         final bg = Color.alphaBlend(
-          Colors.white.withValues(alpha: DepthTokens.osdDryPressGlow),
+          Colors.white.withValues(alpha: GlassTokens.dryPressGlow),
           Color.alphaBlend(
-            Colors.white.withValues(alpha: DepthTokens.osdDryCatchLightAlpha),
-            _overGrey(DepthTokens.osdTint, DepthTokens.osdDryTintOpacity, v, 0),
+            Colors.white.withValues(alpha: GlassTokens.dryCatchLightAlpha),
+            _overGrey(DepthTokens.osdTint, GlassTokens.dryTintOpacity, v, 0),
           ),
         );
         for (final c in _osdTextFor('pill')) {
@@ -414,10 +415,10 @@ void main() {
             .primary;
         for (final v in [for (var i = 0; i <= 20; i++) i / 20]) {
           final bg = Color.alphaBlend(
-            Colors.white.withValues(alpha: DepthTokens.osdDryCatchLightAlpha),
+            Colors.white.withValues(alpha: GlassTokens.dryCatchLightAlpha),
             _overGrey(
               DepthTokens.osdTint,
-              DepthTokens.osdDryPanelTintOpacity,
+              GlassTokens.dryPanelTintOpacity,
               v,
               0,
             ),
@@ -477,10 +478,10 @@ void main() {
 
   test('every adaptive max clears the legibility floor', () {
     for (final alpha in [
-      DepthTokens.liquidChromeAdaptiveMax,
-      DepthTokens.liquidModalAdaptiveMax,
-      DepthTokens.liquidControlAdaptiveMax,
-      DepthTokens.liquidScrollEdgeTopOpacity,
+      GlassTokens.chromeAdaptiveMax,
+      GlassTokens.modalAdaptiveMax,
+      GlassTokens.controlAdaptiveMax,
+      GlassTokens.scrollEdgeTopOpacity,
     ]) {
       expect(alpha, greaterThanOrEqualTo(DepthTokens.glassLegibilityFloor));
     }

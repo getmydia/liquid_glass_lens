@@ -24,7 +24,7 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
-import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_support.dart';
 
@@ -151,8 +151,8 @@ class _LabState extends State<_Lab> {
         child: labGlass(
           0,
           const Color(0xFF101014),
-          DepthTokens.liquidChromeTintOpacity,
-          adaptiveMax: DepthTokens.liquidChromeAdaptiveMax,
+          GlassTokens.chromeTintOpacity,
+          adaptiveMax: GlassTokens.chromeAdaptiveMax,
         ),
       ),
       Positioned(
@@ -163,8 +163,8 @@ class _LabState extends State<_Lab> {
         child: labGlass(
           22,
           const Color(0xFF101014),
-          DepthTokens.liquidControlTintOpacity,
-          adaptiveMax: DepthTokens.liquidControlAdaptiveMax,
+          GlassTokens.controlTintOpacity,
+          adaptiveMax: GlassTokens.controlAdaptiveMax,
         ),
       ),
       Positioned(
@@ -175,7 +175,7 @@ class _LabState extends State<_Lab> {
         child: labGlass(
           24,
           const Color(0xFFFFFFFF),
-          DepthTokens.liquidProminentTintOpacity,
+          GlassTokens.prominentTintOpacity,
         ),
       ),
       Positioned(
@@ -187,8 +187,8 @@ class _LabState extends State<_Lab> {
         child: labGlass(
           28,
           const Color(0xFF101014),
-          DepthTokens.liquidModalTintOpacity,
-          adaptiveMax: DepthTokens.liquidModalAdaptiveMax,
+          GlassTokens.modalTintOpacity,
+          adaptiveMax: GlassTokens.modalAdaptiveMax,
           profile: LiquidGlassProfile.panel,
         ),
       ),
@@ -209,8 +209,8 @@ class _LabState extends State<_Lab> {
         child: labGlass(
           24,
           const Color(0xFF101014),
-          DepthTokens.liquidControlTintOpacity,
-          adaptiveMax: DepthTokens.liquidControlAdaptiveMax,
+          GlassTokens.controlTintOpacity,
+          adaptiveMax: GlassTokens.controlAdaptiveMax,
           child: labLabel(Icons.play_arrow_rounded, 'Play'),
         ),
       ),
@@ -222,8 +222,8 @@ class _LabState extends State<_Lab> {
         child: labGlass(
           24,
           const Color(0xFF101014),
-          DepthTokens.liquidControlTintOpacity,
-          adaptiveMax: DepthTokens.liquidControlAdaptiveMax,
+          GlassTokens.controlTintOpacity,
+          adaptiveMax: GlassTokens.controlAdaptiveMax,
           child: labLabel(Icons.play_arrow_rounded, 'Play'),
         ),
       ),
@@ -244,8 +244,8 @@ class _LabState extends State<_Lab> {
         child: labGlass(
           16,
           const Color(0xFF101014),
-          DepthTokens.liquidControlTintOpacity,
-          adaptiveMax: DepthTokens.liquidControlAdaptiveMax,
+          GlassTokens.controlTintOpacity,
+          adaptiveMax: GlassTokens.controlAdaptiveMax,
         ),
       ),
       Positioned(
@@ -256,8 +256,8 @@ class _LabState extends State<_Lab> {
         child: labGlass(
           16,
           const Color(0xFF101014),
-          DepthTokens.liquidControlTintOpacity,
-          adaptiveMax: DepthTokens.liquidControlAdaptiveMax,
+          GlassTokens.controlTintOpacity,
+          adaptiveMax: GlassTokens.controlAdaptiveMax,
         ),
       ),
       // Clear glass: a slider-style knob (37x24, radius 12) over a
@@ -300,8 +300,8 @@ class _LabState extends State<_Lab> {
         child: labGlass(
           25,
           const Color(0xFF101014),
-          DepthTokens.liquidControlTintOpacity,
-          adaptiveMax: DepthTokens.liquidControlAdaptiveMax,
+          GlassTokens.controlTintOpacity,
+          adaptiveMax: GlassTokens.controlAdaptiveMax,
           child: labLabel(Icons.play_arrow_rounded, 'Play'),
         ),
       ),
@@ -328,13 +328,13 @@ class _LabState extends State<_Lab> {
   Widget _scrollEdgeBand() {
     const ground = Color(0xFF101014);
     final top = ground.withValues(
-      alpha: DepthTokens.liquidScrollEdgeTopOpacity,
+      alpha: GlassTokens.scrollEdgeTopOpacity,
     );
     return ClipRect(
       child: BackdropFilter(
         filter: ui.ImageFilter.blur(
-          sigmaX: DepthTokens.liquidScrollEdgeBlurSigma,
-          sigmaY: DepthTokens.liquidScrollEdgeBlurSigma,
+          sigmaX: GlassTokens.scrollEdgeBlurSigma,
+          sigmaY: GlassTokens.scrollEdgeBlurSigma,
         ),
         child: DecoratedBox(
           decoration: BoxDecoration(
@@ -346,7 +346,7 @@ class _LabState extends State<_Lab> {
                 top,
                 top,
                 ground.withValues(
-                  alpha: DepthTokens.liquidScrollEdgeBottomOpacity,
+                  alpha: GlassTokens.scrollEdgeBottomOpacity,
                 ),
               ],
             ),

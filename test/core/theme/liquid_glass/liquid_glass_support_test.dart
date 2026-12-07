@@ -1,5 +1,10 @@
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_lens/src/a11y/glass_accessibility.dart';
+import 'package:liquid_glass_lens/src/core/glass_style.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_support.dart';
+import 'package:liquid_glass_lens/src/render/liquid_glass_filter.dart';
+import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -26,5 +31,42 @@ void main() {
   test('debugOverride forces availability', () {
     LiquidGlassSupport.debugOverride = true;
     expect(LiquidGlassSupport.available, isTrue);
+  });
+
+  test('the shader is loaded from the package asset key', () {
+    expect(
+      LiquidGlassSupport.assetKey,
+      'packages/liquid_glass_lens/shaders/liquid_glass.frag',
+    );
+  });
+
+  testWidgets('a shader that fails to load leaves surfaces frosted', (
+    tester,
+  ) async {
+    LiquidGlassSupport.debugShaderFiltersSupported = true;
+    LiquidGlassSupport.debugLoader = (_) => throw StateError('no shader');
+    await LiquidGlassSupport.initialize();
+    expect(LiquidGlassSupport.available, isFalse);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: const <ThemeExtension<dynamic>>[GlassStyle(liquid: true)]),
+        home: const GlassAccessibilityScope(
+          value: GlassAccessibility.none,
+          child: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 120,
+                height: 48,
+                child: GlassSurface.chrome(child: SizedBox.expand()),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    expect(find.byType(BackdropFilter), findsWidgets);
+    expect(find.byType(LiquidGlassFilter), findsNothing);
   });
 }

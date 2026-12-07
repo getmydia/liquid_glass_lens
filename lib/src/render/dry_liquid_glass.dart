@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
-import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
 import 'package:liquid_glass_lens/src/render/glass_pointer.dart';
 
@@ -24,7 +24,7 @@ class DryLiquidGlass extends StatelessWidget {
 
   final BorderRadius borderRadius;
 
-  /// Tint colour with its opacity in alpha (`DepthTokens.osdDryTintOpacity`
+  /// Tint colour with its opacity in alpha (`GlassTokens.dryTintOpacity`
   /// for the OSD).
   final Color tint;
   final LiquidGlassProfile profile;
@@ -45,16 +45,16 @@ class DryLiquidGlass extends StatelessWidget {
           borderRadius: borderRadius,
           tint: increaseContrast
               ? tint.withValues(
-                  alpha: (tint.a + DepthTokens.liquidHighContrastTintBoost)
+                  alpha: (tint.a + GlassTokens.highContrastTintBoost)
                       .clamp(0.0, 1.0),
                 )
               : tint,
           profile: profile,
           rimAlpha: increaseContrast
-              ? DepthTokens.liquidHighContrastRimAlpha
+              ? GlassTokens.highContrastRimAlpha
               : profile.rimHairline,
-          glow: pressed ? DepthTokens.osdDryPressGlow : 0.0,
-          light: pointer?.light ?? DepthTokens.liquidLightRest,
+          glow: pressed ? GlassTokens.dryPressGlow : 0.0,
+          light: pointer?.light ?? GlassTokens.lightRest,
         ),
         child: child,
       ),
@@ -87,7 +87,7 @@ class DryGlassPainter extends CustomPainter {
   final Offset light;
 
   /// Peak alpha of the catch light.
-  double get catchLightAlpha => DepthTokens.osdDryCatchLightAlpha;
+  double get catchLightAlpha => GlassTokens.dryCatchLightAlpha;
 
   /// Fraction of the height each catch light fades over.
   @visibleForTesting
@@ -123,7 +123,7 @@ class DryGlassPainter extends CustomPainter {
     if (glow > 0) {
       final center = Offset(light.dx * size.width, light.dy * size.height);
       final radius =
-          DepthTokens.liquidPressGlowRadius * math.min(size.width, size.height);
+          GlassTokens.pressGlowRadius * math.min(size.width, size.height);
       final white = const Color(0xFFFFFFFF);
       canvas.drawRRect(
         rrect,

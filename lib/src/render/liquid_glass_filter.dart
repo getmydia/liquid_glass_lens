@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_support.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_uniforms.dart';
@@ -57,18 +57,18 @@ class LiquidGlassFilter extends SingleChildRenderObjectWidget {
     // A panel is not pressable: no rim boost, no press glow.
     final pointer = profile.interactive ? GlassPointer.maybeOf(context) : null;
     final boost = switch (pointer) {
-      GlassPointer(pressed: true) => DepthTokens.liquidPressSpecularBoost,
-      GlassPointer(hovered: true) => DepthTokens.liquidHoverSpecularBoost,
+      GlassPointer(pressed: true) => GlassTokens.pressSpecularBoost,
+      GlassPointer(hovered: true) => GlassTokens.hoverSpecularBoost,
       _ => 0.0,
     };
     return LiquidGlassUniforms(
       devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
       radius: radius,
       tint: tint,
-      light: pointer?.light ?? DepthTokens.liquidLightRest,
+      light: pointer?.light ?? GlassTokens.lightRest,
       specularBoost: boost,
       adaptiveMax: adaptiveTintMax,
-      glow: pointer?.pressed == true ? DepthTokens.liquidPressGlow : 0.0,
+      glow: pointer?.pressed == true ? GlassTokens.pressGlow : 0.0,
       profile: profile,
     );
   }

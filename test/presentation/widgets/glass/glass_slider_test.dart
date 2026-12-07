@@ -5,7 +5,7 @@ import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_lens/src/legacy/app_theme.dart';
-import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/a11y/glass_accessibility.dart';
 import 'package:liquid_glass_lens/src/core/liquid_geometry.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
@@ -155,7 +155,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(values, isNotEmpty);
     final scale = tester.widget<AnimatedScale>(find.byType(AnimatedScale));
-    expect(scale.scale, DepthTokens.liquidPressScale);
+    expect(scale.scale, GlassTokens.pressScale);
     await gesture.up();
     await tester.pumpAndSettle();
     expect(tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale, 1.0);
