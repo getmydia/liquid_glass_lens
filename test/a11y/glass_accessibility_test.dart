@@ -94,7 +94,7 @@ void main() {
     tester,
   ) async {
     messenger.setMockMethodCallHandler(_channel, (call) async {
-      return call.method == 'glassAccessibility'
+      return call.method == 'query'
           ? _flags(contrast: true)
           : null;
     });
@@ -104,7 +104,7 @@ void main() {
     expect(seen, _contrast);
 
     await fromNative(
-      'glassAccessibilityChanged',
+      'changed',
       _flags(transparency: true, contrast: true),
     );
     await tester.pump();
@@ -126,7 +126,7 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
     expect(seen, GlassAccessibility.none);
 
-    await fromNative('glassAccessibilityChanged', _flags(transparency: true));
+    await fromNative('changed', _flags(transparency: true));
     await tester.pump();
     expect(seen, _transparency);
   });
@@ -136,14 +136,14 @@ void main() {
   ) async {
     final reply = Completer<void>();
     messenger.setMockMethodCallHandler(_channel, (call) async {
-      if (call.method != 'glassAccessibility') return null;
+      if (call.method != 'query') return null;
       await reply.future;
       return _flags();
     });
     await pump(tester);
     await tester.pump();
 
-    await fromNative('glassAccessibilityChanged', _flags(transparency: true));
+    await fromNative('changed', _flags(transparency: true));
     await tester.pump();
     expect(seen, _transparency);
 
@@ -181,7 +181,7 @@ void main() {
   testWidgets('resuming the app re-queries the flags', (tester) async {
     var answer = _flags(contrast: true);
     messenger.setMockMethodCallHandler(_channel, (call) async {
-      return call.method == 'glassAccessibility' ? answer : null;
+      return call.method == 'query' ? answer : null;
     });
     await pump(tester);
     await tester.pump();
@@ -199,7 +199,7 @@ void main() {
   ) async {
     final reply = Completer<void>();
     messenger.setMockMethodCallHandler(_channel, (call) async {
-      if (call.method != 'glassAccessibility') return null;
+      if (call.method != 'query') return null;
       await reply.future;
       return _flags(contrast: true);
     });
@@ -207,7 +207,7 @@ void main() {
     await tester.pump();
 
     await tester.pumpWidget(const SizedBox());
-    await fromNative('glassAccessibilityChanged', _flags(transparency: true));
+    await fromNative('changed', _flags(transparency: true));
     reply.complete();
     await tester.pump();
     await tester.pump();

@@ -21,7 +21,7 @@ public final class LiquidGlassLensPlugin: NSObject, FlutterPlugin {
           forName: name, object: nil, queue: .main
         ) { [weak self] _ in
           self?.channel.invokeMethod(
-            "glassAccessibilityChanged", arguments: Self.glassAccessibility())
+            "changed", arguments: Self.glassAccessibility())
         })
     }
   }
@@ -33,7 +33,7 @@ public final class LiquidGlassLensPlugin: NSObject, FlutterPlugin {
   }
 
   public func detachFromEngine(for registrar: FlutterPluginRegistrar) {
-    observers.forEach(NotificationCenter.default.removeObserver)
+    observers.forEach { NotificationCenter.default.removeObserver($0) }
     observers = []
     channel.setMethodCallHandler(nil)
   }
@@ -47,7 +47,7 @@ public final class LiquidGlassLensPlugin: NSObject, FlutterPlugin {
   }
 
   public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
-    if call.method == "glassAccessibility" {
+    if call.method == "query" {
       result(Self.glassAccessibility())
     } else {
       result(FlutterMethodNotImplemented)

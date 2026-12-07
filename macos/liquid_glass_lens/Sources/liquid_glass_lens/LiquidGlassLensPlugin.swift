@@ -18,7 +18,7 @@ public final class LiquidGlassLensPlugin: NSObject, FlutterPlugin {
       object: nil, queue: .main
     ) { [weak self] _ in
       self?.channel.invokeMethod(
-        "glassAccessibilityChanged", arguments: Self.glassAccessibility())
+        "changed", arguments: Self.glassAccessibility())
     }
   }
 
@@ -53,7 +53,7 @@ public final class LiquidGlassLensPlugin: NSObject, FlutterPlugin {
   }
 
   public func handle(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
-    if call.method == "glassAccessibility" {
+    if call.method == "query" {
       result(Self.glassAccessibility())
     } else {
       result(FlutterMethodNotImplemented)

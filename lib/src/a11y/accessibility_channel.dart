@@ -24,12 +24,12 @@ class GlassAccessibilityChannel {
   /// The flags native reports now, or null when native cannot answer.
   Future<GlassAccessibility?> query() async {
     try {
-      final answer = await _channel.invokeMethod<Object?>('glassAccessibility');
+      final answer = await _channel.invokeMethod<Object?>('query');
       return GlassAccessibility.fromChannel(answer);
     } on MissingPluginException catch (e) {
-      debugPrint('[LiquidGlassLens] glassAccessibility: plugin missing: $e');
+      debugPrint('[LiquidGlassLens] query: plugin missing: $e');
     } on PlatformException catch (e) {
-      debugPrint('[LiquidGlassLens] glassAccessibility failed: $e');
+      debugPrint('[LiquidGlassLens] query failed: $e');
     }
     return null;
   }
@@ -40,7 +40,7 @@ class GlassAccessibilityChannel {
   }
 
   Future<Object?> _onCall(MethodCall call) async {
-    if (call.method == 'glassAccessibilityChanged') {
+    if (call.method == 'changed') {
       final value = GlassAccessibility.fromChannel(call.arguments);
       if (value != null && !_changes.isClosed) _changes.add(value);
     }

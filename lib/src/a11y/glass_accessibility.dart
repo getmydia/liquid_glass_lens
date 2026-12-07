@@ -7,7 +7,7 @@ import 'package:liquid_glass_lens/src/a11y/accessibility_channel.dart';
 
 /// The two system settings the glass follows. Flutter exposes neither
 /// Reduce Transparency nor (on macOS) Increase Contrast, so native reports
-/// them over `mydia/native-tab-bar`.
+/// them over `liquid_glass_lens/accessibility`.
 @immutable
 class GlassAccessibility {
   const GlassAccessibility({
@@ -71,6 +71,10 @@ class GlassAccessibilityScope extends InheritedWidget {
 /// Mount once above the glass, e.g. in `MaterialApp.builder`. Queries the
 /// flags once, follows native pushes, and re-queries on app resume because
 /// iOS does not replay notifications missed while suspended.
+///
+/// Mount it once, near the app root. A changed [channel] after mount is
+/// ignored, and two hosts on the default channel would replace each other's
+/// method-call handler.
 class GlassAccessibilityHost extends StatefulWidget {
   const GlassAccessibilityHost({
     super.key,
