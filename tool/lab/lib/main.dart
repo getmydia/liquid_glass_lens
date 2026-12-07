@@ -1,8 +1,8 @@
 // Dev-only lab for the Liquid Glass shader. Not part of the app.
 //
-//   ./dev flutter run -d linux -t tool/liquid_glass_lab/main.dart
+//   cd tool/lab && flutter run -d linux
 //
-// On a Mac: `flutter run -d macos -t tool/liquid_glass_lab/main.dart`.
+// On a Mac: `flutter run -d macos` (add the platform with `flutter create`).
 // Scroll the backdrop under the glass; toggle the grid to check the rim
 // lines up with the clip edge.
 //
@@ -11,17 +11,13 @@
 //                            plus 600 ms, print the result, then exit.
 //   LAB_GRID=true            start with the grid backdrop.
 //   LAB_SCROLL=<pixels>      initial scroll offset of the backdrop.
-//   LAB_SCENE=<grid|artwork|panel|osd>  which scene to draw (default grid).
+//   LAB_SCENE=<grid|artwork|panel|osd|kit>  which scene to draw (default grid).
 //
 // Every LAB_* value can also come from the process environment, which is how
-// `./dev player glass-diff` runs one release build per scene.
+// `tool/glass-diff.sh` runs one release build per scene. `GDK_SCALE=2` gives
+// a 2x DPR under xvfb:
 //
-//   xvfb-run -a ./dev flutter run -d linux \
-//     --dart-define=LAB_SNAPSHOT=/tmp/lab.png -t tool/liquid_glass_lab/main.dart
-//
-// The player app itself does not build on Linux without libsecret, so to run
-// the lab on Linux copy it plus the glass files (see docs/liquid-glass.md) into a plugin-free
-// scratch Flutter project; `GDK_SCALE=2` gives a 2x DPR under xvfb.
+//   xvfb-run -a flutter run -d linux --dart-define=LAB_SNAPSHOT=/tmp/lab.png
 
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -34,6 +30,7 @@ import 'package:liquid_glass_lens/src/core/liquid_glass_support.dart';
 
 import 'artwork_scene.dart';
 import 'lab_glass.dart';
+import 'kit_scene.dart';
 import 'osd_scene.dart';
 
 /// A LAB_* value from the process environment, else from --dart-define.
@@ -133,6 +130,7 @@ class _LabState extends State<_Lab> {
             'artwork' => const ArtworkScene(),
             'panel' => const PanelScene(),
             'osd' => const OsdScene(),
+            'kit' => const KitScene(),
             _ => _gridScene(),
           },
         ),

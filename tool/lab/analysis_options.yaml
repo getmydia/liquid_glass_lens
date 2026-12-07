@@ -1,0 +1,9 @@
+include: package:flutter_lints/flutter.yaml
+analyzer:
+  exclude:
+    - build/**
+    - linux/**
+linter:
+  rules:
+    # The lab reaches into the package's internals until the barrel exists.
+    implementation_imports: false
