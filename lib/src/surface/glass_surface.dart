@@ -34,10 +34,9 @@ enum OsdRole { pill, panel }
 /// Blur sigmas, fill opacities and the rim come from [GlassTokens]; colours
 /// come from the nearest [GlassTheme].
 ///
-/// The named constructors ([GlassSurface.chrome], [GlassSurface.sidebar],
-/// [GlassSurface.control], [GlassSurface.hoverOverlay], [GlassSurface.faux])
-/// reproduce the established treatments; the unnamed constructor is
-/// available for bespoke surfaces, an app's own named roles among them.
+/// The named constructors are the kit's own treatments: [GlassSurface.control]
+/// (a floating control) and [GlassSurface.faux] (no live blur). An app builds
+/// its own roles (toolbars, sidebars, overlays) on the unnamed constructor.
 ///
 /// When several real-blur surfaces are visible at once, wrap them in a
 /// [BackdropGroup] and pass `grouped: true` so they share a single backdrop
@@ -45,8 +44,7 @@ enum OsdRole { pill, panel }
 /// [grouped]: there is no backdrop pass to share.
 ///
 /// A surface with a [tint] fills with the ambient tint
-/// ([GlassTheme.ambientTint]). [GlassSurface.chrome], [GlassSurface.sidebar]
-/// and [GlassSurface.control] do; faux and hoverOverlay do not.
+/// ([GlassTheme.ambientTint]). [GlassSurface.control] does; faux does not.
 ///
 /// A surface with a [liquidTintOpacity] takes the Liquid Glass recipe
 /// (`LiquidGlassFilter`) under `GlassStyle(liquid: true)` when
@@ -105,9 +103,8 @@ class GlassSurface extends StatelessWidget {
   final double tintOpacity;
 
   /// Tint opacity on the Liquid Glass recipe. Null means this surface never
-  /// takes it: of the named constructors only [GlassSurface.chrome],
-  /// [GlassSurface.sidebar] and [GlassSurface.control] set it, so faux and
-  /// the hover overlay are excluded by construction. An OSD surface takes
+  /// takes it: of the named constructors only [GlassSurface.control] sets
+  /// it, so faux is excluded by construction. An OSD surface takes
   /// glass through [osdRole] instead.
   final double? liquidTintOpacity;
 
@@ -119,7 +116,7 @@ class GlassSurface extends StatelessWidget {
   final bool liquidScrollEdge;
 
   /// The Liquid Glass material: the lens for controls and pills, the panel
-  /// for dialogs, sheets and the floating sidebar. Ignored off Liquid Glass.
+  /// for dialogs, sheets and side panes. Ignored off Liquid Glass.
   final LiquidGlassProfile liquidProfile;
 
   /// Marks an on-screen-display surface; picks the glass tokens when
@@ -149,57 +146,6 @@ class GlassSurface extends StatelessWidget {
     this.child,
   });
 
-  /// Chrome glass that follows the ambient tint: the bottom dock pill and the
-  /// cast pill. Fill is the tint's surface at [opacity].
-  const GlassSurface.chrome({
-    Key? key,
-    double opacity = GlassTokens.chromeFillOpacity,
-    BorderRadius borderRadius = BorderRadius.zero,
-    BoxBorder? border,
-    List<BoxShadow> shadows = const <BoxShadow>[],
-    bool grouped = false,
-    Widget? child,
-  }) : this(
-         key: key,
-         blurSigma: GlassTokens.chromeBlurSigma,
-         tint: GlassTint.surface,
-         tintOpacity: opacity,
-         liquidTintOpacity: GlassTokens.chromeTintOpacity,
-         liquidAdaptiveMax: GlassTokens.chromeAdaptiveMax,
-         borderRadius: borderRadius,
-         border: border,
-         shadows: shadows,
-         grouped: grouped,
-         child: child,
-       );
-
-  /// The floating sidebar and drawer: [GlassSurface.chrome]'s recipe on the
-  /// panel Liquid Glass profile, so a full-height pane reads as frosted glass
-  /// rather than a lit lens. Keep its tint, opacity and blur in step with
-  /// [GlassSurface.chrome].
-  const GlassSurface.sidebar({
-    Key? key,
-    double opacity = GlassTokens.chromeFillOpacity,
-    BorderRadius borderRadius = BorderRadius.zero,
-    BoxBorder? border,
-    List<BoxShadow> shadows = const <BoxShadow>[],
-    bool grouped = false,
-    Widget? child,
-  }) : this(
-         key: key,
-         blurSigma: GlassTokens.chromeBlurSigma,
-         tint: GlassTint.surface,
-         tintOpacity: opacity,
-         liquidTintOpacity: GlassTokens.chromeTintOpacity,
-         liquidAdaptiveMax: GlassTokens.chromeAdaptiveMax,
-         liquidProfile: LiquidGlassProfile.panel,
-         borderRadius: borderRadius,
-         border: border,
-         shadows: shadows,
-         grouped: grouped,
-         child: child,
-       );
-
   /// A floating control: a circle or capsule over content (back, close,
   /// cast, Play; the white prominent pill with [prominentColor]). Casts the
   /// lens shadow on Liquid Glass. Only used on Liquid Glass; the
@@ -227,29 +173,6 @@ class GlassSurface extends StatelessWidget {
              ? null
              : GlassTokens.controlAdaptiveMax,
          borderRadius: borderRadius,
-         grouped: grouped,
-         child: child,
-       );
-
-  /// Media-card hover overlay glass: hover blur sigma, vertical black gradient
-  /// (0.3 -> 0.6), radius 12.
-  GlassSurface.hoverOverlay({
-    Key? key,
-    BorderRadius? borderRadius,
-    bool grouped = false,
-    Widget? child,
-  }) : this(
-         key: key,
-         blurSigma: GlassTokens.hoverOverlayBlurSigma,
-         gradient: LinearGradient(
-           begin: Alignment.topCenter,
-           end: Alignment.bottomCenter,
-           colors: [
-             Colors.black.withValues(alpha: 0.3),
-             Colors.black.withValues(alpha: 0.6),
-           ],
-         ),
-         borderRadius: borderRadius ?? BorderRadius.circular(12),
          grouped: grouped,
          child: child,
        );

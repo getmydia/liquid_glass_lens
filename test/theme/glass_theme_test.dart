@@ -80,14 +80,18 @@ void main() {
     );
   });
 
-  testWidgets(
-    'every kit widget pumps and taps with no GlassTheme and no accessibility '
-    'host',
-    (tester) async {
+  final styles = <String, List<ThemeExtension<dynamic>>>{
+    'GlassStyle(liquid: true)': const [GlassStyle(liquid: true)],
+    'GlassStyle(liquid: false)': const [GlassStyle(liquid: false)],
+    'no GlassStyle': const [],
+  };
+  styles.forEach((name, extensions) {
+    testWidgets('every kit widget pumps and taps with no GlassTheme and no '
+        'accessibility host, $name', (tester) async {
       var taps = 0;
       await tester.pumpWidget(
         MaterialApp(
-          theme: ThemeData(extensions: const [GlassStyle(liquid: true)]),
+          theme: ThemeData(extensions: extensions),
           home: Scaffold(
             body: Builder(
               builder: (context) => ListView(
@@ -146,8 +150,8 @@ void main() {
       expect(find.text('Sheet'), findsOneWidget);
       expect(taps, 4);
       expect(tester.takeException(), isNull);
-    },
-  );
+    });
+  });
 
   test('lerp interpolates colours, and lerp(null) returns this', () {
     const a = GlassTheme(accent: _red);

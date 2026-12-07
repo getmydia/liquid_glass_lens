@@ -33,6 +33,16 @@ const _box = SizedBox.expand();
 GlassSurface _modal() =>
     glassModalSurface(borderRadius: BorderRadius.circular(20), child: _box);
 
+/// A plain tinted surface that takes Liquid Glass with an adaptive tint: the
+/// vehicle for the generic recipe tests.
+const _tinted = GlassSurface(
+  blurSigma: GlassTokens.chromeBlurSigma,
+  tint: GlassTint.surface,
+  liquidTintOpacity: GlassTokens.chromeTintOpacity,
+  liquidAdaptiveMax: GlassTokens.chromeAdaptiveMax,
+  child: _box,
+);
+
 /// A toolbar surface: the ground tint as Apple's scroll edge on Liquid Glass
 /// (Mydia's `GlassSurface.appBar`).
 const _scrollEdge = GlassSurface(
@@ -49,9 +59,8 @@ void main() {
   });
 
   final liquidVariants = <String, Widget>{
-    'chrome': const GlassSurface.chrome(child: _box),
+    'tinted': _tinted,
     'modal': _modal(),
-    'sidebar': const GlassSurface.sidebar(child: _box),
     'control': GlassSurface.control(
       borderRadius: BorderRadius.circular(24),
       child: _box,
@@ -60,7 +69,6 @@ void main() {
 
   final neverLiquid = <String, Widget>{
     'faux': const GlassSurface.faux(child: _box),
-    'hoverOverlay': GlassSurface.hoverOverlay(child: _box),
   };
 
   group('when Liquid Glass is available', () {
@@ -110,17 +118,9 @@ void main() {
     LiquidGlassFilter filterOf(WidgetTester tester) =>
         tester.widget<LiquidGlassFilter>(find.byType(LiquidGlassFilter));
 
-    testWidgets('modal and sidebar are panels; chrome and control are lenses', (
-      tester,
-    ) async {
+    testWidgets('modal is a panel; control is a lens', (tester) async {
       await tester.pumpWidget(_host(_modal()));
       expect(filterOf(tester).profile, same(LiquidGlassProfile.panel));
-
-      await tester.pumpWidget(_host(const GlassSurface.sidebar(child: _box)));
-      expect(filterOf(tester).profile, same(LiquidGlassProfile.panel));
-
-      await tester.pumpWidget(_host(const GlassSurface.chrome(child: _box)));
-      expect(filterOf(tester).profile, same(LiquidGlassProfile.lens));
 
       await tester.pumpWidget(
         _host(
@@ -133,23 +133,9 @@ void main() {
       expect(filterOf(tester).profile, same(LiquidGlassProfile.lens));
     });
 
-    testWidgets('sidebar keeps the chrome tint roles', (tester) async {
-      await tester.pumpWidget(_host(const GlassSurface.sidebar(child: _box)));
-      final f = filterOf(tester);
-      expect(f.tint.a, closeTo(GlassTokens.chromeTintOpacity, 0.002));
-      expect(f.adaptiveTintMax, GlassTokens.chromeAdaptiveMax);
-    });
-
-    testWidgets('chrome, modal and control use their adaptive roles', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_host(const GlassSurface.chrome(child: _box)));
-      var f = filterOf(tester);
-      expect(f.tint.a, closeTo(GlassTokens.chromeTintOpacity, 0.002));
-      expect(f.adaptiveTintMax, GlassTokens.chromeAdaptiveMax);
-
+    testWidgets('modal and control use their adaptive roles', (tester) async {
       await tester.pumpWidget(_host(_modal()));
-      f = filterOf(tester);
+      var f = filterOf(tester);
       expect(f.tint.a, closeTo(GlassTokens.modalTintOpacity, 0.002));
       expect(f.adaptiveTintMax, GlassTokens.modalAdaptiveMax);
 
@@ -213,7 +199,10 @@ void main() {
     testWidgets('explicit shadows win over the profile shadow', (tester) async {
       await tester.pumpWidget(
         _host(
-          const GlassSurface.sidebar(
+          const GlassSurface(
+            blurSigma: GlassTokens.chromeBlurSigma,
+            tint: GlassTint.surface,
+            liquidTintOpacity: GlassTokens.chromeTintOpacity,
             shadows: [BoxShadow(blurRadius: 3)],
             child: _box,
           ),
@@ -227,7 +216,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         _host(
-          const GlassSurface.chrome(child: _box),
+          _tinted,
           access: const GlassAccessibility(increaseContrast: true),
         ),
       );
@@ -261,9 +250,19 @@ void main() {
       });
     });
 
-    testWidgets('the tint carries the liquid chrome opacity', (tester) async {
+    testWidgets('the tint carries the liquid opacity, not the frosted one', (
+      tester,
+    ) async {
       await tester.pumpWidget(
-        _host(const GlassSurface.chrome(opacity: 0.9, child: _box)),
+        _host(
+          const GlassSurface(
+            blurSigma: GlassTokens.chromeBlurSigma,
+            tint: GlassTint.surface,
+            tintOpacity: 0.9,
+            liquidTintOpacity: GlassTokens.chromeTintOpacity,
+            child: _box,
+          ),
+        ),
       );
       final filter = tester.widget<LiquidGlassFilter>(
         find.byType(LiquidGlassFilter),
@@ -309,7 +308,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         _host(
-          const GlassSurface.chrome(child: _box),
+          _tinted,
           access: const GlassAccessibility(reduceTransparency: true),
         ),
       );
@@ -354,7 +353,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         _host(
-          const GlassSurface.chrome(child: _box),
+          _tinted,
           access: const GlassAccessibility(increaseContrast: true),
         ),
       );
@@ -415,9 +414,7 @@ void main() {
     });
 
     testWidgets('the Liquid Glass setting takes the shader', (tester) async {
-      await tester.pumpWidget(
-        _host(const GlassSurface.chrome(child: _box), liquid: true),
-      );
+      await tester.pumpWidget(_host(_tinted, liquid: true));
       expect(find.byType(LiquidGlassFilter), findsOneWidget);
     });
   });
@@ -469,7 +466,7 @@ void main() {
     testWidgets('Reduce Transparency still applies on Apple', (tester) async {
       await tester.pumpWidget(
         _host(
-          const GlassSurface.chrome(child: _box),
+          _tinted,
           access: const GlassAccessibility(reduceTransparency: true),
         ),
       );

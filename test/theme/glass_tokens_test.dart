@@ -38,7 +38,6 @@ void main() {
     expect(GlassTokens.dialogMinWidth, 280.0);
     expect(GlassTokens.chromeBlurSigma, 10.0);
     expect(GlassTokens.modalBlurSigma, 8.0);
-    expect(GlassTokens.hoverOverlayBlurSigma, 2.0);
     expect(GlassTokens.chromeFillOpacity, 0.8);
     expect(GlassTokens.modalFillOpacity, 0.6);
     expect(GlassTokens.modalBorderAlpha, 0.2);

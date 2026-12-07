@@ -60,7 +60,12 @@ void main() {
               child: SizedBox(
                 width: 120,
                 height: 48,
-                child: GlassSurface.chrome(child: SizedBox.expand()),
+                child: GlassSurface(
+                  blurSigma: 10,
+                  tint: GlassTint.surface,
+                  liquidTintOpacity: 0.3,
+                  child: SizedBox.expand(),
+                ),
               ),
             ),
           ),

@@ -99,35 +99,6 @@ void main() {
     });
   });
 
-  group('GlassSurface.hoverOverlay', () {
-    testWidgets('renders sigma 2 with a dark gradient and radius 12', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _host(GlassSurface.hoverOverlay(child: const SizedBox())),
-      );
-
-      expect(_hasBlurSigma(_backdropOf(tester), 2), isTrue);
-
-      final decoration = _decoratedBoxOf(tester).decoration as BoxDecoration;
-      expect(decoration.gradient, isA<LinearGradient>());
-      expect(decoration.borderRadius, BorderRadius.circular(12));
-    });
-
-    testWidgets('honors a custom borderRadius', (tester) async {
-      await tester.pumpWidget(
-        _host(
-          GlassSurface.hoverOverlay(
-            borderRadius: BorderRadius.circular(8),
-            child: const SizedBox(),
-          ),
-        ),
-      );
-      final decoration = _decoratedBoxOf(tester).decoration as BoxDecoration;
-      expect(decoration.borderRadius, BorderRadius.circular(8));
-    });
-  });
-
   group('GlassSurface.faux (R8)', () {
     testWidgets('renders no BackdropFilter while painting fill + rim', (
       tester,
@@ -203,7 +174,7 @@ void main() {
           const Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              GlassSurface.chrome(child: Text('real')),
+              GlassSurface(blurSigma: 10, child: Text('real')),
               GlassSurface.faux(child: Text('faux')),
             ],
           ),
@@ -224,8 +195,13 @@ void main() {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const GlassSurface.chrome(grouped: true, child: Text('one')),
-                GlassSurface.hoverOverlay(
+                const GlassSurface(
+                  blurSigma: GlassTokens.chromeBlurSigma,
+                  grouped: true,
+                  child: Text('one'),
+                ),
+                GlassSurface.control(
+                  borderRadius: BorderRadius.circular(12),
                   grouped: true,
                   child: const Text('two'),
                 ),
@@ -245,23 +221,34 @@ void main() {
   group('child rendering', () {
     testWidgets('renders its child in every preset', (tester) async {
       for (final surface in [
-        const GlassSurface.chrome(child: Text('chrome')),
+        const GlassSurface(
+          blurSigma: GlassTokens.chromeBlurSigma,
+          child: Text('plain'),
+        ),
         glassModalSurface(
           borderRadius: BorderRadius.circular(20),
           child: const Text('modal'),
         ),
-        GlassSurface.hoverOverlay(child: const Text('hover')),
+        GlassSurface.control(
+          borderRadius: BorderRadius.circular(12),
+          child: const Text('control'),
+        ),
       ]) {
         await tester.pumpWidget(_host(surface));
         await tester.pump();
       }
-      // Last pump is the hover overlay preset.
-      expect(find.text('hover'), findsOneWidget);
+      // Last pump is the control.
+      expect(find.text('control'), findsOneWidget);
     });
 
     testWidgets('wraps the blur region in a RepaintBoundary', (tester) async {
       await tester.pumpWidget(
-        _host(const GlassSurface.chrome(child: SizedBox())),
+        _host(
+          const GlassSurface(
+            blurSigma: GlassTokens.chromeBlurSigma,
+            child: SizedBox(),
+          ),
+        ),
       );
       expect(
         find.ancestor(
@@ -303,10 +290,16 @@ void main() {
       );
     });
 
-    testWidgets('chrome fills with the tinted surface', (tester) async {
+    testWidgets('a surface-tinted surface fills with the tinted surface', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         tinted(
-          const GlassSurface.chrome(child: SizedBox(width: 50, height: 50)),
+          const GlassSurface(
+            blurSigma: GlassTokens.chromeBlurSigma,
+            tint: GlassTint.surface,
+            child: SizedBox(width: 50, height: 50),
+          ),
         ),
       );
       final box = _decoratedBoxOf(tester).decoration as BoxDecoration;

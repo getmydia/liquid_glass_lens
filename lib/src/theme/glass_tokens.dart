@@ -122,19 +122,15 @@ abstract final class GlassTokens {
   // is unavailable: a plain backdrop blur under a translucent fill.
   // ---------------------------------------------------------------------------
 
-  /// Blur behind chrome, sidebar and control surfaces (Mydia
-  /// `DepthTokens.blurChrome`).
+  /// Blur behind a frosted control (Mydia `DepthTokens.blurChrome`).
   static const double chromeBlurSigma = 10.0;
 
   /// Blur behind modal surfaces: popovers, sheets, dialogs (Mydia
   /// `DepthTokens.blurModal`).
   static const double modalBlurSigma = 8.0;
 
-  /// Blur behind the media-card hover overlay (Mydia
-  /// `DepthTokens.blurHoverOverlay`).
-  static const double hoverOverlayBlurSigma = 2.0;
-
-  /// Fill opacity of chrome surfaces (Mydia `DepthTokens.chromeFillOpacity`).
+  /// Default fill opacity of a tinted surface off Liquid Glass (Mydia
+  /// `DepthTokens.chromeFillOpacity`).
   static const double chromeFillOpacity = 0.8;
 
   /// Fill opacity of modal surfaces (Mydia `DepthTokens.modalFillOpacity`).
