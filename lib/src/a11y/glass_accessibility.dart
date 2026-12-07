@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:liquid_glass_lens/src/legacy/native_tab_bar_channel.dart';
+import 'package:liquid_glass_lens/src/a11y/native_tab_bar_channel.dart';
 
 /// The two system settings the glass follows. Flutter exposes neither
 /// Reduce Transparency nor (on macOS) Increase Contrast, so native reports

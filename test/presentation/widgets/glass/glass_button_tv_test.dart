@@ -1,24 +1,14 @@
-// On the television tier a focused Frosted GlassButton keeps its hairline:
-// FocusEmphasis draws the focus ring outside it, so the theme's focus side
-// would be a second ring inside the first.
-//
-// Requires --dart-define=MYDIA_FORCE_TV=true.
+// With directional input (a television) a focused Frosted GlassButton keeps
+// its hairline: the theme's focus builder draws the focus ring outside it,
+// so a focus side would be a second ring inside the first.
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:liquid_glass_lens/src/legacy/app_theme.dart';
-import 'package:liquid_glass_lens/src/legacy/palette.dart';
 import 'package:liquid_glass_lens/src/kit/glass_button.dart';
-import 'package:liquid_glass_lens/src/legacy/input_capabilities.dart';
+import 'package:liquid_glass_lens/src/theme/glass_theme.dart';
 
-
-/// `skip:` for the television tier: false under
-/// `--dart-define=MYDIA_FORCE_TV=true`, a reason otherwise.
-final Object tvSkipReason = InputCapabilities.directionalPrimary
-    ? false
-    : 'requires --dart-define=MYDIA_FORCE_TV=true to force '
-          'InputCapabilities.directionalPrimary';
+import '../../../test_utils/glass_test_theme.dart';
 
 void main() {
   testWidgets('a focused Frosted GlassButton keeps the hairline', (
@@ -26,7 +16,10 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.build(Palettes.projectionBooth, liquid: false),
+        theme: glassTestTheme(
+          liquid: false,
+          glass: const GlassTheme(directionalInput: true),
+        ),
         home: Scaffold(
           body: Center(
             child: GlassButton(label: 'All episodes', onPressed: () {}),
@@ -53,5 +46,5 @@ void main() {
           .first,
     );
     expect((material.shape! as OutlinedBorder).side, hairline);
-  }, skip: tvSkipReason != false);
+  });
 }

@@ -4,16 +4,23 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:liquid_glass_lens/src/legacy/app_theme.dart';
+
+import '../../../test_utils/glass_test_theme.dart';
+
 import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/a11y/glass_accessibility.dart';
 import 'package:liquid_glass_lens/src/core/liquid_geometry.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
-import 'package:liquid_glass_lens/src/legacy/palette.dart';
 import 'package:liquid_glass_lens/src/kit/glass_slider.dart';
 import 'package:liquid_glass_lens/src/render/liquid_glass_filter.dart';
 
 const _width = 300.0;
+
+/// The kit test theme with a themed track height (Mydia's 4.5), so the
+/// knob's track inset reads the theme rather than the slider's fallback.
+ThemeData _theme({required bool liquid}) =>
+    glassTestTheme(liquid: liquid)
+        .copyWith(sliderTheme: const SliderThemeData(trackHeight: 4.5));
 
 Widget _host({
   required bool liquid,
@@ -23,7 +30,7 @@ Widget _host({
   bool enabled = true,
   TextDirection textDirection = TextDirection.ltr,
 }) => MaterialApp(
-  theme: AppTheme.build(Palettes.projectionBooth, liquid: liquid),
+  theme: _theme(liquid: liquid),
   home: Directionality(
     textDirection: textDirection,
     child: GlassAccessibilityScope(
@@ -203,7 +210,7 @@ void main() {
     var value = 10.0;
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.build(Palettes.projectionBooth, liquid: true),
+        theme: _theme(liquid: true),
         home: Scaffold(
           body: Center(
             child: SizedBox(
@@ -251,7 +258,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.build(Palettes.projectionBooth, liquid: true),
+        theme: _theme(liquid: true),
         home: Scaffold(
           body: SingleChildScrollView(
             child: Column(
@@ -341,7 +348,7 @@ void main() {
       for (final t in [0.0, 0.25, 0.5, 0.75, 1.0]) {
         await tester.pumpWidget(
           MaterialApp(
-            theme: AppTheme.build(Palettes.projectionBooth, liquid: true),
+            theme: _theme(liquid: true),
             home: Scaffold(
               body: Center(
                 child: SizedBox(
@@ -385,7 +392,7 @@ void main() {
     (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.build(Palettes.projectionBooth, liquid: true),
+          theme: _theme(liquid: true),
           home: Scaffold(
             body: Align(
               alignment: Alignment.topLeft,

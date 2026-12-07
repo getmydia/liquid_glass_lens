@@ -1,3 +1,6 @@
+// Mydia fixture at 3c5740959, for the token contract tests
+// (liquid_glass_legibility_test.dart, osd_contrast.dart). Not package code.
+
 import 'dart:math' as math;
 import 'dart:ui' show Color;
 

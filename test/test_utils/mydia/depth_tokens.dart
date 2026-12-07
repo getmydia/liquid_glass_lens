@@ -1,3 +1,6 @@
+// Mydia fixture at 3c5740959, for the token contract tests
+// (liquid_glass_legibility_test.dart, osd_contrast.dart). Not package code.
+
 import 'package:material_ui/material_ui.dart';
 
 /// Mydia Depth / Material Tokens

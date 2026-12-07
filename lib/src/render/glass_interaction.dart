@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
-import 'package:liquid_glass_lens/src/legacy/reduced_motion.dart';
+import 'package:liquid_glass_lens/src/core/motion.dart';
 import 'package:liquid_glass_lens/src/render/glass_pointer.dart';
 
 /// Press and hover feel for a Liquid Glass control: the glass swells and
@@ -63,7 +63,7 @@ class _GlassInteractionState extends State<GlassInteraction> {
   @override
   Widget build(BuildContext context) {
     if (!widget.enabled) return widget.child;
-    final reduce = ReducedMotion.of(context);
+    final reduce = reduceMotionOf(context);
     final light = reduce ? null : _light;
     final stretch = (light == null || !_pressed)
         ? Offset.zero

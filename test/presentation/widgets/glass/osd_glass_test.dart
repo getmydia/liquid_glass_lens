@@ -2,9 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:liquid_glass_lens/src/legacy/app_theme.dart';
+
+import '../../../test_utils/glass_test_theme.dart';
+
 import 'package:liquid_glass_lens/src/core/liquid_glass_support.dart';
-import 'package:liquid_glass_lens/src/legacy/palette.dart';
 import 'package:liquid_glass_lens/src/surface/osd_glass.dart';
 
 OsdGlassMode _resolve({
@@ -89,10 +90,7 @@ void main() {
         probe = OsdGlassScope(surfaceOutput: true, child: probe);
       }
       await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.build(Palettes.projectionBooth, liquid: true),
-          home: probe,
-        ),
+        MaterialApp(theme: glassTestTheme(liquid: true), home: probe),
       );
       return mode;
     }

@@ -114,4 +114,49 @@ abstract final class GlassTokens {
 
   /// Minimum width of a glass dialog, matching Material's AlertDialog.
   static const double dialogMinWidth = 280.0;
+
+  // ---------------------------------------------------------------------------
+  // Frosted fallback
+  //
+  // What a tinted `GlassSurface` paints off Liquid Glass, or where the shader
+  // is unavailable: a plain backdrop blur under a translucent fill.
+  // ---------------------------------------------------------------------------
+
+  /// Blur behind chrome, sidebar and control surfaces (Mydia
+  /// `DepthTokens.blurChrome`).
+  static const double chromeBlurSigma = 10.0;
+
+  /// Blur behind modal surfaces: popovers, sheets, dialogs (Mydia
+  /// `DepthTokens.blurModal`).
+  static const double modalBlurSigma = 8.0;
+
+  /// Blur behind the media-card hover overlay (Mydia
+  /// `DepthTokens.blurHoverOverlay`).
+  static const double hoverOverlayBlurSigma = 2.0;
+
+  /// Fill opacity of chrome surfaces (Mydia `DepthTokens.chromeFillOpacity`).
+  static const double chromeFillOpacity = 0.8;
+
+  /// Fill opacity of modal surfaces (Mydia `DepthTokens.modalFillOpacity`).
+  static const double modalFillOpacity = 0.6;
+
+  /// Alpha of the theme border drawn around a modal surface (the literal in
+  /// Mydia's `GlassSurface.modal`).
+  static const double modalBorderAlpha = 0.2;
+
+  /// A faint white edge highlight: the faux surface's rim (Mydia
+  /// `DepthTokens.rimColor`).
+  static const Color rimColor = Color(0x14FFFFFF); // white @ ~0.08
+
+  /// Rim and hairline width (Mydia `DepthTokens.rimWidth`).
+  static const double rimWidth = 1.0;
+
+  // ---------------------------------------------------------------------------
+  // OSD
+  // ---------------------------------------------------------------------------
+
+  /// The tint of an OSD-role surface (`GlassSurface.osdRole`) on sampled and
+  /// dry glass: a warm near-black, fixed because the OSD sits over video, not
+  /// the app ground (Mydia `DepthTokens.osdTint`).
+  static const Color osdTint = Color(0xFF0C0B0A);
 }

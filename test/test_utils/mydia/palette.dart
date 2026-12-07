@@ -1,9 +1,14 @@
+// Mydia fixture at 3c5740959, for the token contract tests
+// (liquid_glass_legibility_test.dart, osd_contrast.dart). Not package code.
+
 import 'package:material_ui/material_ui.dart';
 import 'package:material_color_utilities/material_color_utilities.dart';
 
 import 'contrast.dart';
 import 'depth_tokens.dart';
+
 import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
+
 import 'linux_desktop.dart';
 
 /// Every colour that changes between theme presets. Colours that never
@@ -227,8 +232,7 @@ abstract final class Palettes {
   /// plus the catch light at its peak. Dry panels are fixed-tint, so this is
   /// the lightest background accent text can sit on there.
   static final Color _osdDryPanelWorstCase = Color.alphaBlend(
-    const Color(0xFFFFFFFF)
-        .withValues(alpha: GlassTokens.dryCatchLightAlpha),
+    const Color(0xFFFFFFFF).withValues(alpha: GlassTokens.dryCatchLightAlpha),
     Color.alphaBlend(
       DepthTokens.osdTint.withValues(alpha: GlassTokens.dryPanelTintOpacity),
       const Color(0xFFFFFFFF),

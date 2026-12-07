@@ -1,22 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:liquid_glass_lens/src/legacy/app_theme.dart';
-import 'package:liquid_glass_lens/src/legacy/colors.dart';
 import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/core/glass_style.dart';
 import 'package:liquid_glass_lens/src/core/liquid_geometry.dart';
-import 'package:liquid_glass_lens/src/legacy/palette.dart';
-import 'package:liquid_glass_lens/src/legacy/surface_roles.dart';
-import 'package:liquid_glass_lens/src/legacy/press_scale.dart';
-import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
 import 'package:liquid_glass_lens/src/kit/glass_dialog_layout.dart';
+import 'package:liquid_glass_lens/src/kit/glass_modal_surface.dart';
+import 'package:liquid_glass_lens/src/theme/glass_theme.dart';
 
 /// An alert dialog on Liquid Glass modal glass, and a Frosted card otherwise.
 ///
 /// [AlertDialog] paints its own Material and cannot put a backdrop behind
 /// it, so the glass path rebuilds its layout (icon, title, content,
-/// end-aligned actions) inside [GlassSurface.modal], as `OsdDialog` does for
-/// the OSD material.
+/// end-aligned actions) inside modal glass.
 ///
 /// The Frosted card is centred over the theme's scrim (`dialogTheme`'s
 /// barrier colour), [frostedMaxWidth] wide unless its content needs more (up
@@ -59,7 +54,7 @@ class GlassDialog extends StatefulWidget {
   final List<Widget>? actions;
 
   /// Liquid Glass ignores it, and so does the Frosted card, which is always
-  /// `surfaceHigh`.
+  /// [GlassTheme.surfaceHigh].
   final Color? backgroundColor;
 
   /// Ignored like [backgroundColor]: the Frosted card always takes the
@@ -169,7 +164,7 @@ class _GlassDialogState extends State<GlassDialog> {
   Widget build(BuildContext context) {
     final widget = this.widget;
     if (!GlassStyle.of(context)) return _frosted(context);
-    final palette = context.palette;
+    final theme = GlassTheme.of(context);
     final textTheme = Theme.of(context).textTheme;
     final icon = widget.icon;
     final title = widget.title;
@@ -180,7 +175,7 @@ class _GlassDialogState extends State<GlassDialog> {
       surfaceTintColor: Colors.transparent,
       shadowColor: Colors.transparent,
       elevation: 0,
-      child: GlassSurface.modal(
+      child: glassModalSurface(
         borderRadius: BorderRadius.circular(LiquidGeometry.dialogRadius),
         child: Material(
           type: MaterialType.transparency,
@@ -197,7 +192,7 @@ class _GlassDialogState extends State<GlassDialog> {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
                       child: IconTheme.merge(
-                        data: IconThemeData(color: palette.textPrimary),
+                        data: IconThemeData(color: theme.resolvedForeground),
                         child: icon,
                       ),
                     ),
@@ -211,7 +206,7 @@ class _GlassDialogState extends State<GlassDialog> {
                       ),
                       child: DefaultTextStyle.merge(
                         style: (textTheme.headlineSmall ?? const TextStyle())
-                            .copyWith(color: palette.textPrimary),
+                            .copyWith(color: theme.resolvedForeground),
                         textAlign: icon == null
                             ? TextAlign.start
                             : TextAlign.center,
@@ -229,7 +224,9 @@ class _GlassDialogState extends State<GlassDialog> {
                         ),
                         child: DefaultTextStyle.merge(
                           style: (textTheme.bodyMedium ?? const TextStyle())
-                              .copyWith(color: palette.textSecondary),
+                              .copyWith(
+                                color: theme.resolvedForegroundSecondary,
+                              ),
                           child: content,
                         ),
                       ),
@@ -258,16 +255,15 @@ class _GlassDialogState extends State<GlassDialog> {
   static const Color _errorText = Color(0xFFFF8F8F);
 
   Widget _frosted(BuildContext context) {
-    final palette = context.palette;
-    final roles = context.surfaceRoles;
+    final theme = GlassTheme.of(context);
     return Dialog(
-      backgroundColor: palette.surfaceHigh,
+      backgroundColor: theme.resolvedSurfaceHigh,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(roles.radiusModal),
-        side: BorderSide(color: roles.hairline),
+        borderRadius: BorderRadius.circular(theme.resolvedModalRadius),
+        side: BorderSide(color: theme.resolvedHairlineSubtle),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
@@ -293,12 +289,14 @@ class _GlassDialogState extends State<GlassDialog> {
   }
 
   Widget _frostedBody(BuildContext context, {required double viewportHeight}) {
-    final palette = context.palette;
+    final theme = GlassTheme.of(context);
     final icon = widget.icon;
     final title = widget.title;
     final content = widget.content;
     final actions = widget.actions ?? const <Widget>[];
-    final roleColor = widget.destructive ? AppColors.error : palette.primary;
+    final roleColor = widget.destructive
+        ? theme.resolvedError
+        : theme.resolvedAccent;
     // Title and content sit 24 from the card edge, the actions 10.
     const textInset = EdgeInsets.symmetric(horizontal: 14);
     final defaultIndex = widget.destructive ? 0 : actions.length - 1;
@@ -334,10 +332,9 @@ class _GlassDialogState extends State<GlassDialog> {
             padding: textInset,
             child: DefaultTextStyle.merge(
               style: TextStyle(
-                fontFamily: kAppFontFamily,
                 fontSize: 17,
                 fontWeight: FontWeight.w600,
-                color: palette.textPrimary,
+                color: theme.resolvedForeground,
               ),
               textAlign: TextAlign.center,
               child: title,
@@ -348,10 +345,9 @@ class _GlassDialogState extends State<GlassDialog> {
             padding: textInset.copyWith(top: title == null ? 0 : _actionGap),
             child: DefaultTextStyle.merge(
               style: TextStyle(
-                fontFamily: kAppFontFamily,
                 fontSize: 13.5,
                 height: 1.4,
-                color: palette.textSecondary,
+                color: theme.resolvedForegroundSecondary,
               ),
               textAlign: TextAlign.center,
               child: content,
@@ -374,8 +370,10 @@ class _GlassDialogState extends State<GlassDialog> {
                       focusNode: i == defaultIndex ? _defaultActionNode : null,
                       canRequestFocus: false,
                       skipTraversal: true,
-                      child: PressScale(
-                        child: _actionTheme(
+                      child: theme.press(
+                        context,
+                        enabled: true,
+                        _actionTheme(
                           context,
                           primary: i == actions.length - 1,
                           child: actions[i],
@@ -399,15 +397,15 @@ class _GlassDialogState extends State<GlassDialog> {
     required bool primary,
     required Widget child,
   }) {
-    final roles = context.surfaceRoles;
+    final theme = GlassTheme.of(context);
     final destructive = widget.destructive;
     WidgetStateProperty<Color?>? enabledOnly(Color color) =>
         WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.disabled) ? null : color,
         );
     final override = ButtonStyle(
-      minimumSize: const WidgetStatePropertyAll(
-        Size(0, AppTheme.primaryButtonHeight),
+      minimumSize: WidgetStatePropertyAll(
+        Size(0, theme.resolvedProminentButtonHeight),
       ),
       padding: const WidgetStatePropertyAll(
         EdgeInsets.symmetric(horizontal: 16),
@@ -416,18 +414,18 @@ class _GlassDialogState extends State<GlassDialog> {
       visualDensity: VisualDensity.standard,
       shape: WidgetStatePropertyAll(
         RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(roles.radiusControl),
+          borderRadius: BorderRadius.circular(theme.resolvedControlRadius),
         ),
       ),
       backgroundColor: primary
           ? enabledOnly(
               destructive
-                  ? AppColors.error.withValues(alpha: 0.16)
+                  ? theme.resolvedError.withValues(alpha: 0.16)
                   : Colors.white,
             )
           : null,
       foregroundColor: primary
-          ? enabledOnly(destructive ? _errorText : context.palette.background)
+          ? enabledOnly(destructive ? _errorText : theme.resolvedBackground)
           : null,
     );
     return TextButtonTheme(

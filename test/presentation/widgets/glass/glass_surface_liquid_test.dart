@@ -2,13 +2,15 @@ import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:liquid_glass_lens/src/legacy/app_theme.dart';
+
+import '../../../test_utils/glass_test_theme.dart';
+
 import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
-import 'package:liquid_glass_lens/src/legacy/palette.dart';
 import 'package:liquid_glass_lens/src/a11y/glass_accessibility.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_support.dart';
 import 'package:liquid_glass_lens/src/render/liquid_glass_filter.dart';
+import 'package:liquid_glass_lens/src/kit/glass_modal_surface.dart';
 import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
 
 Widget _host(
@@ -16,7 +18,7 @@ Widget _host(
   GlassAccessibility access = GlassAccessibility.none,
   bool liquid = true,
 }) => MaterialApp(
-  theme: AppTheme.build(Palettes.projectionBooth, liquid: liquid),
+  theme: glassTestTheme(liquid: liquid),
   home: GlassAccessibilityScope(
     value: access,
     child: Scaffold(
@@ -27,6 +29,20 @@ Widget _host(
 
 const _box = SizedBox.expand();
 
+/// The kit's modal glass (popover, sheet, dialog) at Mydia's modal radius.
+GlassSurface _modal() =>
+    glassModalSurface(borderRadius: BorderRadius.circular(20), child: _box);
+
+/// A toolbar surface: the ground tint as Apple's scroll edge on Liquid Glass
+/// (Mydia's `GlassSurface.appBar`).
+const _scrollEdge = GlassSurface(
+  blurSigma: GlassTokens.chromeBlurSigma,
+  tint: GlassTint.ground,
+  liquidTintOpacity: GlassTokens.chromeTintOpacity,
+  liquidScrollEdge: true,
+  child: _box,
+);
+
 void main() {
   tearDown(() {
     LiquidGlassSupport.debugOverride = null;
@@ -34,7 +50,7 @@ void main() {
 
   final liquidVariants = <String, Widget>{
     'chrome': const GlassSurface.chrome(child: _box),
-    'modal': GlassSurface.modal(child: _box),
+    'modal': _modal(),
     'sidebar': const GlassSurface.sidebar(child: _box),
     'control': GlassSurface.control(
       borderRadius: BorderRadius.circular(24),
@@ -43,7 +59,6 @@ void main() {
   };
 
   final neverLiquid = <String, Widget>{
-    'osd': GlassSurface.osd(child: _box),
     'faux': const GlassSurface.faux(child: _box),
     'hoverOverlay': GlassSurface.hoverOverlay(child: _box),
   };
@@ -59,8 +74,10 @@ void main() {
       });
     });
 
-    testWidgets('appBar takes the scroll edge band', (tester) async {
-      await tester.pumpWidget(_host(const GlassSurface.appBar(child: _box)));
+    testWidgets('a scroll edge surface takes the scroll edge band', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_host(_scrollEdge));
       expect(find.byType(LiquidGlassFilter), findsNothing);
       final backdrop = tester.widget<BackdropFilter>(
         find.byType(BackdropFilter),
@@ -96,7 +113,7 @@ void main() {
     testWidgets('modal and sidebar are panels; chrome and control are lenses', (
       tester,
     ) async {
-      await tester.pumpWidget(_host(GlassSurface.modal(child: _box)));
+      await tester.pumpWidget(_host(_modal()));
       expect(filterOf(tester).profile, same(LiquidGlassProfile.panel));
 
       await tester.pumpWidget(_host(const GlassSurface.sidebar(child: _box)));
@@ -131,7 +148,7 @@ void main() {
       expect(f.tint.a, closeTo(GlassTokens.chromeTintOpacity, 0.002));
       expect(f.adaptiveTintMax, GlassTokens.chromeAdaptiveMax);
 
-      await tester.pumpWidget(_host(GlassSurface.modal(child: _box)));
+      await tester.pumpWidget(_host(_modal()));
       f = filterOf(tester);
       expect(f.tint.a, closeTo(GlassTokens.modalTintOpacity, 0.002));
       expect(f.adaptiveTintMax, GlassTokens.modalAdaptiveMax);
@@ -189,7 +206,7 @@ void main() {
     });
 
     testWidgets('a modal casts the panel shadow', (tester) async {
-      await tester.pumpWidget(_host(GlassSurface.modal(child: _box)));
+      await tester.pumpWidget(_host(_modal()));
       expect(outerShadow(tester), LiquidGlassProfile.panel.shadow);
     });
 
@@ -217,18 +234,19 @@ void main() {
       expect(
         filterOf(tester).adaptiveTintMax,
         closeTo(
-          (GlassTokens.chromeAdaptiveMax +
-                  GlassTokens.highContrastTintBoost)
+          (GlassTokens.chromeAdaptiveMax + GlassTokens.highContrastTintBoost)
               .clamp(0.0, 1.0),
           0.002,
         ),
       );
     });
 
-    testWidgets('Reduce Transparency on appBar is solid', (tester) async {
+    testWidgets('Reduce Transparency on a scroll edge surface is solid', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _host(
-          const GlassSurface.appBar(child: _box),
+          _scrollEdge,
           access: const GlassAccessibility(reduceTransparency: true),
         ),
       );
@@ -250,10 +268,7 @@ void main() {
       final filter = tester.widget<LiquidGlassFilter>(
         find.byType(LiquidGlassFilter),
       );
-      expect(
-        filter.tint.a,
-        closeTo(GlassTokens.chromeTintOpacity, 0.002),
-      );
+      expect(filter.tint.a, closeTo(GlassTokens.chromeTintOpacity, 0.002));
     });
 
     testWidgets('prominent control is tinted its colour', (tester) async {
@@ -318,7 +333,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         _host(
-          GlassSurface.modal(child: _box),
+          _modal(),
           access: const GlassAccessibility(reduceTransparency: true),
         ),
       );
@@ -349,8 +364,7 @@ void main() {
       expect(
         filter.tint.a,
         closeTo(
-          GlassTokens.chromeTintOpacity +
-              GlassTokens.highContrastTintBoost,
+          GlassTokens.chromeTintOpacity + GlassTokens.highContrastTintBoost,
           0.002,
         ),
       );
@@ -380,7 +394,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         _host(
-          GlassSurface.modal(child: _box),
+          _modal(),
           access: const GlassAccessibility(reduceTransparency: true),
           liquid: false,
         ),
@@ -436,8 +450,10 @@ void main() {
       );
     });
 
-    testWidgets('appBar keeps its frosted recipe', (tester) async {
-      await tester.pumpWidget(_host(const GlassSurface.appBar(child: _box)));
+    testWidgets('a scroll edge surface keeps its frosted recipe', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_host(_scrollEdge));
       expect(find.byType(LiquidGlassFilter), findsNothing);
       expect(find.byType(BackdropFilter), findsOneWidget);
     });

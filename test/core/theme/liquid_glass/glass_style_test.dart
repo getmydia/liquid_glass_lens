@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:liquid_glass_lens/src/legacy/app_theme.dart';
+
+import '../../../test_utils/glass_test_theme.dart';
+
 import 'package:liquid_glass_lens/src/core/glass_style.dart';
-import 'package:liquid_glass_lens/src/legacy/palette.dart';
 
 void main() {
   Future<bool> read(WidgetTester tester, ThemeData? theme) async {
@@ -24,28 +25,12 @@ void main() {
   }
 
   testWidgets('reads the flag from the app theme', (tester) async {
-    expect(
-      await read(
-        tester,
-        AppTheme.build(Palettes.projectionBooth, liquid: true),
-      ),
-      isTrue,
-    );
-    expect(
-      await read(
-        tester,
-        AppTheme.build(Palettes.projectionBooth, liquid: false),
-      ),
-      isFalse,
-    );
+    expect(await read(tester, glassTestTheme(liquid: true)), isTrue);
+    expect(await read(tester, glassTestTheme(liquid: false)), isFalse);
   });
 
   testWidgets('a theme without the extension reads as Frosted', (tester) async {
     expect(await read(tester, ThemeData.dark()), isFalse);
-  });
-
-  test('darkTheme is Frosted', () {
-    expect(AppTheme.darkTheme.extension<GlassStyle>()?.liquid, isFalse);
   });
 
   test('lerp snaps at the midpoint', () {

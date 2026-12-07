@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:liquid_glass_lens/src/legacy/app_theme.dart';
-import 'package:liquid_glass_lens/src/legacy/palette.dart';
+
+import '../../../test_utils/glass_test_theme.dart';
+
 import 'package:liquid_glass_lens/src/kit/glass_icon_button.dart';
 import 'package:liquid_glass_lens/src/render/glass_interaction.dart';
 import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
 
-ThemeData _theme({required bool liquid}) =>
-    AppTheme.build(Palettes.projectionBooth, liquid: liquid);
+ThemeData _theme({required bool liquid}) => glassTestTheme(liquid: liquid);
 
 Widget _host(VoidCallback onPressed, {required bool liquid}) => MaterialApp(
   theme: _theme(liquid: liquid),

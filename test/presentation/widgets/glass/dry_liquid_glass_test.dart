@@ -1,14 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
 import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
 import 'package:liquid_glass_lens/src/render/dry_liquid_glass.dart';
 import 'package:liquid_glass_lens/src/render/glass_pointer.dart';
 
-final _tint = DepthTokens.osdTint.withValues(
-  alpha: GlassTokens.dryTintOpacity,
-);
+final _tint = GlassTokens.osdTint.withValues(alpha: GlassTokens.dryTintOpacity);
 const _radius = BorderRadius.all(Radius.circular(18));
 
 Widget _host(Widget child) => MaterialApp(home: Center(child: child));
@@ -78,9 +75,10 @@ void main() {
     expect(
       p.tint.a,
       closeTo(
-        (GlassTokens.dryTintOpacity +
-                GlassTokens.highContrastTintBoost)
-            .clamp(0.0, 1.0),
+        (GlassTokens.dryTintOpacity + GlassTokens.highContrastTintBoost).clamp(
+          0.0,
+          1.0,
+        ),
         1e-3,
       ),
     );

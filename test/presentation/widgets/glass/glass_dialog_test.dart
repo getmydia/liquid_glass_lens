@@ -1,15 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:liquid_glass_lens/src/legacy/app_theme.dart';
-import 'package:liquid_glass_lens/src/legacy/colors.dart';
-import 'package:liquid_glass_lens/src/legacy/palette.dart';
+
+import '../../../test_utils/glass_test_theme.dart';
+
 import 'package:liquid_glass_lens/src/kit/glass_dialog.dart';
 import 'package:liquid_glass_lens/src/kit/glass_dialog_layout.dart';
 import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
+import 'package:liquid_glass_lens/src/theme/glass_theme.dart';
 
-ThemeData _theme({required bool liquid}) =>
-    AppTheme.build(Palettes.projectionBooth, liquid: liquid);
+ThemeData _theme({required bool liquid}) => glassTestTheme(liquid: liquid);
 
 Widget _host({required bool liquid}) => MaterialApp(
   theme: _theme(liquid: liquid),
@@ -194,20 +194,14 @@ Color? _fillOf(WidgetTester tester, Key key) => tester
 
 void _frostedLayoutTests() {
   group('Frosted layout', () {
-    testWidgets('centered card over the scrim', (tester) async {
+    testWidgets('centered surfaceHigh card', (tester) async {
       await _openDialog(
         tester,
         liquid: false,
         content: const Text('This signs you out.'),
       );
-      final barriers = tester.widgetList<ModalBarrier>(
-        find.byType(ModalBarrier),
-      );
-      expect(barriers.map((b) => b.color), contains(const Color(0x9E060607)));
-
       final material = tester.widget<Material>(_card);
-      final p = Palettes.projectionBooth;
-      expect(material.color, p.surfaceHigh);
+      expect(material.color, GlassTheme.defaultSurfaceHigh);
       final shape = material.shape! as RoundedRectangleBorder;
       expect(shape.borderRadius, BorderRadius.circular(20));
       expect(shape.side.color, const Color(0x14FFFFFF));
@@ -225,8 +219,8 @@ void _frostedLayoutTests() {
       final ok = tester.getRect(find.byKey(_okKey));
       final cancel = tester.getRect(find.byKey(_cancelKey));
       expect(ok.top, lessThan(cancel.top));
-      expect(ok.height, AppTheme.primaryButtonHeight);
-      expect(cancel.height, AppTheme.primaryButtonHeight);
+      expect(ok.height, GlassTheme.defaultProminentButtonHeight);
+      expect(cancel.height, GlassTheme.defaultProminentButtonHeight);
       final card = tester.getRect(_card);
       for (final action in [ok, cancel]) {
         expect(action.left, card.left + 10);
@@ -247,7 +241,10 @@ void _frostedLayoutTests() {
         tester.getTopLeft(find.byKey(_okKey)).dy,
         lessThan(tester.getTopLeft(find.byKey(_cancelKey)).dy),
       );
-      expect(_fillOf(tester, _okKey), AppColors.error.withValues(alpha: 0.16));
+      expect(
+        _fillOf(tester, _okKey),
+        GlassTheme.defaultError.withValues(alpha: 0.16),
+      );
       expect(_hasFocus(tester, _cancelKey), isTrue);
       expect(_hasFocus(tester, _okKey), isFalse);
     });
@@ -557,7 +554,7 @@ void _fixRoundTests() {
         onPressed: () {},
         style: GlassDialog.liquidOnly(
           context,
-          FilledButton.styleFrom(backgroundColor: AppColors.error),
+          FilledButton.styleFrom(backgroundColor: GlassTheme.defaultError),
         ),
         child: const Text('Delete'),
       ),
@@ -567,18 +564,18 @@ void _fixRoundTests() {
   testWidgets('Frosted: liquidOnly drops a caller style; the tint shows and '
       'backgroundColor is ignored', (tester) async {
     await _openBuilt(tester, liquid: false, builder: styledDestructive);
-    expect(_fillOf(tester, _okKey), AppColors.error.withValues(alpha: 0.16));
     expect(
-      tester.widget<Material>(_card).color,
-      Palettes.projectionBooth.surfaceHigh,
+      _fillOf(tester, _okKey),
+      GlassTheme.defaultError.withValues(alpha: 0.16),
     );
+    expect(tester.widget<Material>(_card).color, GlassTheme.defaultSurfaceHigh);
   });
 
   testWidgets('Liquid Glass: liquidOnly keeps the caller style', (
     tester,
   ) async {
     await _openBuilt(tester, liquid: true, builder: styledDestructive);
-    expect(_fillOf(tester, _okKey), AppColors.error);
+    expect(_fillOf(tester, _okKey), GlassTheme.defaultError);
   });
 
   Widget wideDialog(BuildContext context, {String title = 'Export'}) =>

@@ -1,13 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:liquid_glass_lens/src/legacy/app_theme.dart';
-import 'package:liquid_glass_lens/src/legacy/palette.dart';
+
+import '../../../test_utils/glass_test_theme.dart';
+
+import 'package:liquid_glass_lens/src/theme/glass_theme.dart';
 import 'package:liquid_glass_lens/src/kit/glass_popover.dart';
 import 'package:liquid_glass_lens/src/kit/glass_sheet.dart';
 import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
 
-ThemeData _theme({required bool liquid}) =>
-    AppTheme.build(Palettes.projectionBooth, liquid: liquid);
+ThemeData _theme({required bool liquid}) => glassTestTheme(liquid: liquid);
 
 Widget _opener({required bool liquid}) => MaterialApp(
   theme: _theme(liquid: liquid),
@@ -47,7 +48,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(GlassSurface), findsNothing);
     final sheet = tester.widget<BottomSheet>(find.byType(BottomSheet));
-    expect(sheet.backgroundColor, Palettes.projectionBooth.surfaceHigh);
+    expect(sheet.backgroundColor, GlassTheme.defaultSurfaceHigh);
     expect(sheet.showDragHandle, isFalse);
     final shape = sheet.shape! as RoundedRectangleBorder;
     expect(
@@ -58,7 +59,7 @@ void main() {
     final handle = tester.widget<Container>(find.byKey(frostedSheetHandleKey));
     expect(
       (handle.decoration! as BoxDecoration).color,
-      Palettes.projectionBooth.border,
+      GlassTheme.defaultBorder,
     );
     expect(tester.getSize(find.byKey(frostedSheetHandleKey)).width, 36);
     expect(tester.getSize(find.byKey(frostedSheetHandleKey)).height, 4);

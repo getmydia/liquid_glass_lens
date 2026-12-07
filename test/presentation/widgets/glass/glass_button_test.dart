@@ -1,19 +1,19 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:liquid_glass_lens/src/legacy/app_theme.dart';
+
+import '../../../test_utils/glass_test_theme.dart';
+
 import 'package:liquid_glass_lens/src/core/liquid_geometry.dart';
-import 'package:liquid_glass_lens/src/legacy/palette.dart';
-import 'package:liquid_glass_lens/src/legacy/press_scale.dart';
-import 'package:liquid_glass_lens/src/legacy/focus_emphasis.dart';
+import 'package:liquid_glass_lens/src/theme/glass_theme.dart';
 import 'package:liquid_glass_lens/src/kit/glass_button.dart';
 import 'package:liquid_glass_lens/src/render/glass_interaction.dart';
 import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
 
 const _key = Key('glass-button-under-test');
 
-ThemeData _theme({required bool liquid}) =>
-    AppTheme.build(Palettes.projectionBooth, liquid: liquid);
+ThemeData _theme({required bool liquid, GlassTheme? glass}) =>
+    glassTestTheme(liquid: liquid, glass: glass ?? markedGlassTheme);
 
 Widget _host(VoidCallback? onPressed, {bool liquid = true}) => MaterialApp(
   theme: _theme(liquid: liquid),
@@ -127,10 +127,7 @@ void main() {
     expect(side(), const BorderSide(color: Color(0x24FFFFFF)));
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
-    expect(
-      side(),
-      BorderSide(color: Palettes.projectionBooth.primary, width: 2),
-    );
+    expect(side(), const BorderSide(color: GlassTheme.defaultAccent, width: 2));
   });
 
   testWidgets('Frosted is a 40pt hairline button in a press-scaled emphasis', (
@@ -140,28 +137,43 @@ void main() {
     final button = tester.widget<OutlinedButton>(find.byType(OutlinedButton));
     final style = button.style!;
     expect(style.side!.resolve({}), const BorderSide(color: Color(0x24FFFFFF)));
-    // Off the television FocusEmphasis draws nothing, so keyboard focus
-    // takes the theme's 2px primary side (glass_button_tv_test pins the TV
+    // Without directional input the focus builder owns no ring, so keyboard
+    // focus takes the 2px accent side (glass_button_tv_test pins the TV
     // hairline).
     expect(
       style.side!.resolve({WidgetState.focused}),
-      BorderSide(color: Palettes.projectionBooth.primary, width: 2),
+      const BorderSide(color: GlassTheme.defaultAccent, width: 2),
     );
-    final emphasis = tester.widget<FocusEmphasis>(find.byType(FocusEmphasis));
-    expect(emphasis.size, FocusSize.control);
-    expect(emphasis.borderRadius, BorderRadius.circular(10));
     expect(
       find.descendant(
-        of: find.byType(FocusEmphasis),
-        matching: find.byType(PressScale),
+        of: find.byKey(glassFocusMarker),
+        matching: find.byKey(glassPressMarker),
       ),
       findsOneWidget,
     );
-    final ctx = tester.element(find.byType(OutlinedButton));
-    final theme = Theme.of(ctx).outlinedButtonTheme.style!;
-    expect(theme.backgroundColor!.resolve({}), const Color(0x12FFFFFF));
-    final shape = theme.shape!.resolve({}) as RoundedRectangleBorder;
-    expect(shape.borderRadius, BorderRadius.circular(10));
+  });
+
+  testWidgets('the focus builder gets the control radius', (tester) async {
+    BorderRadius? radius;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: _theme(
+          liquid: false,
+          glass: GlassTheme(
+            focusBuilder: (context, child, r, {circular = false}) {
+              radius = r;
+              return child;
+            },
+          ),
+        ),
+        home: Scaffold(
+          body: Center(
+            child: GlassButton(label: 'x', onPressed: () {}),
+          ),
+        ),
+      ),
+    );
+    expect(radius, BorderRadius.circular(10));
   });
 
   testWidgets('Frosted keeps a 48 hit target around the 40 visual', (
@@ -256,10 +268,9 @@ void main() {
     final enabled = tester.widget<Text>(find.text('All episodes')).style!.color;
     expect(enabled, Colors.white);
     await tester.pumpWidget(_host(null));
-    final ctx = tester.element(find.byType(GlassButton));
     expect(
       tester.widget<Text>(find.text('All episodes')).style!.color,
-      ctx.palette.textDisabled,
+      GlassTheme.defaultForegroundDisabled,
     );
   });
 

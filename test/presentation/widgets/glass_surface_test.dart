@@ -2,11 +2,10 @@ import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:liquid_glass_lens/src/legacy/ambient_tint.dart';
-import 'package:liquid_glass_lens/src/legacy/ambient_tint_colors.dart';
-import 'package:liquid_glass_lens/src/legacy/palette.dart';
-import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/kit/glass_modal_surface.dart';
 import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
+import 'package:liquid_glass_lens/src/theme/glass_theme.dart';
+import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 
 Widget _host(Widget child) => MaterialApp(
   home: Scaffold(body: Center(child: child)),
@@ -32,13 +31,17 @@ DecoratedBox _decoratedBoxOf(WidgetTester tester) {
 }
 
 void main() {
-  group('GlassSurface.appBar', () {
-    testWidgets('renders a BackdropFilter with sigma 10 and the fill opacity', (
+  group('GlassSurface ground tint', () {
+    testWidgets('fills with the theme background at the chrome opacity', (
       tester,
     ) async {
       await tester.pumpWidget(
         _host(
-          const GlassSurface.appBar(child: SizedBox(width: 50, height: 50)),
+          const GlassSurface(
+            blurSigma: GlassTokens.chromeBlurSigma,
+            tint: GlassTint.ground,
+            child: SizedBox(width: 50, height: 50),
+          ),
         ),
       );
 
@@ -48,28 +51,40 @@ void main() {
       final decoration = _decoratedBoxOf(tester).decoration as BoxDecoration;
       expect(
         decoration.color,
-        Palettes.projectionBooth.background.withValues(alpha: 0.8),
+        GlassTheme.defaultBackground.withValues(alpha: 0.8),
       );
     });
 
     testWidgets('honors an explicit opacity override (0.85)', (tester) async {
       await tester.pumpWidget(
-        _host(const GlassSurface.appBar(opacity: 0.85, child: SizedBox())),
+        _host(
+          const GlassSurface(
+            blurSigma: GlassTokens.chromeBlurSigma,
+            tint: GlassTint.ground,
+            tintOpacity: 0.85,
+            child: SizedBox(),
+          ),
+        ),
       );
       final decoration = _decoratedBoxOf(tester).decoration as BoxDecoration;
       expect(
         decoration.color,
-        Palettes.projectionBooth.background.withValues(alpha: 0.85),
+        GlassTheme.defaultBackground.withValues(alpha: 0.85),
       );
     });
   });
 
-  group('GlassSurface.modal', () {
+  group('kit modal surface', () {
     testWidgets('renders border + radius 20 + sigma 8 fill at 0.6', (
       tester,
     ) async {
       await tester.pumpWidget(
-        _host(GlassSurface.modal(child: const SizedBox())),
+        _host(
+          glassModalSurface(
+            borderRadius: BorderRadius.circular(20),
+            child: const SizedBox(),
+          ),
+        ),
       );
 
       expect(_hasBlurSigma(_backdropOf(tester), 8), isTrue);
@@ -77,7 +92,7 @@ void main() {
       final decoration = _decoratedBoxOf(tester).decoration as BoxDecoration;
       expect(
         decoration.color,
-        Palettes.projectionBooth.surface.withValues(alpha: 0.6),
+        GlassTheme.defaultSurface.withValues(alpha: 0.6),
       );
       expect(decoration.border, isNotNull);
       expect(decoration.borderRadius, BorderRadius.circular(20));
@@ -120,7 +135,7 @@ void main() {
       await tester.pumpWidget(
         _host(
           GlassSurface.faux(
-            fillColor: Palettes.projectionBooth.surface.withValues(alpha: 0.5),
+            fillColor: GlassTheme.defaultSurface.withValues(alpha: 0.5),
             borderRadius: BorderRadius.circular(12),
             child: const SizedBox(width: 50, height: 50),
           ),
@@ -139,7 +154,7 @@ void main() {
       final decoration = decorated.decoration as BoxDecoration;
       expect(
         decoration.color,
-        Palettes.projectionBooth.surface.withValues(alpha: 0.5),
+        GlassTheme.defaultSurface.withValues(alpha: 0.5),
       );
       // Rim is applied by default.
       expect(decoration.border, isNotNull);
@@ -188,7 +203,7 @@ void main() {
           const Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              GlassSurface.appBar(child: Text('real')),
+              GlassSurface.chrome(child: Text('real')),
               GlassSurface.faux(child: Text('faux')),
             ],
           ),
@@ -197,137 +212,6 @@ void main() {
       expect(find.byType(BackdropFilter), findsOneWidget);
       expect(find.text('real'), findsOneWidget);
       expect(find.text('faux'), findsOneWidget);
-    });
-  });
-
-  group('GlassSurface.osd', () {
-    List<BoxDecoration> decorationsOf(WidgetTester tester) => tester
-        .widgetList<DecoratedBox>(
-          find.descendant(
-            of: find.byType(GlassSurface),
-            matching: find.byType(DecoratedBox),
-          ),
-        )
-        .map((box) => box.decoration)
-        .whereType<BoxDecoration>()
-        .toList();
-
-    testWidgets('blurs once at the OSD sigma, with no colour matrix', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _host(GlassSurface.osd(child: const SizedBox(width: 200, height: 60))),
-      );
-
-      expect(find.byType(BackdropFilter), findsOneWidget);
-      expect(
-        _backdropOf(tester).filter,
-        ImageFilter.blur(
-          sigmaX: DepthTokens.osdBlurSigma,
-          sigmaY: DepthTokens.osdBlurSigma,
-        ),
-      );
-    });
-
-    testWidgets('fills flat at 0.85 with a uniform hairline', (tester) async {
-      await tester.pumpWidget(_host(GlassSurface.osd(child: const SizedBox())));
-
-      final fill = _decoratedBoxOf(tester).decoration as BoxDecoration;
-      expect(
-        fill.color,
-        DepthTokens.osdTint.withValues(alpha: DepthTokens.osdFillOpacity),
-      );
-      expect(fill.gradient, isNull);
-      expect(
-        fill.border,
-        Border.all(color: DepthTokens.osdHairline, width: DepthTokens.rimWidth),
-      );
-      expect(
-        fill.borderRadius,
-        const BorderRadius.all(Radius.circular(DepthTokens.radiusOsdPanel)),
-      );
-    });
-
-    testWidgets('paints the panel shadow outside the clip by default', (
-      tester,
-    ) async {
-      await tester.pumpWidget(_host(GlassSurface.osd(child: const SizedBox())));
-
-      final shadowed = decorationsOf(tester)
-          .where((d) => d.boxShadow != null)
-          .single;
-      expect(shadowed.boxShadow, DepthTokens.osdShadowPanel);
-      expect(
-        find.ancestor(
-          of: find.byType(ClipRRect),
-          matching: find.byWidgetPredicate(
-            (w) =>
-                w is DecoratedBox &&
-                (w.decoration as BoxDecoration).boxShadow != null,
-          ),
-        ),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('pill elevation uses the pill shadow', (tester) async {
-      await tester.pumpWidget(
-        _host(
-          GlassSurface.osd(
-            elevation: OsdElevation.pill,
-            child: const SizedBox(),
-          ),
-        ),
-      );
-
-      expect(
-        tester.widget<GlassSurface>(find.byType(GlassSurface)).shadows,
-        DepthTokens.osdShadowPill,
-      );
-    });
-
-    testWidgets('none elevation paints no shadow', (tester) async {
-      await tester.pumpWidget(
-        _host(
-          GlassSurface.osd(
-            elevation: OsdElevation.none,
-            child: const SizedBox(),
-          ),
-        ),
-      );
-
-      expect(decorationsOf(tester).where((d) => d.boxShadow != null), isEmpty);
-    });
-
-    testWidgets('honors a custom borderRadius', (tester) async {
-      const radius = BorderRadius.vertical(
-        top: Radius.circular(DepthTokens.radiusOsdSheet),
-      );
-      await tester.pumpWidget(
-        _host(GlassSurface.osd(borderRadius: radius, child: const SizedBox())),
-      );
-
-      expect(
-        tester.widget<ClipRRect>(find.byType(ClipRRect)).borderRadius,
-        radius,
-      );
-    });
-
-    testWidgets('children remain hit-testable', (tester) async {
-      var tapped = false;
-      await tester.pumpWidget(
-        _host(
-          GlassSurface.osd(
-            child: ElevatedButton(
-              onPressed: () => tapped = true,
-              child: const Text('play'),
-            ),
-          ),
-        ),
-      );
-
-      await tester.tap(find.text('play'));
-      expect(tapped, isTrue);
     });
   });
 
@@ -340,8 +224,11 @@ void main() {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const GlassSurface.appBar(grouped: true, child: Text('one')),
-                GlassSurface.modal(grouped: true, child: const Text('two')),
+                const GlassSurface.chrome(grouped: true, child: Text('one')),
+                GlassSurface.hoverOverlay(
+                  grouped: true,
+                  child: const Text('two'),
+                ),
               ],
             ),
           ),
@@ -358,8 +245,11 @@ void main() {
   group('child rendering', () {
     testWidgets('renders its child in every preset', (tester) async {
       for (final surface in [
-        const GlassSurface.appBar(child: Text('appbar')),
-        GlassSurface.modal(child: const Text('modal')),
+        const GlassSurface.chrome(child: Text('chrome')),
+        glassModalSurface(
+          borderRadius: BorderRadius.circular(20),
+          child: const Text('modal'),
+        ),
         GlassSurface.hoverOverlay(child: const Text('hover')),
       ]) {
         await tester.pumpWidget(_host(surface));
@@ -371,7 +261,7 @@ void main() {
 
     testWidgets('wraps the blur region in a RepaintBoundary', (tester) async {
       await tester.pumpWidget(
-        _host(const GlassSurface.appBar(child: SizedBox())),
+        _host(const GlassSurface.chrome(child: SizedBox())),
       );
       expect(
         find.ancestor(
@@ -384,27 +274,32 @@ void main() {
   });
 
   group('tinted fills', () {
-    final warm = AmbientTintColors.fromSeed(const Color(0xFF9F4A2F));
-
-    Widget tinted(Widget child) => MaterialApp(
-      home: Scaffold(
-        body: AmbientTint(
-          colors: warm,
-          child: Center(child: child),
-        ),
-      ),
+    const warm = GlassTintColors(
+      ground: Color(0xFF2E1A12),
+      surface: Color(0xFF3A2218),
     );
 
-    testWidgets('appBar fills with the tinted ground', (tester) async {
+    Widget tinted(Widget child) => MaterialApp(
+      theme: ThemeData(extensions: [GlassTheme(ambientTintOf: (_) => warm)]),
+      home: Scaffold(body: Center(child: child)),
+    );
+
+    testWidgets('a ground-tinted surface fills with the tinted ground', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         tinted(
-          const GlassSurface.appBar(child: SizedBox(width: 50, height: 50)),
+          const GlassSurface(
+            blurSigma: GlassTokens.chromeBlurSigma,
+            tint: GlassTint.ground,
+            child: SizedBox(width: 50, height: 50),
+          ),
         ),
       );
       final box = _decoratedBoxOf(tester).decoration as BoxDecoration;
       expect(
         box.color,
-        warm.ground.withValues(alpha: DepthTokens.chromeFillOpacity),
+        warm.ground.withValues(alpha: GlassTokens.chromeFillOpacity),
       );
     });
 
@@ -417,20 +312,23 @@ void main() {
       final box = _decoratedBoxOf(tester).decoration as BoxDecoration;
       expect(
         box.color,
-        warm.surface.withValues(alpha: DepthTokens.chromeFillOpacity),
+        warm.surface.withValues(alpha: GlassTokens.chromeFillOpacity),
       );
     });
 
-    testWidgets('modal fills with the tinted surface', (tester) async {
+    testWidgets('the kit modal fills with the tinted surface', (tester) async {
       await tester.pumpWidget(
         tinted(
-          GlassSurface.modal(child: const SizedBox(width: 50, height: 50)),
+          glassModalSurface(
+            borderRadius: BorderRadius.circular(20),
+            child: const SizedBox(width: 50, height: 50),
+          ),
         ),
       );
       final box = _decoratedBoxOf(tester).decoration as BoxDecoration;
       expect(
         box.color,
-        warm.surface.withValues(alpha: DepthTokens.modalFillOpacity),
+        warm.surface.withValues(alpha: GlassTokens.modalFillOpacity),
       );
     });
   });

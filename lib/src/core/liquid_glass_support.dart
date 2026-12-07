@@ -55,7 +55,8 @@ abstract final class LiquidGlassSupport {
   /// Never throws: missing shader filter support or a load failure leaves
   /// [available] false and every surface on its frosted recipe.
   static Future<void> initialize() async {
-    if (!(debugShaderFiltersSupported ?? ui.ImageFilter.isShaderFilterSupported)) {
+    if (!(debugShaderFiltersSupported ??
+        ui.ImageFilter.isShaderFilterSupported)) {
       debugPrint(
         '[LiquidGlass] shader filters unsupported, '
         'using frosted glass',

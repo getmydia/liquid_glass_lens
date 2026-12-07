@@ -2,17 +2,12 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:liquid_glass_lens/src/legacy/input_capabilities.dart';
-import 'package:liquid_glass_lens/src/legacy/app_theme.dart';
 import 'package:liquid_glass_lens/src/core/glass_style.dart';
 import 'package:liquid_glass_lens/src/core/liquid_geometry.dart';
-import 'package:liquid_glass_lens/src/legacy/palette.dart';
-import 'package:liquid_glass_lens/src/legacy/surface_roles.dart';
-import 'package:liquid_glass_lens/src/legacy/press_scale.dart';
-import 'package:liquid_glass_lens/src/legacy/focus_emphasis.dart';
 import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
 import 'package:liquid_glass_lens/src/render/glass_hit_target.dart';
 import 'package:liquid_glass_lens/src/render/glass_interaction.dart';
+import 'package:liquid_glass_lens/src/theme/glass_theme.dart';
 
 /// A text button floating over content (the home hero's secondary action) on
 /// Liquid Glass: a neutral glass capsule with a white label and the Liquid
@@ -33,8 +28,9 @@ class GlassButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final IconData? icon;
 
-  /// The control's height. Unset, it is the Frosted secondary button's 40 and
-  /// the kit's 34 pt Medium button on Liquid Glass; an explicit value wins on both.
+  /// The control's height. Unset, it is [GlassTheme.buttonHeight] (40 by
+  /// default) on Frosted and the kit's 34 pt Medium button on Liquid Glass;
+  /// an explicit value wins on both.
   final double? height;
 
   /// Keys the tappable widget on both paths.
@@ -45,16 +41,16 @@ class GlassButton extends StatelessWidget {
 
   static const double _frostedHitTarget = 48;
 
-  /// The Frosted outline. On the television tier the hairline holds in every
-  /// state: FocusEmphasis draws the focus ring there, and the theme's focus
-  /// border would sit inside it as a second one. Elsewhere FocusEmphasis
-  /// draws nothing, so keyboard focus takes the theme's 2px primary side.
-  static WidgetStateProperty<BorderSide> _frostedSide(BuildContext context) {
-    final hairline = BorderSide(color: context.surfaceRoles.hairlineStrong);
-    if (InputCapabilities.directionalPrimary) {
+  /// The Frosted outline. With [GlassTheme.directionalInput] the hairline
+  /// holds in every state: the theme's focus builder draws the focus ring
+  /// there, and a focus border would sit inside it as a second one.
+  /// Elsewhere keyboard focus takes a 2px accent side.
+  static WidgetStateProperty<BorderSide> _frostedSide(GlassTheme theme) {
+    final hairline = BorderSide(color: theme.resolvedHairline);
+    if (theme.directionalInput) {
       return WidgetStatePropertyAll(hairline);
     }
-    final focused = BorderSide(color: context.palette.primary, width: 2);
+    final focused = BorderSide(color: theme.resolvedAccent, width: 2);
     return WidgetStateProperty.resolveWith(
       (states) => states.contains(WidgetState.focused) ? focused : hairline,
     );
@@ -63,12 +59,13 @@ class GlassButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final icon = this.icon;
+    final theme = GlassTheme.of(context);
     if (!GlassStyle.of(context)) {
-      final roles = context.surfaceRoles;
+      final frostedHeight = height ?? theme.resolvedButtonHeight;
       final style = OutlinedButton.styleFrom(
-        minimumSize: Size(0, height ?? AppTheme.secondaryButtonHeight),
+        minimumSize: Size(0, frostedHeight),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      ).copyWith(side: _frostedSide(context));
+      ).copyWith(side: _frostedSide(theme));
       final button = icon == null
           ? OutlinedButton(
               key: buttonKey,
@@ -83,19 +80,16 @@ class GlassButton extends StatelessWidget {
               icon: Icon(icon),
               label: Text(label),
             );
-      final visual = FocusEmphasis(
-        size: FocusSize.control,
-        borderRadius: BorderRadius.circular(roles.radiusControl),
-        child: PressScale(enabled: onPressed != null, child: button),
+      final visual = theme.focus(
+        context,
+        theme.press(context, button, enabled: onPressed != null),
+        BorderRadius.circular(theme.resolvedControlRadius),
       );
-      // The visual is 40 high; touch keeps a 48 high target, and a tap in
+      // The visual is 40 high by default; touch keeps a 48 high target, and a tap in
       // the margin above or below fires the press too.
       // Padding rather than a centring wrapper: it passes the parent's width
       // constraints through, so a button under a tight width still fills it.
-      final margin = math.max(
-        0.0,
-        (_frostedHitTarget - (height ?? AppTheme.secondaryButtonHeight)) / 2,
-      );
+      final margin = math.max(0.0, (_frostedHitTarget - frostedHeight) / 2);
       final target = Padding(
         padding: EdgeInsets.symmetric(vertical: margin),
         child: visual,
@@ -111,7 +105,7 @@ class GlassButton extends StatelessWidget {
     final glassHeight = height ?? LiquidGeometry.buttonMedium;
     final radius = BorderRadius.circular(glassHeight / 2);
     final foreground = onPressed == null
-        ? context.palette.textDisabled
+        ? theme.resolvedForegroundDisabled
         : Colors.white;
     final glass = GlassInteraction(
       enabled: onPressed != null,
@@ -146,7 +140,7 @@ class GlassButton extends StatelessWidget {
                       Text(
                         label,
                         style: TextStyle(
-                          fontFamily: AppTheme.displayFamily,
+                          fontFamily: theme.resolvedFontFamily,
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                           color: foreground,
@@ -164,7 +158,7 @@ class GlassButton extends StatelessWidget {
     return GlassHitTarget(
       height: glassHeight,
       onTap: onPressed,
-      child: FocusEmphasis(borderRadius: radius, child: glass),
+      child: theme.focus(context, glass, radius),
     );
   }
 }

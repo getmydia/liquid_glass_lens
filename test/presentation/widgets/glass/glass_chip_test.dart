@@ -1,16 +1,27 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:liquid_glass_lens/src/legacy/app_theme.dart';
+
+import '../../../test_utils/glass_test_theme.dart';
+
 import 'package:liquid_glass_lens/src/core/liquid_geometry.dart';
-import 'package:liquid_glass_lens/src/legacy/palette.dart';
-import 'package:liquid_glass_lens/src/legacy/press_scale.dart';
-import 'package:liquid_glass_lens/src/legacy/focus_emphasis.dart';
+import 'package:liquid_glass_lens/src/theme/glass_theme.dart';
 import 'package:liquid_glass_lens/src/kit/glass_button.dart';
 import 'package:liquid_glass_lens/src/kit/glass_chip.dart';
 import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
 
+/// The kit test theme with Mydia's chip label style (12, w500, no line
+/// height). The Frosted chip is a Material chip, so its height follows the
+/// theme's chip label: under Material's default `labelLarge` (line height
+/// 20/14) it measures 32 rather than 30.
+ThemeData _theme({required bool liquid}) =>
+    glassTestTheme(liquid: liquid, glass: markedGlassTheme).copyWith(
+      chipTheme: const ChipThemeData(
+        labelStyle: TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+      ),
+    );
+
 Widget _host(Widget chip, {required bool liquid}) => MaterialApp(
-  theme: AppTheme.build(Palettes.projectionBooth, liquid: liquid),
+  theme: _theme(liquid: liquid),
   home: Scaffold(body: Center(child: chip)),
 );
 
@@ -44,7 +55,7 @@ void main() {
     bool? last;
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.build(Palettes.projectionBooth, liquid: true),
+        theme: _theme(liquid: true),
         home: Scaffold(
           body: SizedBox(
             height: 48,
@@ -83,7 +94,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
-        theme: AppTheme.build(Palettes.projectionBooth, liquid: true),
+        theme: _theme(liquid: true),
         builder: (context, child) => MediaQuery(
           data: MediaQuery.of(context)
               .copyWith(textScaler: const TextScaler.linear(2.0)),
@@ -112,7 +123,7 @@ void main() {
     (tester) async {
       await tester.pumpWidget(
         MaterialApp(
-          theme: AppTheme.build(Palettes.projectionBooth, liquid: false),
+          theme: _theme(liquid: false),
           builder: (context, child) => MediaQuery(
             data: MediaQuery.of(context)
                 .copyWith(textScaler: const TextScaler.linear(2.0)),
@@ -202,17 +213,16 @@ void main() {
     );
     expect(
       find.descendant(
-        of: find.byType(FocusEmphasis),
-        matching: find.byType(PressScale),
+        of: find.byKey(glassFocusMarker),
+        matching: find.byKey(glassPressMarker),
       ),
       findsOneWidget,
     );
-    final ctx = tester.element(find.byType(ChoiceChip));
     expect(chip.labelStyle!.fontSize, 12.5);
     expect(chip.labelStyle!.fontWeight, FontWeight.w500);
-    expect(chip.labelStyle!.color, ctx.palette.textPrimary);
+    expect(chip.labelStyle!.color, GlassTheme.defaultForeground);
     expect(chip.selectedColor, Colors.white);
-    expect(chip.backgroundColor, isNot(ctx.palette.primary));
+    expect(chip.backgroundColor, isNot(GlassTheme.defaultAccent));
   });
 
   testWidgets('Frosted selected chip is white with a dark label', (
@@ -230,9 +240,8 @@ void main() {
       ),
     );
     final chip = tester.widget<FilterChip>(find.byType(FilterChip));
-    final ctx = tester.element(find.byType(FilterChip));
     expect(chip.selectedColor, Colors.white);
-    expect(chip.labelStyle!.color, ctx.palette.background);
+    expect(chip.labelStyle!.color, GlassTheme.defaultBackground);
     expect(tester.getSize(find.byType(FilterChip)).height, 30);
   });
 
@@ -328,7 +337,7 @@ void main() {
       ),
     );
     final context = tester.element(find.byKey(const Key('av')));
-    expect(IconTheme.of(context).color, context.palette.background);
+    expect(IconTheme.of(context).color, GlassTheme.defaultBackground);
   });
 
   testWidgets('the semantics report selection', (tester) async {

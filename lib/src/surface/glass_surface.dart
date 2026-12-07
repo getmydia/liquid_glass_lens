@@ -2,14 +2,12 @@ import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:liquid_glass_lens/src/legacy/ambient_tint.dart';
-import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+import 'package:liquid_glass_lens/src/theme/glass_theme.dart';
 import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/a11y/glass_accessibility.dart';
 import 'package:liquid_glass_lens/src/core/glass_style.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_support.dart';
-import 'package:liquid_glass_lens/src/legacy/palette.dart';
 import 'package:liquid_glass_lens/src/render/dry_liquid_glass.dart';
 import 'package:liquid_glass_lens/src/render/liquid_glass_filter.dart';
 import 'package:liquid_glass_lens/src/surface/osd_glass.dart';
@@ -21,54 +19,49 @@ enum GlassTint { ground, surface }
 /// tokens, a panel (card, sheet, dialog) the panel profile and modal tokens.
 enum OsdRole { pill, panel }
 
-/// A single reusable frosted-glass surface that subsumes the player's three
-/// ad-hoc `BackdropFilter` variants (app bar, modal, card hover overlay), plus
-/// a no-live-blur faux-glass variant for scrolling-quantity content (R8).
+/// A single reusable glass surface: Liquid Glass where the style and the
+/// shader allow it, a frosted backdrop blur under a translucent fill
+/// otherwise, and a no-live-blur faux-glass variant for scrolling-quantity
+/// content.
 ///
-/// Internally this is `RepaintBoundary > ClipRRect > BackdropFilter > fill` for
-/// real-blur chrome, so live blur stays isolated to small fixed-position chrome
-/// (R8/R11) and the blur region repaints independently of surrounding content.
-/// When [live] is false (see [GlassSurface.faux]) the [BackdropFilter] is
-/// omitted entirely — `RepaintBoundary > ClipRRect > fill` — so no blur pass is
-/// created for rails, grids, and other content that appears in scrolling
-/// quantity.
+/// The frosted path is `RepaintBoundary > ClipRRect > BackdropFilter > fill`,
+/// so live blur stays isolated to small fixed-position chrome and the blur
+/// region repaints independently of surrounding content. When [live] is
+/// false (see [GlassSurface.faux]) the [BackdropFilter] is omitted entirely
+/// (`RepaintBoundary > ClipRRect > fill`), so no blur pass is created for
+/// rails, grids, and other content that appears in scrolling quantity.
 ///
-/// All blur sigmas, fill opacities, and rim treatments are sourced from
-/// [DepthTokens] (R2) rather than per-call literals.
+/// Blur sigmas, fill opacities and the rim come from [GlassTokens]; colours
+/// come from the nearest [GlassTheme].
 ///
-/// Use the named constructors ([GlassSurface.appBar], [GlassSurface.modal],
-/// [GlassSurface.chrome], [GlassSurface.sidebar], [GlassSurface.control],
-/// [GlassSurface.hoverOverlay], [GlassSurface.faux], [GlassSurface.osd]) to
-/// reproduce the established visual treatments; the unnamed constructor is
-/// available for bespoke surfaces.
+/// The named constructors ([GlassSurface.chrome], [GlassSurface.sidebar],
+/// [GlassSurface.control], [GlassSurface.hoverOverlay], [GlassSurface.faux])
+/// reproduce the established treatments; the unnamed constructor is
+/// available for bespoke surfaces, an app's own named roles among them.
 ///
 /// When several real-blur surfaces are visible at once, wrap them in a
 /// [BackdropGroup] and pass `grouped: true` so they share a single backdrop
 /// rendering pass (uses [BackdropFilter.grouped]). Faux surfaces ignore
-/// [grouped] — there is no backdrop pass to share.
+/// [grouped]: there is no backdrop pass to share.
 ///
-/// [GlassSurface.appBar], [GlassSurface.modal], [GlassSurface.chrome] and
-/// [GlassSurface.sidebar] follow the ambient tint ([AmbientTint]); faux,
-/// hoverOverlay and osd do not.
+/// A surface with a [tint] fills with the ambient tint
+/// ([GlassTheme.ambientTint]). [GlassSurface.chrome], [GlassSurface.sidebar]
+/// and [GlassSurface.control] do; faux and hoverOverlay do not.
 ///
-/// On Liquid Glass, [GlassSurface.appBar], [GlassSurface.chrome],
-/// [GlassSurface.sidebar], [GlassSurface.modal] and [GlassSurface.control]
-/// take the Liquid Glass recipe (`LiquidGlassFilter`) when
+/// A surface with a [liquidTintOpacity] takes the Liquid Glass recipe
+/// (`LiquidGlassFilter`) under `GlassStyle(liquid: true)` when
 /// `LiquidGlassSupport.available`, and an opaque fill when Reduce
-/// Transparency is on. [GlassSurface.modal] and [GlassSurface.sidebar] take
-/// the panel profile (`LiquidGlassProfile.panel`), the rest the lens.
-/// Chrome, sidebar, modal and control tints adapt
-/// to the backdrop up to a per-role maximum ([liquidAdaptiveMax]); a white
-/// prominent control never adapts. On Liquid Glass a surface with no
-/// [shadows] casts its profile's shadow ([LiquidGlassProfile.shadow]). The
-/// app bar is not glass but Apple's scroll edge: a plain blur under a ground
-/// gradient ([liquidScrollEdge]).
+/// Transparency is on. Its tint adapts to the backdrop up to
+/// [liquidAdaptiveMax]; a white prominent control never adapts. On Liquid
+/// Glass a surface with no [shadows] casts its profile's shadow
+/// ([LiquidGlassProfile.shadow]). With [liquidScrollEdge] the Liquid Glass
+/// branch is Apple's scroll edge instead: a plain blur under a ground
+/// gradient.
 ///
-/// [GlassSurface.osd] and [GlassSurface.osdPill] follow `OsdGlass.of`: off
-/// keeps the dark card, sampled takes the Liquid Glass recipe, and dry (macOS
-/// surface output, no shader) paints `DryLiquidGlass`. Their shadows are kept
-/// in every mode.
-/// See `player/docs/liquid-glass.md`.
+/// A surface with an [osdRole] follows `OsdGlass.of`: off keeps the surface
+/// as constructed, sampled takes the Liquid Glass recipe tinted with
+/// [GlassTokens.osdTint], and dry (macOS surface output, no shader) paints
+/// `DryLiquidGlass`. Its shadows are kept in every mode.
 class GlassSurface extends StatelessWidget {
   /// Gaussian blur sigma applied behind the surface. Ignored when [live] is
   /// false.
@@ -91,9 +84,9 @@ class GlassSurface extends StatelessWidget {
   /// Optional border drawn on the fill.
   final BoxBorder? border;
 
-  /// When set and [border] is null, a one-pixel border in the theme palette's
+  /// When set and [border] is null, a one-pixel border in the [GlassTheme]
   /// border colour at this alpha. Resolved in [build] so it follows the
-  /// active preset.
+  /// active theme.
   final double? paletteBorderAlpha;
 
   /// Whether to participate in an enclosing [BackdropGroup] for a shared
@@ -102,20 +95,20 @@ class GlassSurface extends StatelessWidget {
   final bool grouped;
 
   /// Drop shadow painted *outside* the clip, so it is not cut off. Empty
-  /// (the default for every constructor except [GlassSurface.osd]) paints
-  /// nothing and adds no widget.
+  /// (the default for every named constructor) paints nothing and adds no
+  /// widget.
   final List<BoxShadow> shadows;
 
   /// When set and [fillColor] and [gradient] are null, the fill is this
-  /// colour of the nearest [AmbientTint] at [tintOpacity].
+  /// colour of the ambient tint ([GlassTheme.ambientTint]) at [tintOpacity].
   final GlassTint? tint;
   final double tintOpacity;
 
   /// Tint opacity on the Liquid Glass recipe. Null means this surface never
-  /// takes it: only [GlassSurface.appBar], [GlassSurface.chrome],
-  /// [GlassSurface.sidebar], [GlassSurface.modal] and [GlassSurface.control]
-  /// set it, so faux and the hover overlay are excluded by construction. The
-  /// OSD takes glass through [osdRole] instead.
+  /// takes it: of the named constructors only [GlassSurface.chrome],
+  /// [GlassSurface.sidebar] and [GlassSurface.control] set it, so faux and
+  /// the hover overlay are excluded by construction. An OSD surface takes
+  /// glass through [osdRole] instead.
   final double? liquidTintOpacity;
 
   /// Upper bound the Liquid Glass tint may adapt to; null keeps it fixed.
@@ -129,8 +122,8 @@ class GlassSurface extends StatelessWidget {
   /// for dialogs, sheets and the floating sidebar. Ignored off Liquid Glass.
   final LiquidGlassProfile liquidProfile;
 
-  /// Set by [GlassSurface.osd] and [GlassSurface.osdPill]; picks the glass
-  /// tokens and profile when `OsdGlass.of` is not off.
+  /// Marks an on-screen-display surface; picks the glass tokens when
+  /// `OsdGlass.of` is not off.
   final OsdRole? osdRole;
 
   final Widget? child;
@@ -147,7 +140,7 @@ class GlassSurface extends StatelessWidget {
     this.grouped = false,
     this.shadows = const <BoxShadow>[],
     this.tint,
-    this.tintOpacity = DepthTokens.chromeFillOpacity,
+    this.tintOpacity = GlassTokens.chromeFillOpacity,
     this.liquidTintOpacity,
     this.liquidAdaptiveMax,
     this.liquidScrollEdge = false,
@@ -156,53 +149,11 @@ class GlassSurface extends StatelessWidget {
     this.child,
   });
 
-  /// App-bar chrome glass: chrome blur sigma, the ambient ground fill at the
-  /// chrome fill opacity, no border, square corners. Pass [opacity] to override
-  /// the fill alpha (0.85 for the library/downloads bars, the chrome token
-  /// elsewhere). The default fill clears the R10 legibility floor.
-  const GlassSurface.appBar({
-    Key? key,
-    double opacity = DepthTokens.chromeFillOpacity,
-    bool grouped = false,
-    Widget? child,
-  }) : this(
-         key: key,
-         blurSigma: DepthTokens.blurChrome,
-         tint: GlassTint.ground,
-         tintOpacity: opacity,
-         liquidTintOpacity: GlassTokens.chromeTintOpacity,
-         liquidScrollEdge: true,
-         grouped: grouped,
-         child: child,
-       );
-
-  /// Modal / sheet glass: modal blur sigma, the ambient surface at the modal
-  /// fill opacity, the palette border @0.2 border, radius 20. Takes the panel
-  /// Liquid Glass profile.
-  GlassSurface.modal({
-    Key? key,
-    BorderRadius? borderRadius,
-    bool grouped = false,
-    Widget? child,
-  }) : this(
-         key: key,
-         blurSigma: DepthTokens.blurModal,
-         tint: GlassTint.surface,
-         tintOpacity: DepthTokens.modalFillOpacity,
-         liquidTintOpacity: GlassTokens.modalTintOpacity,
-         liquidAdaptiveMax: GlassTokens.modalAdaptiveMax,
-         liquidProfile: LiquidGlassProfile.panel,
-         borderRadius: borderRadius ?? BorderRadius.circular(20),
-         paletteBorderAlpha: 0.2,
-         grouped: grouped,
-         child: child,
-       );
-
   /// Chrome glass that follows the ambient tint: the bottom dock pill and the
   /// cast pill. Fill is the tint's surface at [opacity].
   const GlassSurface.chrome({
     Key? key,
-    double opacity = DepthTokens.chromeFillOpacity,
+    double opacity = GlassTokens.chromeFillOpacity,
     BorderRadius borderRadius = BorderRadius.zero,
     BoxBorder? border,
     List<BoxShadow> shadows = const <BoxShadow>[],
@@ -210,7 +161,7 @@ class GlassSurface extends StatelessWidget {
     Widget? child,
   }) : this(
          key: key,
-         blurSigma: DepthTokens.blurChrome,
+         blurSigma: GlassTokens.chromeBlurSigma,
          tint: GlassTint.surface,
          tintOpacity: opacity,
          liquidTintOpacity: GlassTokens.chromeTintOpacity,
@@ -228,7 +179,7 @@ class GlassSurface extends StatelessWidget {
   /// [GlassSurface.chrome].
   const GlassSurface.sidebar({
     Key? key,
-    double opacity = DepthTokens.chromeFillOpacity,
+    double opacity = GlassTokens.chromeFillOpacity,
     BorderRadius borderRadius = BorderRadius.zero,
     BoxBorder? border,
     List<BoxShadow> shadows = const <BoxShadow>[],
@@ -236,7 +187,7 @@ class GlassSurface extends StatelessWidget {
     Widget? child,
   }) : this(
          key: key,
-         blurSigma: DepthTokens.blurChrome,
+         blurSigma: GlassTokens.chromeBlurSigma,
          tint: GlassTint.surface,
          tintOpacity: opacity,
          liquidTintOpacity: GlassTokens.chromeTintOpacity,
@@ -261,7 +212,7 @@ class GlassSurface extends StatelessWidget {
     Widget? child,
   }) : this(
          key: key,
-         blurSigma: DepthTokens.blurChrome,
+         blurSigma: GlassTokens.chromeBlurSigma,
          fillColor: prominentColor?.withValues(
            alpha: GlassTokens.prominentTintOpacity,
          ),
@@ -289,7 +240,7 @@ class GlassSurface extends StatelessWidget {
     Widget? child,
   }) : this(
          key: key,
-         blurSigma: DepthTokens.blurHoverOverlay,
+         blurSigma: GlassTokens.hoverOverlayBlurSigma,
          gradient: LinearGradient(
            begin: Alignment.topCenter,
            end: Alignment.bottomCenter,
@@ -320,7 +271,7 @@ class GlassSurface extends StatelessWidget {
     Widget? child,
   }) : this(
          key: key,
-         blurSigma: DepthTokens.blurNone,
+         blurSigma: 0,
          live: false,
          fillColor: fillColor,
          gradient: gradient,
@@ -328,86 +279,13 @@ class GlassSurface extends StatelessWidget {
          border: showRim
              ? const Border.fromBorderSide(
                  BorderSide(
-                   color: DepthTokens.rimColor,
-                   width: DepthTokens.rimWidth,
+                   color: GlassTokens.rimColor,
+                   width: GlassTokens.rimWidth,
                  ),
                )
              : null,
          child: child,
        );
-
-  /// The on-screen-display material: the playback panel, the top-bar pills,
-  /// up next, skip segment, the stats panel, and the pickers opened from
-  /// them.
-  ///
-  /// A dense dark card ([DepthTokens.osdFillOpacity]) over a light backdrop
-  /// blur, with a uniform hairline and a drop shadow sized by [elevation].
-  /// Without Liquid Glass (see `OsdGlass.of`) it renders this card on every
-  /// platform: no quality tiers and no package shaders. On iOS and macOS in
-  /// the liquid style it is panel glass instead: the shader over the video,
-  /// or `DryLiquidGlass` where the video cannot be sampled. The shadow stays.
-  ///
-  /// The shadow sits outside the clip and also beneath the translucent fill,
-  /// so it darkens the video the blur samples. That is part of the look;
-  /// `osd_legibility_test.dart` does not count on it.
-  ///
-  /// On web the video is an `HtmlElementView`, and this blur does not reach
-  /// it: web renders the unblurred card. Verified in Chromium on 2026-09-19.
-  GlassSurface.osd({
-    Key? key,
-    BorderRadius? borderRadius,
-    OsdElevation elevation = OsdElevation.panel,
-    Widget? child,
-  }) : this(
-         key: key,
-         blurSigma: DepthTokens.osdBlurSigma,
-         fillColor: DepthTokens.osdTint.withValues(
-           alpha: DepthTokens.osdFillOpacity,
-         ),
-         borderRadius:
-             borderRadius ??
-             const BorderRadius.all(
-               Radius.circular(DepthTokens.radiusOsdPanel),
-             ),
-         border: Border.all(
-           color: DepthTokens.osdHairline,
-           width: DepthTokens.rimWidth,
-         ),
-         shadows: elevation.shadows,
-         liquidProfile: LiquidGlassProfile.panel,
-         liquidAdaptiveMax: GlassTokens.modalAdaptiveMax,
-         osdRole: OsdRole.panel,
-         child: child,
-       );
-
-  /// The OSD material for pills (the top bar's pills and the touch
-  /// transport's skip pills): the [GlassSurface.osd] fill, hairline and radius
-  /// family with **no** blur.
-  ///
-  /// The top-bar pills sit over raw video (there is no top scrim) and the
-  /// bottom bar has no pills, so a [BackdropFilter] per pill would cost a blur
-  /// pass for no visible gain. Sits at the pill elevation ([OsdElevation.pill]). On Liquid Glass it is
-  /// lens glass (sampled or dry) with the same pill shadow.
-  GlassSurface.osdPill({Key? key, BorderRadius? borderRadius, Widget? child})
-    : this(
-        key: key,
-        blurSigma: DepthTokens.blurNone,
-        live: false,
-        fillColor: DepthTokens.osdTint.withValues(
-          alpha: DepthTokens.osdFillOpacity,
-        ),
-        borderRadius:
-            borderRadius ??
-            const BorderRadius.all(Radius.circular(DepthTokens.radiusOsdPill)),
-        border: Border.all(
-          color: DepthTokens.osdHairline,
-          width: DepthTokens.rimWidth,
-        ),
-        shadows: OsdElevation.pill.shadows,
-        liquidAdaptiveMax: GlassTokens.controlAdaptiveMax,
-        osdRole: OsdRole.pill,
-        child: child,
-      );
 
   @override
   Widget build(BuildContext context) {
@@ -426,7 +304,8 @@ class GlassSurface extends StatelessWidget {
         (alpha == null
             ? null
             : Border.all(
-                color: context.palette.border.withValues(alpha: alpha),
+                color: GlassTheme.of(context).resolvedBorder
+                    .withValues(alpha: alpha),
               ));
     final cast = _castShadows(context);
     if (liquidOpacity != null && base != null) {
@@ -459,7 +338,7 @@ class GlassSurface extends StatelessWidget {
       return RepaintBoundary(
         child: DryLiquidGlass(
           borderRadius: borderRadius,
-          tint: DepthTokens.osdTint.withValues(
+          tint: GlassTokens.osdTint.withValues(
             alpha: pill
                 ? GlassTokens.dryTintOpacity
                 : GlassTokens.dryPanelTintOpacity,
@@ -472,10 +351,8 @@ class GlassSurface extends StatelessWidget {
     }
     return _liquid(
       context,
-      DepthTokens.osdTint,
-      pill
-          ? GlassTokens.controlTintOpacity
-          : GlassTokens.modalTintOpacity,
+      GlassTokens.osdTint,
+      pill ? GlassTokens.controlTintOpacity : GlassTokens.modalTintOpacity,
       access,
     );
   }
@@ -500,9 +377,10 @@ class GlassSurface extends StatelessWidget {
     if (fill != null) return fill.withValues(alpha: 1);
     final tint = this.tint;
     if (tint == null || gradient != null) return null;
+    final colors = GlassTheme.of(context).ambientTint(context);
     return switch (tint) {
-      GlassTint.ground => AmbientTint.of(context).ground,
-      GlassTint.surface => AmbientTint.of(context).surface,
+      GlassTint.ground => colors.ground,
+      GlassTint.surface => colors.surface,
     };
   }
 
@@ -523,10 +401,9 @@ class GlassSurface extends StatelessWidget {
     final alpha = (opacity + boost).clamp(0.0, 1.0);
     final rim = access.increaseContrast
         ? Border.all(
-            color: context.palette.textPrimary.withValues(
-              alpha: GlassTokens.highContrastRimAlpha,
-            ),
-            width: DepthTokens.rimWidth,
+            color: GlassTheme.of(context).resolvedForeground
+                .withValues(alpha: GlassTokens.highContrastRimAlpha),
+            width: GlassTokens.rimWidth,
           )
         : null;
     return RepaintBoundary(
@@ -563,9 +440,7 @@ class GlassSurface extends StatelessWidget {
         ? GlassTokens.highContrastTintBoost
         : 0.0;
     double a(double v) => (v + boost).clamp(0.0, 1.0);
-    final top = base.withValues(
-      alpha: a(GlassTokens.scrollEdgeTopOpacity),
-    );
+    final top = base.withValues(alpha: a(GlassTokens.scrollEdgeTopOpacity));
     final filter = ImageFilter.blur(
       sigmaX: GlassTokens.scrollEdgeBlurSigma,
       sigmaY: GlassTokens.scrollEdgeBlurSigma,
@@ -579,9 +454,7 @@ class GlassSurface extends StatelessWidget {
           colors: [
             top,
             top,
-            base.withValues(
-              alpha: a(GlassTokens.scrollEdgeBottomOpacity),
-            ),
+            base.withValues(alpha: a(GlassTokens.scrollEdgeBottomOpacity)),
           ],
         ),
       ),

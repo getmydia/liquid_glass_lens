@@ -1,23 +1,64 @@
 import 'package:material_ui/material_ui.dart';
-
-import 'input_capabilities.dart';
-import 'colors.dart';
-
 import 'package:liquid_glass_lens/src/core/glass_style.dart';
+import 'package:liquid_glass_lens/src/theme/glass_theme.dart';
 
-import 'palette.dart';
-import 'surface_roles.dart';
+// The ThemeData the kit scene renders under: Mydia's `AppTheme.build` for
+// the Projection Booth preset at 3c5740959, carried here so the scene keeps
+// rendering the same pixels after the kit stopped reading Mydia's theme.
+// The kit itself reads only the [GlassStyle] and the default [GlassTheme]
+// this installs; the rest (fonts, text styles, Material button, list tile
+// and dialog themes) styles the Material widgets the scene puts inside the
+// popover and dialog, and the Frosted fallbacks the kit builds from Material
+// buttons and chips.
 
-/// Mydia Design System Theme
-///
-/// Deep cinematic theme optimized for media browsing.
-/// See docs/architecture/design.md for complete design guidelines.
-
-/// The app's typeface, bundled under this family name. Text drawn outside
-/// material_ui's theme (media_kit's subtitles) names it explicitly.
+/// The app's typeface, bundled under this family name in Mydia.
 const String kAppFontFamily = 'Inter';
 
-class AppTheme {
+/// The lab runs on a desktop: never the television tier.
+const bool _directionalPrimary = false;
+
+/// Mydia `AppColors.error` and `AppColors.onError`.
+const Color _error = Color(0xFFF04D4D);
+const Color _onError = Color(0xFFFFFFFF);
+
+/// Mydia `Palettes.projectionBooth`.
+class _Palette {
+  const _Palette();
+  Color get background => const Color(0xFF0C0B0A);
+  Color get surfaceDim => const Color(0xFF0F0E0D);
+  Color get surfaceLow => const Color(0xFF121110);
+  Color get surface => const Color(0xFF151413);
+  Color get surfaceHigh => const Color(0xFF1B1A19);
+  Color get surfaceVariant => const Color(0xFF1F1E1D);
+  Color get surfaceBright => const Color(0xFF282726);
+  Color get primary => const Color(0xFFE9A23B);
+  Color get primaryFocus => const Color(0xFFD08C24);
+  Color get onPrimary => const Color(0xFF1A1205);
+  Color get textPrimary => const Color(0xFFF0EFED);
+  Color get textSecondary => const Color(0xFF9A9894);
+  Color get textDisabled => const Color(0xFF7A7975);
+  Color get divider => const Color(0xFF1E1D1C);
+  Color get border => const Color(0xFF2F2E2D);
+}
+
+const _projectionBooth = _Palette();
+
+/// Mydia `SurfaceRoles.fromPalette`.
+class _Roles {
+  const _Roles();
+  Color get hairline => const Color(0x14FFFFFF);
+  Color get hairlineStrong => const Color(0x24FFFFFF);
+  Color get hoverOverlay => const Color(0x0AFFFFFF);
+  Color get pressOverlay => const Color(0x1F000000);
+  Color get scrim => const Color(0x9E060607);
+  double get radiusControl => 10;
+  double get radiusMenu => 14;
+}
+
+const _roles = _Roles();
+
+/// Mydia's theme, for the kit scene.
+class LabTheme {
   // Design system constants
   static const String displayFamily = 'Outfit';
 
@@ -40,11 +81,8 @@ class AppTheme {
   /// Secondary button fill: white at 14%, over any ground.
   static const Color secondaryButtonFill = Color(0x24FFFFFF);
 
-  /// The default preset's theme, for tests and callers outside the app root.
-  static ThemeData get darkTheme =>
-      build(Palettes.projectionBooth, liquid: false);
-
-  static ThemeData build(MydiaPalette p, {required bool liquid}) {
+  static ThemeData build({required bool liquid}) {
+    const p = _projectionBooth;
     // Liquid Glass: content buttons take the capsule shape and an
     // Apple-style highlight instead of the Material ripple, to sit beside
     // the glass controls. See player/docs/liquid-glass.md.
@@ -56,7 +94,7 @@ class AppTheme {
     final InteractiveInkFeatureFactory? buttonSplash = liquid
         ? NoSplash.splashFactory
         : null;
-    final roles = SurfaceRoles.fromPalette(p);
+    const roles = _roles;
     final strongSide = BorderSide(color: roles.hairlineStrong);
     final inputRadius = BorderRadius.circular(
       liquid ? radiusInput : roles.radiusControl,
@@ -91,7 +129,7 @@ class AppTheme {
     // Keyboard focus off the television tier. On it [withTvFocus] replaces
     // the side, so a TV button never draws both rings.
     WidgetStateProperty<BorderSide?>? frostedFocusSide(BorderSide? rest) =>
-        InputCapabilities.directionalPrimary
+        _directionalPrimary
         ? null
         : WidgetStateProperty.resolveWith(
             (states) => states.contains(WidgetState.focused)
@@ -123,7 +161,7 @@ class AppTheme {
     // use, so a focused button gets an accent border. Elsewhere the buttons
     // keep their style; the outlined one keeps its borderless look.
     ButtonStyle withTvFocus(ButtonStyle style, {BorderSide? rest}) =>
-        InputCapabilities.directionalPrimary
+        _directionalPrimary
         ? style.copyWith(
             side: WidgetStateProperty.resolveWith(
               (states) => states.contains(WidgetState.focused)
@@ -142,9 +180,8 @@ class AppTheme {
       hoverColor: liquid ? null : roles.hoverOverlay,
       splashColor: liquid ? null : Colors.transparent,
       extensions: [
-        p,
         GlassStyle(liquid: liquid),
-        roles,
+        const GlassTheme(),
       ],
 
       // Font family - matches web app
@@ -168,13 +205,13 @@ class AppTheme {
         secondaryContainer: p.primaryFocus,
         tertiary: p.primary,
         tertiaryContainer: p.primaryFocus,
-        error: AppColors.error,
+        error: _error,
         onSurface: p.textPrimary,
         onSurfaceVariant: p.textSecondary,
         onPrimary: p.onPrimary,
         onSecondary: p.onPrimary,
         onTertiary: p.onPrimary,
-        onError: AppColors.onError,
+        onError: _onError,
         outline: p.border,
         outlineVariant: p.divider,
       ),
@@ -456,7 +493,7 @@ class AppTheme {
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: inputRadius,
-          borderSide: const BorderSide(color: AppColors.error),
+          borderSide: const BorderSide(color: _error),
         ),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,

@@ -2,13 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:liquid_glass_lens/src/core/glass_style.dart';
 import 'package:liquid_glass_lens/src/core/liquid_geometry.dart';
-import 'package:liquid_glass_lens/src/legacy/palette.dart';
-import 'package:liquid_glass_lens/src/legacy/surface_roles.dart';
-import 'package:liquid_glass_lens/src/legacy/press_scale.dart';
-import 'package:liquid_glass_lens/src/legacy/focus_emphasis.dart';
 import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
 import 'package:liquid_glass_lens/src/render/glass_hit_target.dart';
 import 'package:liquid_glass_lens/src/render/glass_interaction.dart';
+import 'package:liquid_glass_lens/src/theme/glass_theme.dart';
 
 /// A toolbar chip (sort, filter) on Liquid Glass: a glass capsule, white
 /// prominent glass when selected. Elsewhere it is the [ChoiceChip] (or
@@ -48,15 +45,17 @@ class GlassChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final onSelected = this.onSelected;
     final avatar = this.avatar;
+    final theme = GlassTheme.of(context);
+    final foreground = selected
+        ? theme.resolvedBackground
+        : theme.resolvedForeground;
     if (!GlassStyle.of(context)) {
-      final palette = context.palette;
-      final foreground = selected ? palette.background : palette.textPrimary;
       final radius = BorderRadius.circular(_frostedRadius);
       final shape = RoundedRectangleBorder(borderRadius: radius);
       // Passed as the widget's own side: the chip prefers it over the
       // theme's (none) and over the shape's, so a hairline set only on the
       // shape never shows.
-      final side = BorderSide(color: context.surfaceRoles.hairlineStrong);
+      final side = BorderSide(color: theme.resolvedHairline);
       final labelStyle = TextStyle(
         fontSize: 12.5,
         fontWeight: FontWeight.w500,
@@ -98,23 +97,22 @@ class GlassChip extends StatelessWidget {
       return GlassHitTarget(
         height: _frostedHeight,
         onTap: onSelected == null ? null : () => onSelected(!selected),
-        child: FocusEmphasis(
-          size: FocusSize.control,
-          borderRadius: radius,
-          child: PressScale(
+        child: theme.focus(
+          context,
+          theme.press(
+            context,
             enabled: onSelected != null,
             // At least the spec's height; a large text scale grows it rather
             // than clipping the label.
-            child: ConstrainedBox(
+            ConstrainedBox(
               constraints: const BoxConstraints(minHeight: _frostedHeight),
               child: chip,
             ),
           ),
+          radius,
         ),
       );
     }
-    final palette = context.palette;
-    final foreground = selected ? palette.background : palette.textPrimary;
     const radius = BorderRadius.all(Radius.circular(_height / 2));
     final onTap = onSelected == null ? null : () => onSelected(!selected);
     return GlassHitTarget(

@@ -36,5 +36,14 @@ void main() {
     expect(GlassTokens.iconButtonSize, 44.0);
     expect(GlassTokens.iconButtonInset, 4.0);
     expect(GlassTokens.dialogMinWidth, 280.0);
+    expect(GlassTokens.chromeBlurSigma, 10.0);
+    expect(GlassTokens.modalBlurSigma, 8.0);
+    expect(GlassTokens.hoverOverlayBlurSigma, 2.0);
+    expect(GlassTokens.chromeFillOpacity, 0.8);
+    expect(GlassTokens.modalFillOpacity, 0.6);
+    expect(GlassTokens.modalBorderAlpha, 0.2);
+    expect(GlassTokens.rimColor, const Color(0x14FFFFFF));
+    expect(GlassTokens.rimWidth, 1.0);
+    expect(GlassTokens.osdTint, const Color(0xFF0C0B0A));
   });
 }

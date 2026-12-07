@@ -13,17 +13,20 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:liquid_glass_lens/src/legacy/ambient_tint_colors.dart';
-import 'package:liquid_glass_lens/src/legacy/contrast.dart';
-import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+
+import '../../../test_utils/mydia/ambient_tint_colors.dart';
+import '../../../test_utils/mydia/contrast.dart';
+import '../../../test_utils/mydia/depth_tokens.dart';
+
 import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_adaptive.dart';
-import 'package:liquid_glass_lens/src/legacy/palette.dart';
-import 'package:liquid_glass_lens/src/legacy/theme_preset.dart';
 
-import 'package:liquid_glass_lens/src/legacy/chrome_scrim.dart';
-import 'package:liquid_glass_lens/src/legacy/chrome_title_block.dart';
+import '../../../test_utils/mydia/palette.dart';
+import '../../../test_utils/mydia/theme_preset.dart';
+
+import '../../../test_utils/mydia/chrome_scrim.dart';
+import '../../../test_utils/mydia/chrome_title_block.dart';
 
 import '../../../test_utils/mac_accents.dart' show macAccents;
 import '../../../test_utils/osd_contrast.dart'

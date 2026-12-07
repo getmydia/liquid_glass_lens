@@ -7,11 +7,10 @@ import 'package:liquid_glass_lens/src/kit/glass_dialog.dart';
 import 'package:liquid_glass_lens/src/kit/glass_icon_button.dart';
 import 'package:liquid_glass_lens/src/kit/glass_popover.dart';
 import 'package:liquid_glass_lens/src/kit/glass_slider.dart';
-import 'package:liquid_glass_lens/src/legacy/app_theme.dart';
-import 'package:liquid_glass_lens/src/legacy/palette.dart';
 import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
 
 import 'artwork_scene.dart';
+import 'lab_theme.dart';
 
 /// Every widget of the kit over the artwork backdrop, once with
 /// `GlassStyle(liquid: true)` (left) and once with `liquid: false` (right).
@@ -45,7 +44,7 @@ class _KitColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = AppTheme.build(Palettes.projectionBooth, liquid: liquid);
+    final theme = LabTheme.build(liquid: liquid);
     assert(theme.extension<GlassStyle>()?.liquid == liquid);
     return Theme(
       data: theme,
@@ -218,8 +217,7 @@ class _BusyBand extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final c in _colors)
-                Expanded(child: ColoredBox(color: c)),
+              for (final c in _colors) Expanded(child: ColoredBox(color: c)),
             ],
           ),
         ),

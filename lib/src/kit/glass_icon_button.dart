@@ -4,9 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/core/glass_style.dart';
-import 'package:liquid_glass_lens/src/legacy/palette.dart';
 import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
 import 'package:liquid_glass_lens/src/render/glass_interaction.dart';
+import 'package:liquid_glass_lens/src/theme/glass_theme.dart';
 
 /// A floating icon button over content (back, cast) on Liquid Glass: a
 /// glass circle with the Liquid Glass press feel. Elsewhere it is the plain
@@ -57,7 +57,7 @@ class GlassIconButton extends StatelessWidget {
                   icon: icon,
                   onPressed: onPressed,
                   tooltip: tooltip,
-                  color: color ?? context.palette.textPrimary,
+                  color: color ?? GlassTheme.of(context).resolvedForeground,
                   padding: EdgeInsets.zero,
                   style: IconButton.styleFrom(
                     splashFactory: NoSplash.splashFactory,

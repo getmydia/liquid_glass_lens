@@ -2,11 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:liquid_glass_lens/src/core/glass_style.dart';
 import 'package:liquid_glass_lens/src/core/liquid_geometry.dart';
-import 'package:liquid_glass_lens/src/legacy/palette.dart';
-import 'package:liquid_glass_lens/src/legacy/surface_roles.dart';
-import 'package:liquid_glass_lens/src/legacy/reduced_motion.dart';
-import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
+import 'package:liquid_glass_lens/src/core/motion.dart';
+import 'package:liquid_glass_lens/src/kit/glass_modal_surface.dart';
 import 'package:liquid_glass_lens/src/render/glass_emergence.dart';
+import 'package:liquid_glass_lens/src/theme/glass_theme.dart';
 
 const Duration _frostedSheetDuration = Duration(milliseconds: 450);
 const Curve _frostedSheetCurve = Cubic(0.32, 0.72, 0, 1);
@@ -34,22 +33,21 @@ Future<T?> showGlassSheet<T>({
 }) {
   final liquid = GlassStyle.of(context);
   if (!liquid) {
-    final palette = context.palette;
-    final roles = context.surfaceRoles;
-    final duration = ReducedMotion.duration(context, _frostedSheetDuration);
+    final theme = GlassTheme.of(context);
+    final duration = motionDuration(context, _frostedSheetDuration);
     final handle = showDragHandle != false;
     return showModalBottomSheet<T>(
       context: context,
-      backgroundColor: palette.surfaceHigh,
+      backgroundColor: theme.resolvedSurfaceHigh,
       isScrollControlled: isScrollControlled,
       showDragHandle: false,
       useRootNavigator: useRootNavigator,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(
-          top: Radius.circular(roles.radiusModal),
+          top: Radius.circular(theme.resolvedModalRadius),
         ),
-        side: BorderSide(color: roles.hairline),
+        side: BorderSide(color: theme.resolvedHairlineSubtle),
       ),
       sheetAnimationStyle: AnimationStyle(
         duration: duration,
@@ -68,7 +66,7 @@ Future<T?> showGlassSheet<T>({
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: palette.border,
+                  color: theme.resolvedBorder,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -91,7 +89,7 @@ Future<T?> showGlassSheet<T>({
     useRootNavigator: useRootNavigator,
     builder: (sheetContext) {
       final route = ModalRoute.of(sheetContext);
-      final body = GlassSurface.modal(
+      final body = glassModalSurface(
         borderRadius: const BorderRadius.vertical(
           top: Radius.circular(LiquidGeometry.sheetRadius),
         ),
@@ -105,7 +103,7 @@ Future<T?> showGlassSheet<T>({
       return glassEmergence(
         animation: animation,
         alignment: alignment,
-        reduceMotion: ReducedMotion.of(sheetContext),
+        reduceMotion: reduceMotionOf(sheetContext),
         child: body,
       );
     },

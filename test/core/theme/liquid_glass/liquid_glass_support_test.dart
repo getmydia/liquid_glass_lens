@@ -50,7 +50,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
-        theme: ThemeData(extensions: const <ThemeExtension<dynamic>>[GlassStyle(liquid: true)]),
+        theme: ThemeData(
+          extensions: const <ThemeExtension<dynamic>>[GlassStyle(liquid: true)],
+        ),
         home: const GlassAccessibilityScope(
           value: GlassAccessibility.none,
           child: Scaffold(

@@ -1,10 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
 import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
 import 'package:liquid_glass_lens/src/render/dry_liquid_glass.dart';
-import 'package:liquid_glass_lens/src/legacy/chrome_scrim.dart';
 
+import 'chrome_scrim.dart';
 import 'lab_glass.dart';
 
 /// The playback OSD on two painted frames, bright and dark, each drawn twice:
@@ -61,7 +60,7 @@ class _Cell extends StatelessWidget {
           ),
           child: DryLiquidGlass(
             borderRadius: BorderRadius.circular(radius),
-            tint: DepthTokens.osdTint.withValues(
+            tint: GlassTokens.osdTint.withValues(
               alpha: GlassTokens.dryTintOpacity,
             ),
             profile: LiquidGlassProfile.lens,
@@ -70,7 +69,7 @@ class _Cell extends StatelessWidget {
         )
       : labGlass(
           radius,
-          DepthTokens.osdTint,
+          GlassTokens.osdTint,
           GlassTokens.controlTintOpacity,
           adaptiveMax: GlassTokens.controlAdaptiveMax,
           child: child,
@@ -79,7 +78,7 @@ class _Cell extends StatelessWidget {
   Widget _panel(double radius, Widget child) => dry
       ? DryLiquidGlass(
           borderRadius: BorderRadius.circular(radius),
-          tint: DepthTokens.osdTint.withValues(
+          tint: GlassTokens.osdTint.withValues(
             alpha: GlassTokens.dryPanelTintOpacity,
           ),
           profile: LiquidGlassProfile.panel,
@@ -87,7 +86,7 @@ class _Cell extends StatelessWidget {
         )
       : labGlass(
           radius,
-          DepthTokens.osdTint,
+          GlassTokens.osdTint,
           GlassTokens.modalTintOpacity,
           adaptiveMax: GlassTokens.modalAdaptiveMax,
           profile: LiquidGlassProfile.panel,

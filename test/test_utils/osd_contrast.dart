@@ -12,9 +12,10 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:liquid_glass_lens/src/legacy/colors.dart';
-import 'package:liquid_glass_lens/src/legacy/palette.dart';
-import 'package:liquid_glass_lens/src/legacy/depth_tokens.dart';
+
+import 'mydia/colors.dart';
+import 'mydia/palette.dart';
+import 'mydia/depth_tokens.dart';
 
 /// WCAG relative luminance of an opaque colour.
 double relativeLuminance(Color c) {
