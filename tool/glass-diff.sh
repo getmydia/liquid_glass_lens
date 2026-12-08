@@ -80,6 +80,7 @@ fi
 stage "$root" "$cache/after"
 if ! build "$cache/after"; then
   echo "error: the working-tree lab does not build; see $cache/after/tool/lab/build.log" >&2
+  tail -n 60 "$cache/after/tool/lab/build.log" >&2 || true
   exit 1
 fi
 # The before side runs the working tree's lab on the base's package, so the
@@ -95,6 +96,7 @@ if ! build "$cache/before"; then
   before_lab="$short's own lab"
   if ! build "$cache/before"; then
     echo "error: the base lab does not build; see $cache/before/tool/lab/build.log" >&2
+    tail -n 60 "$cache/before/tool/lab/build.log" >&2 || true
     exit 1
   fi
 fi

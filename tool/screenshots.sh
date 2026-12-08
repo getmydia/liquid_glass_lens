@@ -113,10 +113,12 @@ render_require_lens=1
 stage "$root" "$tree"
 if ! build "$tree"; then
   echo "error: the lab does not build; see $tree/tool/lab/build.log" >&2
+  tail -n 60 "$tree/tool/lab/build.log" >&2 || true
   exit 1
 fi
 if ! build_app "$tree/tool/compare"; then
   echo "error: the comparison app does not build; see $tree/tool/compare/build.log" >&2
+  tail -n 60 "$tree/tool/compare/build.log" >&2 || true
   exit 1
 fi
 
