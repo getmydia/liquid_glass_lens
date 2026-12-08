@@ -138,6 +138,8 @@ void main() {
       var f = filterOf(tester);
       expect(f.tint.a, closeTo(GlassTokens.modalTintOpacity, 0.002));
       expect(f.adaptiveTintMax, GlassTokens.modalAdaptiveMax);
+      expect(f.adaptiveLumaLow, GlassTokens.modalAdaptiveLumaLow);
+      expect(f.adaptiveLumaHigh, GlassTokens.modalAdaptiveLumaHigh);
 
       await tester.pumpWidget(
         _host(
@@ -150,6 +152,8 @@ void main() {
       f = filterOf(tester);
       expect(f.tint.a, closeTo(GlassTokens.controlTintOpacity, 0.002));
       expect(f.adaptiveTintMax, GlassTokens.controlAdaptiveMax);
+      expect(f.adaptiveLumaLow, GlassTokens.adaptiveLumaLow);
+      expect(f.adaptiveLumaHigh, GlassTokens.adaptiveLumaHigh);
     });
 
     testWidgets('prominent white control never adapts', (tester) async {

@@ -111,6 +111,13 @@ class GlassSurface extends StatelessWidget {
   /// Upper bound the Liquid Glass tint may adapt to; null keeps it fixed.
   final double? liquidAdaptiveMax;
 
+  /// Backdrop luma range over which the Liquid Glass tint rises to
+  /// [liquidAdaptiveMax]. Null takes [GlassTokens.adaptiveLumaLow] and
+  /// [GlassTokens.adaptiveLumaHigh]; modal glass passes its own. OSD surfaces
+  /// always use the defaults.
+  final double? liquidAdaptiveLumaLow;
+  final double? liquidAdaptiveLumaHigh;
+
   /// Paint the Liquid Glass branch as a scroll edge band (blur plus ground
   /// gradient) instead of the glass shader.
   final bool liquidScrollEdge;
@@ -140,6 +147,8 @@ class GlassSurface extends StatelessWidget {
     this.tintOpacity = GlassTokens.chromeFillOpacity,
     this.liquidTintOpacity,
     this.liquidAdaptiveMax,
+    this.liquidAdaptiveLumaLow,
+    this.liquidAdaptiveLumaHigh,
     this.liquidScrollEdge = false,
     this.liquidProfile = LiquidGlassProfile.lens,
     this.osdRole,
@@ -278,6 +287,7 @@ class GlassSurface extends StatelessWidget {
       GlassTokens.osdTint,
       pill ? GlassTokens.osdPillTintOpacity : GlassTokens.osdPanelTintOpacity,
       access,
+      osd: true,
     );
   }
 
@@ -316,8 +326,9 @@ class GlassSurface extends StatelessWidget {
     BuildContext context,
     Color base,
     double opacity,
-    GlassAccessibility access,
-  ) {
+    GlassAccessibility access, {
+    bool osd = false,
+  }) {
     final boost = access.increaseContrast
         ? GlassTokens.highContrastTintBoost
         : 0.0;
@@ -341,6 +352,12 @@ class GlassSurface extends StatelessWidget {
               : (adaptiveMax + boost).clamp(0.0, 1.0),
           grouped: grouped,
           profile: liquidProfile,
+          adaptiveLumaLow: osd
+              ? GlassTokens.adaptiveLumaLow
+              : liquidAdaptiveLumaLow ?? GlassTokens.adaptiveLumaLow,
+          adaptiveLumaHigh: osd
+              ? GlassTokens.adaptiveLumaHigh
+              : liquidAdaptiveLumaHigh ?? GlassTokens.adaptiveLumaHigh,
           // The shader paints the tint; this box only carries the rim
           // and the child.
           child: DecoratedBox(

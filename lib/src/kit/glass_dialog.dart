@@ -230,7 +230,12 @@ class _GlassDialogState extends State<GlassDialog> {
                         child: DefaultTextStyle.merge(
                           style: (textTheme.bodyMedium ?? const TextStyle())
                               .copyWith(
-                                color: theme.resolvedForegroundSecondary,
+                                // Vibrant secondary: the foreground,
+                                // translucent, which the modal legibility
+                                // sweep rates.
+                                color: theme.resolvedForeground.withValues(
+                                  alpha: GlassTokens.glassSecondaryAlpha,
+                                ),
                               ),
                           child: content,
                         ),

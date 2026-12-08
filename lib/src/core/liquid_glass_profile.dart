@@ -68,17 +68,17 @@ class LiquidGlassProfile {
   /// alert keeps the colour of what is behind it and lifts black to a grey:
   /// the kit's darker wash plus our role tint read as a smoked slab.
   static const LiquidGlassProfile panel = LiquidGlassProfile(
-    blurSigma: 8,
+    blurSigma: 7,
     depth: 0.9,
-    distortion: 0.3,
+    distortion: 0.5,
     dispersion: 0,
-    saturation: 1.5,
+    saturation: 1.1,
     brightness: 0,
     lumaTarget: 0.24,
     lumaMix: 0.55,
     specular: 0.5,
     rimWidth: 1.0,
-    rimHairline: 0.4,
+    rimHairline: 0.25,
     sideLight: 0.4,
     bottomLight: 0.3,
     innerGlow: 0,

@@ -77,11 +77,21 @@ abstract final class GlassTokens {
   // shader raises it to over a bright one. The luma is the brightest nearby,
   // so it is the worst case under a glyph.
   static const double chromeTintOpacity = 0.3;
-  static const double modalTintOpacity = 0.2;
+  static const double modalTintOpacity = 0.05;
   static const double controlTintOpacity = 0.04;
   static const double chromeAdaptiveMax = 0.9;
   static const double modalAdaptiveMax = 0.85;
   static const double controlAdaptiveMax = 0.65;
+
+  /// The luma range modal glass (dialogs, sheets, popovers) adapts over. A
+  /// panel reads the blurred backdrop, so the luma is a local average, and its
+  /// labels are white and vibrant white (see [glassSecondaryAlpha]), which
+  /// hold their ratios over a lighter backdrop than a solid grey does. So
+  /// the tint stays near its clear base over mid tones and rises late, over
+  /// bright fields. Set by the modal sweeps in
+  /// `liquid_glass_legibility_test.dart`.
+  static const double modalAdaptiveLumaLow = 0.25;
+  static const double modalAdaptiveLumaHigh = 1.0;
 
   /// The toolbar's scroll edge band: a plain blur under a ground gradient,
   /// opaque enough for the title at the top, clearer where the chips sit.
@@ -116,6 +126,14 @@ abstract final class GlassTokens {
 
   /// Clearance kept above and below a glass icon button in a short row.
   static const double iconButtonInset = 4.0;
+
+  /// Opacity of secondary text on Liquid Glass panels (a dialog's content):
+  /// the theme's foreground, translucent, so it takes on the glass's colour
+  /// as Apple's vibrant secondary label does. Translucent white is always
+  /// lighter than the glass under it, so it keeps more contrast over a
+  /// lighter backdrop than a solid grey would; the modal sweep in
+  /// `liquid_glass_legibility_test.dart` rates it at 3:1.
+  static const double glassSecondaryAlpha = 0.65;
 
   /// Minimum width of a glass dialog, matching Material's AlertDialog.
   static const double dialogMinWidth = 280.0;

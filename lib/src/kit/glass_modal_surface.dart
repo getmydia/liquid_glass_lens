@@ -17,6 +17,8 @@ GlassSurface glassModalSurface({
   tintOpacity: GlassTokens.modalFillOpacity,
   liquidTintOpacity: GlassTokens.modalTintOpacity,
   liquidAdaptiveMax: GlassTokens.modalAdaptiveMax,
+  liquidAdaptiveLumaLow: GlassTokens.modalAdaptiveLumaLow,
+  liquidAdaptiveLumaHigh: GlassTokens.modalAdaptiveLumaHigh,
   liquidProfile: LiquidGlassProfile.panel,
   borderRadius: borderRadius,
   borderAlpha: GlassTokens.modalBorderAlpha,

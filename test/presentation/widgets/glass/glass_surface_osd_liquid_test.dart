@@ -149,6 +149,10 @@ void main() {
           ),
         );
         expect(f.adaptiveTintMax, GlassTokens.modalAdaptiveMax);
+        // The OSD keeps the shared ramp: its labels are not the modal's
+        // white-and-vibrant pair, so the modal's later ramp does not apply.
+        expect(f.adaptiveLumaLow, GlassTokens.adaptiveLumaLow);
+        expect(f.adaptiveLumaHigh, GlassTokens.adaptiveLumaHigh);
         expect(_shadows(tester), DepthTokens.osdShadowPanel);
       });
     });

@@ -130,7 +130,10 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
   /// Text and icons on glass and Frosted controls.
   final Color? foreground;
 
-  /// Secondary text (dialog content).
+  /// Secondary text (Frosted dialog content). Liquid Glass dialogs draw
+  /// their secondary text as [foreground] at
+  /// `GlassTokens.glassSecondaryAlpha` instead, Apple's vibrant secondary
+  /// label, which the modal legibility sweep rates.
   final Color? foregroundSecondary;
 
   /// A disabled control's label. Unset, a disabled Liquid Glass button fades

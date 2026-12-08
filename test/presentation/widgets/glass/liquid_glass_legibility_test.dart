@@ -5,12 +5,12 @@
 // and blur are the identity over a uniform frame, saturation clamps at
 // white, brightness is modelled as each profile's lift of the grey
 // (clamped at white), and the specular only adds light at the rim, away
-// from glyphs. The model lifts only, which stays conservative: the panel's
-// luminosity wash pulls luminance toward its lumaTarget (0.24), so over the
-// bright backdrops that set the worst case it only darkens. It can lift
-// near-black, but never above the target, and every text colour clears its
-// ratio against that grey before the tint is applied. All presets are
-// dark, so white is the worst backdrop. Text
+// from glyphs. The panel's luminosity wash only lifts luminance below its
+// lumaTarget (0.24) and leaves brighter backdrops alone, so it never
+// darkens anything and the bright backdrops that set the worst case pass
+// through it unchanged. It lifts near-black, but never above the target,
+// and every text colour clears its ratio against that grey before the tint
+// is applied. All presets are dark, so white is the worst backdrop. Text
 // holds WCAG SC 1.4.3 (4.5:1), icons and secondary text SC 1.4.11 (3:1).
 
 import 'package:material_ui/material_ui.dart';
@@ -111,12 +111,6 @@ void main() {
           (t) => t.surface,
           GlassTokens.chromeTintOpacity,
           GlassTokens.chromeAdaptiveMax,
-          LiquidGlassProfile.panel.brightness,
-        ),
-        'modal': (
-          (t) => t.surface,
-          GlassTokens.modalTintOpacity,
-          GlassTokens.modalAdaptiveMax,
           LiquidGlassProfile.panel.brightness,
         ),
       };
@@ -258,6 +252,52 @@ void main() {
           }
         },
       );
+    });
+  }
+
+  // Modal glass (dialogs, sheets, popovers) adapts over its own luma range
+  // and draws vibrant secondary text: the foreground at glassSecondaryAlpha,
+  // composited over the glass, as Apple's secondaryLabel. The luma is the
+  // blurred backdrop's: the shader reads the blurred texture, and a uniform
+  // grey is its own blur, so the sweep is the worst case for any backdrop
+  // whose blurred luma is that grey. The panel blur turns thin bright
+  // detail (text, stars) into a low blurred luma, so the tint stays near its
+  // base over busy dark content and rises only over broad bright areas.
+  // Legibility comes from that ramp and the label treatment (white text,
+  // vibrant secondary), not from a dark wash over the whole panel.
+  for (final preset in ThemePreset.values) {
+    final palette = preset.palette(systemAccent: Palettes.macosDefaultAccent);
+    final tint = AmbientTintColors.neutralFor(palette);
+    final vibrant = palette.textPrimary.withValues(
+      alpha: GlassTokens.glassSecondaryAlpha,
+    );
+    test('${preset.name} modal: text 4.5:1 and vibrant secondary 3:1 at '
+        'every grey', () {
+      for (final v in greys) {
+        final alpha = liquidAdaptiveAlpha(
+          base: GlassTokens.modalTintOpacity,
+          max: GlassTokens.modalAdaptiveMax,
+          backdropLuma: v,
+          lo: GlassTokens.modalAdaptiveLumaLow,
+          hi: GlassTokens.modalAdaptiveLumaHigh,
+        );
+        final bg = _overGrey(
+          tint.surface,
+          alpha,
+          v,
+          LiquidGlassProfile.panel.brightness,
+        );
+        expect(
+          contrastRatio(palette.textPrimary, bg),
+          greaterThanOrEqualTo(4.5),
+          reason: 'text at grey $v',
+        );
+        expect(
+          contrastRatio(compositeOver(vibrant, bg), bg),
+          greaterThanOrEqualTo(3.0),
+          reason: 'vibrant secondary at grey $v',
+        );
+      }
     });
   }
 

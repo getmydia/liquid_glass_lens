@@ -33,6 +33,8 @@ class LiquidGlassFilter extends SingleChildRenderObjectWidget {
     this.adaptiveTintMax,
     this.grouped = false,
     this.profile = LiquidGlassProfile.lens,
+    this.adaptiveLumaLow = GlassTokens.adaptiveLumaLow,
+    this.adaptiveLumaHigh = GlassTokens.adaptiveLumaHigh,
     super.child,
   });
 
@@ -48,6 +50,12 @@ class LiquidGlassFilter extends SingleChildRenderObjectWidget {
 
   /// Tint alpha over a bright backdrop, or null for a fixed tint.
   final double? adaptiveTintMax;
+
+  /// Backdrop luma range over which the tint rises from its base to
+  /// [adaptiveTintMax] (smoothstep). Defaults to
+  /// [GlassTokens.adaptiveLumaLow] and [GlassTokens.adaptiveLumaHigh].
+  final double adaptiveLumaLow;
+  final double adaptiveLumaHigh;
 
   /// Share one backdrop pass with the enclosing `BackdropGroup`. Honoured
   /// only on the frosted path, without the lens.
@@ -70,6 +78,8 @@ class LiquidGlassFilter extends SingleChildRenderObjectWidget {
       adaptiveMax: adaptiveTintMax,
       glow: pointer?.pressed == true ? GlassTokens.pressGlow : 0.0,
       profile: profile,
+      adaptiveLumaLow: adaptiveLumaLow,
+      adaptiveLumaHigh: adaptiveLumaHigh,
     );
   }
 

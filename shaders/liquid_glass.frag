@@ -6,7 +6,7 @@
 // with the surface centred in it.
 //
 // Effects: refraction with dispersion in a narrow band at the rim, a
-// luminosity wash (hue kept, luminance pulled toward a target), adaptive
+// luminosity wash (hue kept, dark luminance lifted toward a target), adaptive
 // tint (the tint alpha rises with the brightest backdrop luma near each
 // pixel), a specular rim lit from above and below with side rims and a
 // hairline on every edge, an inner glow along the top and bottom, volume
@@ -114,14 +114,18 @@ void main() {
   float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
   color = clamp(mix(vec3(luma), color, uSaturation) + vec3(uBrightness),
                 0.0, 1.0);
-  // Luminosity wash (the kit's luminosity-blended fill): pull the luminance
-  // toward uLumaTarget, keeping the hue by scaling the colour. Near black
-  // scaling has no hue to keep, so it blends to a neutral grey instead.
+  // Luminosity wash (the kit's luminosity-blended fill), lift only: pull a
+  // luminance below uLumaTarget up toward it, keeping the hue by scaling the
+  // colour, and leave brighter backdrop alone, so colour behind a panel keeps
+  // its brightness as it does on iOS. At uLumaTarget the washed colour equals
+  // the colour, so the cut is continuous. Near black scaling has no hue to
+  // keep, so it blends to a neutral grey instead.
   float l = dot(color, vec3(0.2126, 0.7152, 0.0722));
   vec3 washed = mix(vec3(uLumaTarget),
                     color * (uLumaTarget / max(l, 1e-3)),
                     smoothstep(0.0, 0.05, l));
-  color = clamp(mix(color, washed, uLumaMix), 0.0, 1.0);
+  float washMix = l < uLumaTarget ? uLumaMix : 0.0;
+  color = clamp(mix(color, washed, washMix), 0.0, 1.0);
   // Adaptive tint: the base alpha over dark content, rising to uAdaptiveMax
   // over bright content so the label keeps its contrast (mirrored by
   // liquidAdaptiveAlpha in Dart).

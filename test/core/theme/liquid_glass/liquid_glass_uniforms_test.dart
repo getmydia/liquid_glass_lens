@@ -125,6 +125,27 @@ void main() {
     expect(glow.hashCode, isNot(base.hashCode));
   });
 
+  test('a custom adaptive ramp is written and compared', () {
+    const base = LiquidGlassUniforms(
+      devicePixelRatio: 1,
+      radius: 8,
+      tint: Color(0xFF000000),
+      adaptiveMax: 0.85,
+    );
+    const ramp = LiquidGlassUniforms(
+      devicePixelRatio: 1,
+      radius: 8,
+      tint: Color(0xFF000000),
+      adaptiveMax: 0.85,
+      adaptiveLumaLow: 0.25,
+      adaptiveLumaHigh: 1.0,
+    );
+    final floats = ramp.toFloats(const Size(10, 10));
+    expect(floats.sublist(18, 20), [0.25, 1.0]);
+    expect(base, isNot(ramp));
+    expect(base.hashCode, isNot(ramp.hashCode));
+  });
+
   test('writes after the engine-owned uSize', () {
     expect(LiquidGlassUniforms.firstIndex, 2);
   });

@@ -8,6 +8,7 @@ import 'package:liquid_glass_lens/src/kit/glass_dialog.dart';
 import 'package:liquid_glass_lens/src/kit/glass_dialog_layout.dart';
 import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
 import 'package:liquid_glass_lens/src/theme/glass_theme.dart';
+import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 
 ThemeData _theme({required bool liquid}) => glassTestTheme(liquid: liquid);
 
@@ -43,6 +44,19 @@ void main() {
       expect(find.text(text), findsOneWidget);
     }
     expect(find.byIcon(Icons.warning_rounded), findsOneWidget);
+  });
+
+  testWidgets('Liquid Glass: content is vibrant secondary', (tester) async {
+    await tester.pumpWidget(_host(liquid: true));
+    final style = DefaultTextStyle.of(
+      tester.element(find.text('This signs you out.')),
+    ).style;
+    expect(
+      style.color,
+      GlassTheme.defaultForeground.withValues(
+        alpha: GlassTokens.glassSecondaryAlpha,
+      ),
+    );
   });
 
   testWidgets('Liquid Glass: tall content scrolls instead of overflowing', (
