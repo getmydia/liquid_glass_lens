@@ -10,13 +10,14 @@ The package began in the Mydia player; this document is where its design
 notes now live.
 
 With the style on, the floating control layer uses the shader. Its numbers
-come from `LiquidGlassProfile` (see "Kit mapping"): the shader frosts and
+come from `LiquidGlassProfile` (see "Kit mapping"): the shader blurs and
 saturates the backdrop, bends it in an edge band that scales with the corner
-radius, tints it adaptively (lighter over dark content, stronger over bright
-content), adds a specular rim on every edge with a little light across the top
-and bottom and volume shading inside, and blooms a press glow under the
+radius, tints it adaptively (nearly clear over dark content, stronger over
+bright content), adds a specular rim on every edge with a little light across
+the top and bottom and volume shading inside, and blooms a press glow under the
 pointer. Glass casts the profile's drop shadow for depth. It is tuned to the
-iOS 27 look. With the style off, apps keep their own Material controls and
+iOS 27 look against a capture of SwiftUI's own glass controls on an iPhone
+(`tool/compare_native`, shown in `doc/images/compare-controls.png`). With the style off, apps keep their own Material controls and
 the kit's frosted `GlassSurface` recipes. An OSD surface takes glass only on
 iOS and macOS; see "OSD".
 
@@ -44,8 +45,8 @@ title bars, floating buttons over hero imagery, sheets, dialogs and popovers,
 primary action capsules, badges over artwork, and the capsule behind a
 selected segment. Content stays solid: settings rows, inline buttons,
 switches, and anything repeated per item in a scrolling list. A slider's track
-stays solid, but its knob can be a clear glass lens on Liquid Glass
-(`GlassSlider`). A video overlay's scrubber and volume slider should keep a
+stays solid; `GlassSlider`'s knob is a solid white capsule, as Apple's is,
+and turns into a clear glass lens only while dragged. A video overlay's scrubber and volume slider should keep a
 Material white thumb: a clear knob over a white active track refracts white
 into white, and at full volume it vanishes. Per-card overlays and metadata
 chips stay solid because they repeat in scrolling lists and each glass surface
@@ -58,8 +59,10 @@ below). `GlassSurface.faux` never takes the Liquid Glass path.
 Three profiles (`LiquidGlassProfile`) share the one shader. The **lens** is
 the floating control layer: buttons, chips, badges and pills. It bends the backdrop at the rim, lights every edge and shades the
 interior a little. The **panel** is for large surfaces: dialogs, sheets, popovers and floating
-side panes (`glassModalSurface` builds one). It blurs harder, washes the backdrop toward a
-dark luminance, and keeps a discreet rim. Hover and press do not light it.
+side panes (`glassModalSurface` builds one). It blurs harder than the lens,
+washes the backdrop's luminance toward a grey (lifting black, pulling bright
+colours down while keeping their hue), and keeps a discreet rim. Hover and
+press do not light it.
 The **clear** profile is for slider and segmented thumbs: no blur, a faint
 bend.
 
@@ -94,16 +97,19 @@ Our values:
 
 | Profile | `blurSigma` | `depth` | `distortion` | `saturation` | `brightness` | `lumaTarget` / `lumaMix` | `shadow` |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `lens` | 20 | 0.4 | 1.25 | 1.3 | 0.07 | 0 / 0 | 0 8 15, black 4% |
-| `panel` | 15 | 0.9 | 0.3 | 1.2 | 0 | 0.1 / 0.3 | 0 18 48, black 45% |
+| `lens` | 3 | 0.4 | 1.25 | 1.3 | 0.07 | 0 / 0 | 0 8 15, black 4% |
+| `panel` | 8 | 0.9 | 0.3 | 1.5 | 0 | 0.24 / 0.55 | 0 18 48, black 45% |
 | `clear` | 0 | 0.4 | 0.08 | 1.0 | 0.02 | 0 / 0 | 0 2 8, black 15% (ours) |
 
-The lens does not follow the kit. Its Small UI values rendered nearly clear,
-and its side and volume light drew a white outline around every button, so
-the lens keeps the frosted material from before the kit mapping: blur 20, a
-rim lit at the top and bottom (`sideLight` 0, `rimHairline` 0.12) and no
-volume shading. The kit is a starting point to tune by eye against the
-previous render (`tool/glass-diff.sh`), not a target to copy.
+The lens takes the kit's light blur (6, sigma 3): on an iPhone, backdrop text
+shows through a glass button softened but recognisable, and an earlier blur of
+20 read as frosted plastic beside it. Its side and volume light drew a white
+outline around every button, so the rim stays lit at the top and bottom only
+(`sideLight` 0, `rimHairline` 0.2, `specular` 0.5, a 1 pt rim) with no volume
+shading. The panel's blur (8) and saturation (1.5) were tuned the same way:
+the capture's alert and menu keep the colour of what is behind them. The kit
+is a starting point to tune by eye against the iPhone capture and the previous
+render (`tool/glass-diff.sh`), not a target to copy.
 
 `blurSigma` is the kit's blur radius halved: a Gaussian sigma is about half
 the radius a design tool shows. The edge band is `depth` times the corner
@@ -113,9 +119,14 @@ The panel's `lumaTarget` and `lumaMix` stand in for the luminosity wash: a lumin
 blend keeps the backdrop's hue and takes the fill's luminance, so the shader
 pulls the backdrop's luminance toward `lumaTarget` by `lumaMix` and leaves the
 hue alone. The kit's normal-blend part of the wash is the surface tint, which
-stays per role. The panel takes the kit's Medium UI luminosity share, since the
-Large share plus our role tint read as an opaque slab. The lens's `brightness`
-lift (0.07) is our tuned frosted value, not the kit's grey wash.
+stays per role. The target (0.24) and share (0.55) are read from the iPhone
+capture, where an alert over black is a grey near 0.14 and coloured stripes
+behind it keep their hue; the kit's darker grey 25 wash plus our role tint
+read as a smoked slab. Near black the wash lifts the backdrop toward the
+target, never above it, and every colour a panel draws keeps its ratio
+against that grey before the tint is even applied (the legibility test checks
+it). The lens's `brightness` lift (0.07) is our tuned value, not
+the kit's grey wash.
 
 The kit's lighting is off. Its rim is drawn with stacked shadows that show
 through the translucent fill, and the shader's rim terms decode them:
@@ -145,11 +156,12 @@ live in `LiquidGeometry`.
 | --- | --- | --- |
 | `GlassButton` | height 34 (kit Medium), capsule; an explicit `height` wins | 48 |
 | `GlassChip` | 34, capsule | unchanged |
-| `GlassDialog` | radius 34 (kit Alerts) | unchanged |
-| `GlassPopoverSurface` | radius 32 (kit Menus) | 12 |
+| `GlassDialog` | radius 34 (kit Alerts), 20 inset and 12 gaps (an iOS alert) | unchanged |
+| `GlassPopoverSurface` | radius 32 (kit Menus), one-line `ListTile` rows 48 high | 12 |
 | `GlassSheet` | top radius 34 (kit Sheets) | unchanged |
-| `GlassIconButton` | 44, clamped to the row height minus 2 x 4 inset when the parent is shorter | Material `IconButton`: 40 visual, 48 tap target |
-| `GlassSlider` | clear 37x24 knob (below); a slider using it is widened by the knob so its track keeps its length | plain Material slider |
+| `GlassButton` | label 17 pt medium, 14 pt side padding; `prominent` fills it with `GlassTheme.accent` | `OutlinedButton`, or `FilledButton` when `prominent` |
+| `GlassIconButton` | a 34 circle (SwiftUI's circular glass button; `diameter` for a 44 toolbar circle) in a 44 touch target, both clamped to the row height minus 2 x 4 inset when the parent is shorter | Material `IconButton`: 40 visual, 48 tap target |
+| `GlassSlider` | solid white 37x24 knob that turns to glass while dragged (below); a slider using it is widened by the knob so its track keeps its length | plain Material slider |
 
 #### The 44 pt hit target
 
@@ -168,8 +180,10 @@ dialog's button row sizes that way).
 
 #### `GlassSlider`
 
-The kit's slider has no thumb. It has a clear glass knob, 37x24, that sits on
-the track. The Material `Slider` still owns the track and every gesture, with
+The kit's slider has no thumb. It has a 37x24 knob that sits on the track:
+solid white at rest, as on an iPhone, and a clear glass lens while dragged.
+Unset, the active track takes `GlassTheme.accent` (Apple fills it with the
+app's tint) and the inactive track `GlassTheme.foreground` at 25%. The Material `Slider` still owns the track and every gesture, with
 `SliderComponentShape.noThumb` and `noOverlay` and a theme padding of half a
 knob each side. The knob is a separate widget in a `Stack` over it:
 
@@ -186,8 +200,10 @@ knob each side. The knob is a separate widget in a `Stack` over it:
   the knob at 0.5 opacity and does not scale.
 - With an unbounded width there is no track to place a knob on, so the bare
   slider is drawn.
-- It draws the `clear` profile. Under Reduce Transparency, or with no shader, it
-  is an opaque white knob at 0.85.
+- It draws the `clear` profile under a white fill at
+  `GlassTokens.knobFillOpacity` (1.0); dragging drops the fill so the lens
+  shows. Under Reduce Transparency, or with no shader, it stays the white
+  knob.
 - In keyboard highlight mode a focused slider shows the focus decoration from
   `GlassTheme.focusBuilder`.
 
@@ -240,8 +256,8 @@ do not choose; they build the same widgets and the surface picks the recipe.
 | `dry` | iOS or macOS native video surface, or no shader on iOS and macOS | `DryLiquidGlass`: no backdrop pass |
 
 `resolveOsdGlassMode` holds the rule and its tests pin it. `OsdRole.pill`
-takes the lens profile and the control tint tokens; `OsdRole.panel` takes the
-panel profile and the modal tokens.
+takes the lens profile, `osdPillTintOpacity` and the surface's adaptive max;
+`OsdRole.panel` takes the panel profile and `osdPanelTintOpacity`.
 
 On macOS (`AppKitView`) and iOS (`UiKitView`) a video player may draw to a
 native platform view that the shader cannot sample. That is the only reason
@@ -329,8 +345,16 @@ smoothstep between `adaptiveLumaLow` (0.15) and
 | Role | Base | Adaptive max |
 | --- | --- | --- |
 | Chrome | `chromeTintOpacity` 0.3 | `chromeAdaptiveMax` 0.9 |
-| Modal | `modalTintOpacity` 0.35 | `modalAdaptiveMax` 0.85 |
-| Control | `controlTintOpacity` 0.2 | `controlAdaptiveMax` 0.65 |
+| Modal | `modalTintOpacity` 0.2 | `modalAdaptiveMax` 0.85 |
+| Control | `controlTintOpacity` 0.04 | `controlAdaptiveMax` 0.65 |
+
+The base tints are as low as the sweeps below allow, so glass over dark
+content is nearly clear, as Apple's is; the adaptive maximum is what keeps
+labels legible over bright content. A disabled `GlassButton` keeps the control
+base and does not adapt: its label is meant to fade into the glass. OSD
+surfaces keep their own heavier bases (`osdPillTintOpacity` 0.2,
+`osdPanelTintOpacity` 0.35), because the OSD draws translucent whites and
+status tones that the kit's controls do not.
 
 The frosted fallback of `GlassSurface.control` cannot adapt, so it fills at
 `controlAdaptiveMax`, the alpha white control labels are rated at over
@@ -416,7 +440,7 @@ Material widget otherwise.
 | Control | Use | With Liquid Glass off |
 | --- | --- | --- |
 | `GlassIconButton` | Floating back and close buttons over imagery | `IconButton` |
-| `GlassButton` | A secondary action over content | `OutlinedButton` |
+| `GlassButton` | A secondary action over content; `prominent: true` for the primary one | `OutlinedButton`, or `FilledButton` when prominent |
 | `GlassBadge` | A small label over artwork | The `fallbackDecoration` you pass |
 | `GlassChip` | Sort and filter chips; `chipKey` keys the inner chip so tests can read it | `ChoiceChip`, or `FilterChip` with `multiSelect` |
 | `GlassDialog` | In-app dialogs | `AlertDialog` |

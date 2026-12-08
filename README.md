@@ -32,7 +32,7 @@ Reduce Transparency replaces the glass with an opaque fill. Increase Contrast ra
 
 ![The same glass panel drawn by six approaches over one backdrop](doc/images/compare-sheet.png)
 
-Every panel above is 320x200 over the same backdrop, rendered by [`tool/compare`](tool/compare/lib/main.dart) using each library's primary glass widget at its documented defaults. The top-left panel is a standard Flutter `BackdropFilter` blur for reference. This package's panel uses `GlassSurface.control`, the kit's control role. Because that role applies a heavy blur before the lens runs, the shader bends an already soft image and looks close to a plain blur at 320x200. `liquid_glass_renderer` needs Flutter GPU for refraction, which Linux does not support, so its panel shows that package's `FakeGlass` fallback as noted in its caption.
+Every panel above is 320x200 over the same backdrop, rendered by [`tool/compare`](tool/compare/lib/main.dart) using each library's primary glass widget at its documented defaults. The top-left panel is a standard Flutter `BackdropFilter` blur for reference. This package's panel uses `GlassSurface.control`, the kit's control role. That role blurs lightly, as Apple's glass controls do, so the backdrop's text shows through softened, and the adaptive tint darkens the glass over it so the white label keeps its contrast. `liquid_glass_renderer` needs Flutter GPU for refraction, which Linux does not support, so its panel shows that package's `FakeGlass` fallback as noted in its caption.
 
 ![A Flutter BackdropFilter blur beside this package's lens over diagonal stripes, each with a 3x zoom of its top-left corner; the stripes bend around the lens rim and run straight under the blur](doc/images/compare-showcase.png)
 
@@ -98,7 +98,7 @@ ThemeData(
     GlassStyle(liquid: true),
     GlassTheme(
       foreground: Color(0xFFF4F4F6),
-      accent: Color(0xFF5AB0FF),
+      accent: Color(0xFF5AB0FF), // prominent buttons, slider tracks
       surface: Color(0xFF1A1C22),
       controlRadius: 14,
       modalRadius: 24,
@@ -106,6 +106,8 @@ ThemeData(
       // onGlass: Color(0xFF17171C),
       // prominentFill: Color(0xFF17171C),
       // background: Color(0xFFFFFFFF), // the label on prominentFill
+      // onAccent: Color(0xFFFFFFFF), // the label on accent, when the
+      //                              // default pick needs overriding
     ),
   ],
 )

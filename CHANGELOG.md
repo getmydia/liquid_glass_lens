@@ -1,3 +1,41 @@
+## 0.1.1
+
+The Liquid Glass kit retuned against a capture of SwiftUI's own glass
+controls on an iPhone (`doc/images/compare-controls.png`). The frosted branch
+(`GlassStyle(liquid: false)`) and `DryLiquidGlass` are unchanged.
+
+- Clearer glass. The lens profile blurs at sigma 3 (was 20) with a thinner,
+  softer rim, and the control role's base tint is 0.04 (was 0.2), so a button
+  over dark or mid content shows it through, as on iOS. The adaptive tint
+  still rises over bright content, so white labels keep 4.5:1.
+- Clearer panels. Dialogs, sheets and popovers blur at sigma 8 (was 15) with
+  saturation 1.5, a modal base tint of 0.2 (was 0.35) and a luminosity wash
+  toward 0.24 at 0.55 (was 0.1 at 0.3): black behind them lifts to a grey
+  and coloured content keeps its hue, instead of a dark smoked panel.
+- `GlassButton(prominent: true)` fills the capsule with `GlassTheme.accent`,
+  Apple's `glassProminent` button, and is a `FilledButton` on Frosted. The
+  new `GlassTheme.onAccent` sets its label; unset, it is white on a dark
+  accent and `background` on a light one.
+- Glass buttons take SwiftUI's metrics: a 17 pt medium label and 14 pt side
+  padding. A disabled glass button stays clear and fades its label to 40%
+  unless the theme sets `foregroundDisabled`.
+- A selected chip and a prominent fill are solid (`prominentTintOpacity`
+  1.0, was 0.85). Chip labels are 16 pt medium.
+- `GlassIconButton` draws a 34 pt circle (SwiftUI's circular glass button)
+  inside its 44 pt touch target; the margin still taps. The new `diameter`
+  parameter restores a 44 pt circle where a toolbar wants one.
+- `GlassSlider`'s knob is solid white at rest and turns to clear glass while
+  dragged, as Apple's does (`knobFillOpacity` 1.0). Unset, the active track
+  takes `GlassTheme.accent` and the inactive one a faint foreground.
+- `GlassDialog` on Liquid Glass uses an iOS alert's 20 pt inset and 12 pt
+  gaps; `GlassPopoverSurface` sets one-line `ListTile` rows to 48 pt.
+- The adaptive tint samples its 3x3 grid 6 pt apart (was 12), so it darkens
+  the glass only near bright content.
+- OSD surfaces keep their previous tints through the new
+  `GlassTokens.osdPillTintOpacity` (0.2) and `osdPanelTintOpacity` (0.35);
+  they share the lens and panel profiles, so their blur and rim follow the
+  changes above.
+
 ## 0.1.0
 
 Initial release.
