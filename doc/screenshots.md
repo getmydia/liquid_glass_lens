@@ -20,7 +20,30 @@ their baselines. Every lab and comparison render must log
 `shaderFilters=true` and `lensShader=true`, or the script stops: a frosted
 fallback never ships captioned as the lens.
 
-The script needs `flutter` on `PATH`; ImageMagick, `xvfb-run` and `rsync`
-come through `nix shell` when they are missing (see
-[`tool/render-lib.sh`](../tool/render-lib.sh)). All text and artwork in the
-images is invented.
+## A pinned render environment
+
+`--check` compares pixels, so a render has to come out the same on every
+machine. Both `tool/screenshots.sh` and `tool/glass-diff.sh` therefore re-run
+themselves inside the `render` shell of [`flake.nix`](../flake.nix)
+(`nix develop .#render`), locally and in CI alike. It pins, to one nixpkgs
+revision (locked in `flake.lock`):
+
+- Flutter, GTK, Xvfb and ImageMagick;
+- Mesa, forced to llvmpipe through the GL vendor variables, so the host's
+  graphics drivers never load;
+- the fonts: Inter, Outfit and DejaVu through `FONTCONFIG_FILE`, and no
+  host or user font directory.
+
+Each bundle also starts from an empty environment
+([`tool/render-lib.sh`](../tool/render-lib.sh), `render_bin`): no session
+D-Bus (the desktop portal would hand Flutter the host's display and text
+scaling, and does so unreliably), in-memory GSettings, a private `HOME`, a
+device pixel ratio of 2 and no Mesa shader cache. Crops in the script are in
+logical pixels and scaled to the render.
+
+All this needs nix on x86_64 Linux. Without nix, `LGL_RENDER_ENV=host`
+renders with host tools (`flutter` on `PATH`; ImageMagick, `xvfb-run` and
+`rsync` installed), but the images will not match `doc/images/`, so `--check`
+means nothing there.
+
+All text and artwork in the images is invented.

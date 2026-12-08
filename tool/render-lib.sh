@@ -2,9 +2,36 @@
 # and post-process the PNG: tool/glass-diff.sh, tool/screenshots.sh.
 #
 # Source it; it defines functions and one variable (extra_ld) and runs
-# nothing. Needs `flutter` on PATH for build_app. `magick` (or ImageMagick 6's
+# nothing. The scripts call enter_render_env first, which provides
+# everything below; with LGL_RENDER_ENV=host they need `flutter` on PATH. `magick` (or ImageMagick 6's
 # `convert`/`compare`), `xvfb-run` and `rsync` come through `nix shell` when
 # missing, so a machine without nix needs them installed.
+
+# enter_render_env <script> <args...>: re-run the script inside the pinned
+# render environment (flake.nix, `nix develop .#render`) unless it is already
+# there. That environment pins Flutter, Mesa (llvmpipe), Xvfb, ImageMagick and
+# the fonts, so a render matches the committed images on any machine with
+# nix; with host tools it would not, because fonts and Mesa differ. Set
+# LGL_RENDER_ENV=host to render with host tools anyway (no nix, or a quick
+# look); `screenshots.sh --check` then means nothing.
+enter_render_env() {
+  case ${LGL_RENDER_ENV:-} in
+    1) return 0 ;;
+    host)
+      echo "warning: rendering with host tools (LGL_RENDER_ENV=host); images will not match doc/images/" >&2
+      return 0
+      ;;
+  esac
+  if ! command -v nix >/dev/null 2>&1; then
+    echo "error: rendering needs nix for the pinned environment in flake.nix;" >&2
+    echo "  set LGL_RENDER_ENV=host to render with host tools (images will not match)" >&2
+    exit 1
+  fi
+  local flake
+  flake="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+  exec nix --extra-experimental-features 'nix-command flakes' \
+    develop "$flake#render" -c "$@"
+}
 
 # with_tool <binary> <nixpkgs attr> <command...>: run the command, through
 # `nix shell` when the binary is not on PATH.
@@ -138,9 +165,40 @@ render_bin() {
   local ld_path="${LD_LIBRARY_PATH:-}"
   if [ -n "$extra_ld" ]; then ld_path="$extra_ld${ld_path:+:$ld_path}"; fi
   rm -f "$png"
-  with_tool xvfb-run xvfb-run xvfb-run -a -s "-screen 0 2560x1800x24" \
-    env GDK_SCALE=2 "LD_LIBRARY_PATH=$ld_path" LAB_SNAPSHOT="$png" "$@" \
-    timeout 120 "$bin" >"$png.log" 2>&1 || true
+  # The bundle starts from an empty environment plus this list. Anything
+  # inherited can change the pixels: the session D-Bus hands GTK and Flutter
+  # the desktop's portal settings (a fractional display scale, text scaling,
+  # which then differ from run to run as the portal answers or times out),
+  # and HOME and XDG_CONFIG_HOME carry the user's GTK settings. So: no
+  # D-Bus, in-memory GSettings, a private HOME, no Mesa shader cache.
+  local home="${XDG_CACHE_HOME:-$HOME/.cache}/liquid_glass_lens/render-home"
+  mkdir -p "$home/config" "$home/cache" "$home/data" "$home/runtime"
+  chmod 700 "$home/runtime"
+  local keep=(
+    "PATH=$PATH" "LD_LIBRARY_PATH=$ld_path" "HOME=$home"
+    "XDG_CONFIG_HOME=$home/config" "XDG_CONFIG_DIRS=$home/config"
+    "XDG_CACHE_HOME=$home/cache" "XDG_DATA_HOME=$home/data"
+    "XDG_RUNTIME_DIR=$home/runtime"
+    GDK_BACKEND=x11 GDK_SCALE=2 GSETTINGS_BACKEND=memory NO_AT_BRIDGE=1
+    MESA_SHADER_CACHE_DISABLE=true
+  )
+  local v
+  for v in FONTCONFIG_FILE LIBGL_DRIVERS_PATH __EGL_VENDOR_LIBRARY_FILENAMES \
+    __GLX_VENDOR_LIBRARY_NAME LIBGL_ALWAYS_SOFTWARE GALLIUM_DRIVER \
+    LP_NATIVE_VECTOR_WIDTH LC_ALL; do
+    if [ -n "${!v:-}" ]; then keep+=("$v=${!v}"); fi
+  done
+  # xvfb-run sets DISPLAY and XAUTHORITY for its command; carry those two.
+  # The screen is tall enough that its centre, where Xvfb parks the pointer,
+  # lies below every window (the lab's is 2560x1440 at the top left): a
+  # pointer inside the window sends an enter event at a moment that varies,
+  # which flips Flutter's focus highlight mode and with it the dialog
+  # button's focus colour, run to run.
+  # shellcheck disable=SC2016 # expanded by the inner sh, not here
+  with_tool xvfb-run xvfb-run xvfb-run -a -s "-screen 0 2560x3200x24" \
+    sh -c 'exec env -i DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" "$@"' sh \
+    "${keep[@]}" LAB_SNAPSHOT="$png" "$@" \
+    "$(command -v timeout)" 120 "$bin" >"$png.log" 2>&1 || true
   if [ ! -s "$png" ]; then
     echo "error: $(basename "$bin") wrote no snapshot ($*); see $png.log" >&2
     exit 1
@@ -171,9 +229,18 @@ label() { # label <in> <out> <text>
 }
 
 # changed_pixels <a.png> <b.png> [<diff.png>]: the count of pixels differing
-# by more than 1% fuzz, or a non-numeric message when compare fails.
+# by more than 1% fuzz, or a non-numeric message when the sizes differ or
+# compare fails.
 changed_pixels() {
-  local out
+  local out size_a size_b
+  # compare does not refuse images of different sizes; it reports a count
+  # for the overlap, so check the sizes first.
+  size_a=$(im "$1" -format '%wx%h' info:)
+  size_b=$(im "$2" -format '%wx%h' info:)
+  if [ "$size_a" != "$size_b" ]; then
+    echo "size-differs:$size_a-vs-$size_b"
+    return
+  fi
   out=$(im compare -metric AE -fuzz 1% "$1" "$2" "${3:-null:}" 2>&1 >/dev/null || true)
   echo "${out%% *}"
 }

@@ -10,11 +10,14 @@
 # --out   defaults to build/glass-diff/ in the repository.
 #
 # Prints `<scene>: <N> pixels changed` per scene and exits non-zero when a
-# build or render fails. Needs `flutter` on PATH; `magick` and `xvfb-run` come
-# through `nix shell` when missing.
+# build or render fails. Both sides render inside the pinned render
+# environment (flake.nix), entered on its own through `nix develop`.
 set -euo pipefail
 
 root="$(git rev-parse --show-toplevel)"
+# shellcheck source=tool/render-lib.sh
+. "$root/tool/render-lib.sh"
+enter_render_env "$root/tool/glass-diff.sh" "$@"
 scenes=(grid artwork panel osd kit)
 # The lab source file a scene needs, to tell a scene the base has never had.
 scene_file() {
@@ -60,9 +63,6 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# shellcheck source=tool/render-lib.sh
-. "$root/tool/render-lib.sh"
-
 echo "glass-diff: base $short, after = working tree"
 
 if ! git -C "$root" worktree add --detach "$tmp_wt" "$base_sha" >/dev/null 2>&1; then
@@ -100,14 +100,14 @@ for scene in "${scenes[@]}"; do
   label "$out/$scene-after.png" "$cache/a.png" "after (working tree, $scene)"
   im "$cache/b.png" "$cache/a.png" -bordercolor '#222' -border 8 +append \
     -resize 50% "$out/$scene-side.png"
-  changed=$(im compare -metric AE -fuzz 1% "$out/$scene-before.png" \
-    "$out/$scene-after.png" "$out/$scene-diff.png" 2>&1 >/dev/null || true)
-  case ${changed%% *} in
+  changed="$(changed_pixels "$out/$scene-before.png" "$out/$scene-after.png" \
+    "$out/$scene-diff.png")"
+  case $changed in
     '' | *[!0-9.]*)
       summary+=("$scene: compare failed (${changed:-no output})")
       compare_failed=1
       ;;
-    *) summary+=("$scene: ${changed%% *} pixels changed") ;;
+    *) summary+=("$scene: $changed pixels changed") ;;
   esac
 done
 

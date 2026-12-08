@@ -6,7 +6,9 @@
 #   tool/screenshots.sh           write doc/images/*.png
 #   tool/screenshots.sh --check   render to a temporary directory and exit 1
 #                                 when any image differs from the committed
-#                                 one by more than 0 pixels at 1% fuzz
+#                                 one by more than 0 pixels at 1% fuzz;
+#                                 SCREENSHOTS_CHECK_DIR=<dir> keeps the
+#                                 renders there
 #
 # Images:
 #   hero.png                   the README hero (LAB_SCENE=hero), cropped
@@ -26,13 +28,15 @@
 # must log `shaderFilters=true` and `lensShader=true`, so a frosted fallback
 # can never ship captioned as the lens.
 #
-# Needs `flutter` on PATH; ImageMagick, xvfb-run and rsync come through
-# `nix shell` when missing (see tool/render-lib.sh).
+# Runs inside the pinned render environment (flake.nix), which it enters on
+# its own through `nix develop`, so --check holds on any x86_64 Linux machine
+# with nix. See enter_render_env in tool/render-lib.sh.
 set -euo pipefail
 
 root="$(git rev-parse --show-toplevel)"
 # shellcheck source=tool/render-lib.sh
 . "$root/tool/render-lib.sh"
+enter_render_env "$root/tool/screenshots.sh" "$@"
 
 usage() { echo "Usage: tool/screenshots.sh [--check]" >&2; }
 
@@ -50,7 +54,11 @@ cache="${XDG_CACHE_HOME:-$HOME/.cache}/liquid_glass_lens/screenshots"
 tree="$cache/tree"
 raw="$cache/raw"
 mkdir -p "$cache" "$raw"
-if [ "$check" = 1 ]; then
+if [ "$check" = 1 ] && [ -n "${SCREENSHOTS_CHECK_DIR:-}" ]; then
+  # Keep the --check renders (CI uploads them when the check fails).
+  out="$SCREENSHOTS_CHECK_DIR"
+  mkdir -p "$out"
+elif [ "$check" = 1 ]; then
   out="$(mktemp -d)"
   trap 'rm -rf "$out"' EXIT
 else
@@ -67,12 +75,25 @@ finish() {
     -define png:exclude-chunks=date,time "$2"
 }
 
+# Crops are in logical pixels: the lab window is 1280x720 and the comparison
+# window 480x368, and render_bin renders at a device pixel ratio of 2. `geo`
+# scales one to the render it applies to.
+#
 # The kit scene's controls sit in its top half; the rest is backdrop.
-kit_crop=1692x700+0+0
+kit_crop=1280x660+0+0
 # The liquid half of the kit, below its "liquid: true" header.
-kit_liquid_crop=620x660+0+36
+kit_liquid_crop=560x630+0+27
 # The hero's content; the rest of the window is empty ground.
-hero_crop=1692x720+0+0
+hero_crop=1280x672+0+0
+
+# scale_of <png> <logical width>: the render's device pixel ratio.
+scale_of() { echo $(($(im "$1" -format '%w' info:) / $2)); }
+# geo <WxH+X+Y> <scale>: the geometry times the scale.
+geo() {
+  local w h x y
+  IFS='x+' read -r w h x y <<<"$1"
+  echo "$((w * $2))x$((h * $2))+$((x * $2))+$((y * $2))"
+}
 
 # caption <in> <out> <text>: a caption bar above the image.
 caption() {
@@ -102,7 +123,8 @@ written=()
 
 # The hero.
 render "$tree" hero "$raw/hero.png" LAB_CLEAN=1
-finish "$raw/hero.png" "$out/hero.png" "$hero_crop"
+lab_scale="$(scale_of "$raw/hero.png" 1280)"
+finish "$raw/hero.png" "$out/hero.png" "$(geo "$hero_crop" "$lab_scale")"
 written+=("hero.png")
 
 # Lab scenes.
@@ -110,7 +132,7 @@ for scene in grid artwork panel osd kit; do
   for theme in dark light; do
     case $scene-$theme in osd-light) continue ;; esac
     crop=""
-    [ "$scene" = kit ] && crop=$kit_crop
+    [ "$scene" = kit ] && crop="$(geo "$kit_crop" "$lab_scale")"
     render "$tree" "$scene" "$raw/$scene-$theme.png" LAB_THEME="$theme" \
       LAB_CLEAN=1
     finish "$raw/$scene-$theme.png" "$out/$scene-$theme.png" "$crop"
@@ -130,7 +152,9 @@ for a11y in none reduceTransparency increaseContrast; do
     src="$raw/kit-dark-$a11y.png"
     render "$tree" kit "$src" LAB_A11Y="$a11y" LAB_CLEAN=1
   fi
-  im "$src" -crop "$kit_liquid_crop" +repage "$raw/a11y-$a11y.png"
+  # Cropped back to logical size, so the caption bar is in proportion.
+  im "$src" -crop "$(geo "$kit_liquid_crop" "$lab_scale")" +repage \
+    -resize "${kit_liquid_crop%%+*}" "$raw/a11y-$a11y.png"
   caption "$raw/a11y-$a11y.png" "$raw/a11y-$a11y.png" "$title"
   a11y_columns+=("$raw/a11y-$a11y.png")
 done
@@ -176,8 +200,9 @@ finish "$raw/compare-sheet.png" "$out/compare-sheet.png"
 written+=("compare-sheet.png")
 
 # The showcase pair. Each raw render is a 480x320 capture over a 48 px
-# caption; the panel's top-left corner (160x100 from 40,30) is zoomed 3x with
-# no smoothing, so the bent stripes and the rim read at README width.
+# caption (logical pixels), assembled at logical size; the panel's top-left
+# corner (160x100 from 40,30) is zoomed to 3x logical from the full-resolution
+# render, so the bent stripes and the rim read at README width.
 for panel in showcase_blur showcase_lens; do
   case $panel in
     showcase_blur) caption="Flutter BackdropFilter, blur sigma 4" ;;
@@ -185,12 +210,13 @@ for panel in showcase_blur showcase_lens; do
   esac
   render_bin "$compare_bin" "$raw/compare-$panel.png" \
     COMPARE_PANEL="$panel" COMPARE_CAPTION="$caption" COMPARE_NOTE=""
-  im "$raw/compare-$panel.png" -crop 480x320+0+0 +repage \
-    "$raw/$panel-capture.png"
-  im "$raw/compare-$panel.png" -crop 480x48+0+320 +repage \
-    "$raw/$panel-caption.png"
-  im "$raw/compare-$panel.png" -crop 160x100+40+30 +repage -filter point \
-    -resize 300% -gravity southwest -fill '#000000A0' \
+  s="$(scale_of "$raw/compare-$panel.png" 480)"
+  im "$raw/compare-$panel.png" -crop "$(geo 480x320+0+0 "$s")" +repage \
+    -resize 480x320 "$raw/$panel-capture.png"
+  im "$raw/compare-$panel.png" -crop "$(geo 480x48+0+320 "$s")" +repage \
+    -resize 480x48 "$raw/$panel-caption.png"
+  im "$raw/compare-$panel.png" -crop "$(geo 160x100+40+30 "$s")" +repage \
+    -resize '480x300!' -gravity southwest -fill '#000000A0' \
     -draw 'rectangle 0,272 196,300' -fill white -pointsize 16 \
     -annotate +8+6 'top-left corner, 3x' "$raw/$panel-zoom.png"
   im "$raw/$panel-capture.png" "$raw/$panel-zoom.png" \

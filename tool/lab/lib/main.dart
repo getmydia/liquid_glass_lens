@@ -89,6 +89,11 @@ class _LabState extends State<_Lab> {
     if (_snapshotPath.isNotEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         await Future<void>.delayed(const Duration(milliseconds: 600));
+        // Paint whatever changed since the last frame (a focus request
+        // after the first frame, say): the engine does not always draw one
+        // on its own in time, and toImage reuses the last painted layers.
+        WidgetsBinding.instance.scheduleFrame();
+        await WidgetsBinding.instance.endOfFrame;
         await _snapshot();
       });
     }

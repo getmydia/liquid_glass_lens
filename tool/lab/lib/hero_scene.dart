@@ -11,9 +11,10 @@ import 'lab_theme.dart';
 class HeroScene extends StatelessWidget {
   const HeroScene({super.key});
 
-  static const _panel = Rect.fromLTWH(96, 186, 900, 380);
+  // Laid out for the lab's 1280x720 window.
+  static const _panel = Rect.fromLTWH(56, 186, 820, 360);
   static const double _panelRadius = 56;
-  static const _orb = Rect.fromLTWH(1240, 300, 260, 260);
+  static const _orb = Rect.fromLTWH(950, 262, 250, 250);
 
   @override
   Widget build(BuildContext context) {

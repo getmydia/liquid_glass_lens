@@ -124,6 +124,11 @@ class _CompareAppState extends State<_CompareApp> {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         // Long enough for every library's first-use shader loads.
         await Future<void>.delayed(const Duration(milliseconds: 1500));
+        // Paint whatever changed since the last frame (a focus request
+        // after the first frame, say): the engine does not always draw one
+        // on its own in time, and toImage reuses the last painted layers.
+        WidgetsBinding.instance.scheduleFrame();
+        await WidgetsBinding.instance.endOfFrame;
         await _snapshot();
       });
     }

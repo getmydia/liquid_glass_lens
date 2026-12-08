@@ -386,6 +386,11 @@ images per scene under `build/glass-diff/` and prints `<scene>: <N> pixels
 changed`. When the base lacks a lab file a scene needs, that scene is reported
 as new rather than diffed.
 
+Both sides render in the pinned environment of `flake.nix` (see
+[`doc/screenshots.md`](screenshots.md)), which the script enters through
+`nix develop`. On a pull request, CI runs it against the base and keeps one
+comment with the counts and the side-by-side images.
+
 A refactor's evidence is a zero count in every scene. For a visual change,
 look at the images and put the side-by-side in the pull request.
 
