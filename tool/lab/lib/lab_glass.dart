@@ -11,6 +11,7 @@ Widget labGlass(
   double opacity, {
   double? adaptiveMax,
   LiquidGlassProfile profile = LiquidGlassProfile.lens,
+  double adaptiveRadius = GlassTokens.adaptiveRadius,
   Widget child = const SizedBox.expand(),
 }) => ClipRRect(
   borderRadius: BorderRadius.circular(radius),
@@ -19,6 +20,7 @@ Widget labGlass(
     tint: base.withValues(alpha: opacity),
     adaptiveTintMax: adaptiveMax,
     profile: profile,
+    adaptiveRadius: adaptiveRadius,
     child: child,
   ),
 );

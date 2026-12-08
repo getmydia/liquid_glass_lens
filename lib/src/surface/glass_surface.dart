@@ -278,7 +278,7 @@ class GlassSurface extends StatelessWidget {
                 ? GlassTokens.dryTintOpacity
                 : GlassTokens.dryPanelTintOpacity,
           ),
-          profile: liquidProfile,
+          profile: _osdProfile(role),
           increaseContrast: access.increaseContrast,
           child: child,
         ),
@@ -290,7 +290,22 @@ class GlassSurface extends StatelessWidget {
       pill ? GlassTokens.osdPillTintOpacity : GlassTokens.osdPanelTintOpacity,
       access,
       osd: true,
+      profile: _osdProfile(role),
     );
+  }
+
+  /// The OSD's own material: a surface built with the kit's lens or panel
+  /// gets [LiquidGlassProfile.osdPill] or [LiquidGlassProfile.osdPanel]
+  /// (0.1.0's values), so retuning the kit's controls never moves the OSD's
+  /// legibility. Any other profile is kept as passed.
+  LiquidGlassProfile _osdProfile(OsdRole role) {
+    final kit =
+        identical(liquidProfile, LiquidGlassProfile.lens) ||
+        identical(liquidProfile, LiquidGlassProfile.panel);
+    if (!kit) return liquidProfile;
+    return role == OsdRole.pill
+        ? LiquidGlassProfile.osdPill
+        : LiquidGlassProfile.osdPanel;
   }
 
   /// The shadows this surface casts. A Liquid Glass styled surface with no
@@ -330,6 +345,7 @@ class GlassSurface extends StatelessWidget {
     double opacity,
     GlassAccessibility access, {
     bool osd = false,
+    LiquidGlassProfile? profile,
   }) {
     final boost = access.increaseContrast
         ? GlassTokens.highContrastTintBoost
@@ -353,7 +369,10 @@ class GlassSurface extends StatelessWidget {
               ? null
               : (adaptiveMax + boost).clamp(0.0, 1.0),
           grouped: grouped,
-          profile: liquidProfile,
+          profile: profile ?? liquidProfile,
+          adaptiveRadius: osd
+              ? GlassTokens.osdAdaptiveRadius
+              : GlassTokens.adaptiveRadius,
           adaptiveLumaLow: osd
               ? GlassTokens.adaptiveLumaLow
               : liquidAdaptiveLumaLow ?? GlassTokens.adaptiveLumaLow,

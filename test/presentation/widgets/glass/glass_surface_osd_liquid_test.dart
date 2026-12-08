@@ -124,7 +124,9 @@ void main() {
         final f = tester.widget<LiquidGlassFilter>(
           find.byType(LiquidGlassFilter),
         );
-        expect(f.profile, LiquidGlassProfile.lens);
+        // The OSD keeps 0.1.0's lens, whatever the kit's controls take.
+        expect(f.profile, LiquidGlassProfile.osdPill);
+        expect(f.adaptiveRadius, GlassTokens.osdAdaptiveRadius);
         expect(
           f.tint,
           DepthTokens.osdTint.withValues(alpha: GlassTokens.osdPillTintOpacity),
@@ -141,7 +143,8 @@ void main() {
         final f = tester.widget<LiquidGlassFilter>(
           find.byType(LiquidGlassFilter),
         );
-        expect(f.profile, LiquidGlassProfile.panel);
+        expect(f.profile, LiquidGlassProfile.osdPanel);
+        expect(f.adaptiveRadius, GlassTokens.osdAdaptiveRadius);
         expect(
           f.tint,
           DepthTokens.osdTint.withValues(
@@ -177,7 +180,7 @@ void main() {
           _host(_osdPill(child: _child), surfaceOutput: true),
         );
         var d = tester.widget<DryLiquidGlass>(find.byType(DryLiquidGlass));
-        expect(d.profile, LiquidGlassProfile.lens);
+        expect(d.profile, LiquidGlassProfile.osdPill);
         expect(
           d.tint,
           DepthTokens.osdTint.withValues(alpha: GlassTokens.dryTintOpacity),
@@ -189,7 +192,7 @@ void main() {
           _host(_osd(child: _child), surfaceOutput: true),
         );
         d = tester.widget<DryLiquidGlass>(find.byType(DryLiquidGlass));
-        expect(d.profile, LiquidGlassProfile.panel);
+        expect(d.profile, LiquidGlassProfile.osdPanel);
         expect(
           d.tint,
           DepthTokens.osdTint.withValues(

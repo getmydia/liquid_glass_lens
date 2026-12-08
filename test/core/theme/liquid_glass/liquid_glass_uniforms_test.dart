@@ -58,6 +58,7 @@ void main() {
       p.volumeEnds,
       p.lumaTarget,
       p.lumaMix,
+      p.lumaPull,
     ]);
   });
 
@@ -72,7 +73,7 @@ void main() {
       glow: 0.3,
     );
     final floats = u.toFloats(const Size(100, 40));
-    expect(floats, hasLength(30));
+    expect(floats, hasLength(31));
     expect(floats.sublist(16, 25), [
       p.innerGlow,
       0.7,
@@ -180,7 +181,7 @@ void main() {
       profile: p,
     );
     final f = u.toFloats(const Size(100, 40));
-    expect(f, hasLength(30));
+    expect(f, hasLength(31));
     expect(p.distortion, greaterThan(0));
     expect(p.interactive, isFalse);
     expect(f[4], greaterThan(0)); // uRefraction
@@ -206,6 +207,36 @@ void main() {
     expect(p.specular, lessThanOrEqualTo(0.25));
     expect(p.volumeSide, 0);
     expect(p.volumeEnds, 0);
+  });
+
+  test('the OSD profiles keep 0.1.0 and its two-way panel wash', () {
+    const pill = LiquidGlassProfile.osdPill;
+    const panel = LiquidGlassProfile.osdPanel;
+    expect(pill.blurSigma, 20);
+    expect(pill.brightness, 0.07);
+    expect(pill.specular, 0.85);
+    expect(panel.blurSigma, 15);
+    expect(panel.lumaTarget, 0.1);
+    expect(panel.lumaMix, 0.3);
+    expect(panel.lumaPull, 1);
+    expect(LiquidGlassProfile.panel.lumaPull, 0);
+  });
+
+  test('a custom adaptive radius is written and compared', () {
+    const base = LiquidGlassUniforms(
+      devicePixelRatio: 2,
+      radius: 8,
+      tint: Color(0xFF000000),
+    );
+    const wide = LiquidGlassUniforms(
+      devicePixelRatio: 2,
+      radius: 8,
+      tint: Color(0xFF000000),
+      adaptiveRadius: 12,
+    );
+    expect(wide.toFloats(const Size(10, 10))[22], 24);
+    expect(base, isNot(wide));
+    expect(base.hashCode, isNot(wide.hashCode));
   });
 
   test('the panel has no outline either', () {

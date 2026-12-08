@@ -54,22 +54,24 @@ class _Cell extends StatelessWidget {
       ? DecoratedBox(
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(radius),
-            boxShadow: LiquidGlassProfile.lens.shadow,
+            boxShadow: LiquidGlassProfile.osdPill.shadow,
           ),
           child: DryLiquidGlass(
             borderRadius: BorderRadius.circular(radius),
             tint: GlassTokens.osdTint.withValues(
               alpha: GlassTokens.dryTintOpacity,
             ),
-            profile: LiquidGlassProfile.lens,
+            profile: LiquidGlassProfile.osdPill,
             child: child,
           ),
         )
       : labGlass(
           radius,
           GlassTokens.osdTint,
-          GlassTokens.controlTintOpacity,
+          GlassTokens.osdPillTintOpacity,
           adaptiveMax: GlassTokens.controlAdaptiveMax,
+          profile: LiquidGlassProfile.osdPill,
+          adaptiveRadius: GlassTokens.osdAdaptiveRadius,
           child: child,
         );
 
@@ -79,15 +81,16 @@ class _Cell extends StatelessWidget {
           tint: GlassTokens.osdTint.withValues(
             alpha: GlassTokens.dryPanelTintOpacity,
           ),
-          profile: LiquidGlassProfile.panel,
+          profile: LiquidGlassProfile.osdPanel,
           child: child,
         )
       : labGlass(
           radius,
           GlassTokens.osdTint,
-          GlassTokens.modalTintOpacity,
+          GlassTokens.osdPanelTintOpacity,
           adaptiveMax: GlassTokens.modalAdaptiveMax,
-          profile: LiquidGlassProfile.panel,
+          profile: LiquidGlassProfile.osdPanel,
+          adaptiveRadius: GlassTokens.osdAdaptiveRadius,
           child: child,
         );
 

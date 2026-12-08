@@ -51,6 +51,7 @@ uniform float uVolumeSide;  // interior lift toward the left and right
 uniform float uVolumeEnds;  // interior darkening toward the top and bottom
 uniform float uLumaTarget;  // luminance the backdrop is pulled toward
 uniform float uLumaMix;     // how far (0 keeps the backdrop's luminance)
+uniform float uLumaPull;    // share of uLumaMix that also pulls bright down
 
 uniform sampler2D uTexture;
 
@@ -114,17 +115,18 @@ void main() {
   float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
   color = clamp(mix(vec3(luma), color, uSaturation) + vec3(uBrightness),
                 0.0, 1.0);
-  // Luminosity wash (the kit's luminosity-blended fill), lift only: pull a
-  // luminance below uLumaTarget up toward it, keeping the hue by scaling the
-  // colour, and leave brighter backdrop alone, so colour behind a panel keeps
-  // its brightness as it does on iOS. At uLumaTarget the washed colour equals
+  // Luminosity wash (the kit's luminosity-blended fill): pull a luminance
+  // below uLumaTarget up toward it, keeping the hue by scaling the colour.
+  // Brighter backdrop is pulled down only by uLumaPull's share (0 for the
+  // kit's panel, so colour behind it keeps its brightness as on iOS; 1 for
+  // the OSD panel, 0.1.0's two-way wash). At uLumaTarget the washed colour equals
   // the colour, so the cut is continuous. Near black scaling has no hue to
   // keep, so it blends to a neutral grey instead.
   float l = dot(color, vec3(0.2126, 0.7152, 0.0722));
   vec3 washed = mix(vec3(uLumaTarget),
                     color * (uLumaTarget / max(l, 1e-3)),
                     smoothstep(0.0, 0.05, l));
-  float washMix = l < uLumaTarget ? uLumaMix : 0.0;
+  float washMix = l < uLumaTarget ? uLumaMix : uLumaMix * uLumaPull;
   color = clamp(mix(color, washed, washMix), 0.0, 1.0);
   // Adaptive tint: the base alpha over dark content, rising to uAdaptiveMax
   // over bright content so the label keeps its contrast (mirrored by

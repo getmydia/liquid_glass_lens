@@ -22,6 +22,7 @@ class LiquidGlassUniforms {
     this.profile = LiquidGlassProfile.lens,
     this.adaptiveLumaLow = GlassTokens.adaptiveLumaLow,
     this.adaptiveLumaHigh = GlassTokens.adaptiveLumaHigh,
+    this.adaptiveRadius = GlassTokens.adaptiveRadius,
   });
 
   /// `uSize` (floats 0 and 1) is set by the engine for `ImageFilter.shader`.
@@ -53,6 +54,10 @@ class LiquidGlassUniforms {
   /// Backdrop luma range over which the tint rises to [adaptiveMax].
   final double adaptiveLumaLow;
   final double adaptiveLumaHigh;
+
+  /// Spacing of the 3x3 grid the adaptive tint reads its luma from,
+  /// logical pixels.
+  final double adaptiveRadius;
 
   /// The edge band for [p] on a surface of [size] with corner [radius],
   /// logical pixels: the kit's depth scaled by the corner radius, capped at
@@ -87,7 +92,7 @@ class LiquidGlassUniforms {
       adaptiveLumaHigh,
       glow,
       GlassTokens.pressGlowRadius,
-      GlassTokens.adaptiveRadius * dpr,
+      adaptiveRadius * dpr,
       p.rimHairline,
       p.bottomLight,
       p.sideLight,
@@ -95,6 +100,7 @@ class LiquidGlassUniforms {
       p.volumeEnds,
       p.lumaTarget,
       p.lumaMix,
+      p.lumaPull,
     ];
   }
 
@@ -117,7 +123,8 @@ class LiquidGlassUniforms {
       other.glow == glow &&
       other.profile == profile &&
       other.adaptiveLumaLow == adaptiveLumaLow &&
-      other.adaptiveLumaHigh == adaptiveLumaHigh;
+      other.adaptiveLumaHigh == adaptiveLumaHigh &&
+      other.adaptiveRadius == adaptiveRadius;
 
   @override
   int get hashCode => Object.hash(
@@ -131,5 +138,6 @@ class LiquidGlassUniforms {
     profile,
     adaptiveLumaLow,
     adaptiveLumaHigh,
+    adaptiveRadius,
   );
 }

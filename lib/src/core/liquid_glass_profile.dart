@@ -30,6 +30,7 @@ class LiquidGlassProfile {
     required this.volumeEnds,
     required this.interactive,
     required this.shadow,
+    this.lumaPull = 0,
   });
 
   /// Small UI in the kit: buttons, chips, badges and pills. Lighter than the
@@ -98,6 +99,65 @@ class LiquidGlassProfile {
     ],
   );
 
+  /// Video player chrome pills (`OsdRole.pill`): 0.1.0's lens, kept so the
+  /// OSD's legibility and look do not move when the kit's controls are
+  /// retuned. Its labels are translucent whites over moving video, which the
+  /// kit's clearer lens was not rated for.
+  static const LiquidGlassProfile osdPill = LiquidGlassProfile(
+    blurSigma: 20,
+    depth: 0.4,
+    distortion: 1.25,
+    dispersion: 0.05,
+    saturation: 1.3,
+    brightness: 0.07,
+    lumaTarget: 0,
+    lumaMix: 0,
+    specular: 0.85,
+    rimWidth: 1.5,
+    rimHairline: 0.12,
+    sideLight: 0,
+    bottomLight: 0.6,
+    innerGlow: 0.12,
+    volumeSide: 0,
+    volumeEnds: 0,
+    interactive: true,
+    shadow: [
+      BoxShadow(color: Color(0x0A000000), blurRadius: 15, offset: Offset(0, 8)),
+    ],
+  );
+
+  /// Video player chrome panels (`OsdRole.panel`): 0.1.0's panel, with its
+  /// two-way luminosity wash ([lumaPull] 1), kept for the same reason as
+  /// [osdPill]: the OSD draws status tones and translucent whites the kit's
+  /// clearer panel was not rated for.
+  static const LiquidGlassProfile osdPanel = LiquidGlassProfile(
+    blurSigma: 15,
+    depth: 0.9,
+    distortion: 0.3,
+    dispersion: 0,
+    saturation: 1.2,
+    brightness: 0,
+    lumaTarget: 0.1,
+    lumaMix: 0.3,
+    lumaPull: 1,
+    specular: 0.45,
+    rimWidth: 1.0,
+    rimHairline: 0.4,
+    sideLight: 0.4,
+    bottomLight: 0.3,
+    innerGlow: 0,
+    volumeSide: 0,
+    volumeEnds: 0.08,
+    interactive: false,
+    shadow: [
+      BoxShadow(
+        color: Color(0x73000000),
+        blurRadius: 48,
+        offset: Offset(0, 18),
+      ),
+    ],
+  );
+
   /// Clear glass in the kit: slider and segmented thumbs. No blur,
   /// distortion 0.08, depth 0.4. The shadow is not from the kit; it keeps the
   /// knob visible over a flat track.
@@ -143,6 +203,11 @@ class LiquidGlassProfile {
   /// luminosity wash; hue survives).
   final double lumaTarget;
   final double lumaMix;
+
+  /// How much of [lumaMix] also pulls luminance above [lumaTarget] down
+  /// toward it: 0 (the default) only lifts dark backdrop, 1 is a two-way
+  /// wash, as 0.1.0's panel was.
+  final double lumaPull;
 
   /// Specular rim intensity at rest.
   final double specular;

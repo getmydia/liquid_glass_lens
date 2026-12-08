@@ -350,12 +350,12 @@ void main() {
       'pill': (
         GlassTokens.osdPillTintOpacity,
         GlassTokens.controlAdaptiveMax,
-        LiquidGlassProfile.lens.brightness,
+        LiquidGlassProfile.osdPill.brightness,
       ),
       'panel': (
         GlassTokens.osdPanelTintOpacity,
         GlassTokens.modalAdaptiveMax,
-        LiquidGlassProfile.panel.brightness,
+        LiquidGlassProfile.osdPanel.brightness,
       ),
     };
     osdRoles.forEach((name, role) {
@@ -390,7 +390,7 @@ void main() {
             DepthTokens.osdTint,
             alpha,
             v,
-            LiquidGlassProfile.panel.brightness,
+            LiquidGlassProfile.osdPanel.brightness,
           );
           expect(
             contrastRatio(palette.textSecondary, bg),

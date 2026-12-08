@@ -194,4 +194,9 @@ abstract final class GlassTokens {
   /// draw the accent and status tones as text, so it keeps a heavier base
   /// than [modalTintOpacity]; set by the same sweep.
   static const double osdPanelTintOpacity = 0.35;
+
+  /// Spacing of the adaptive tint's luma grid on OSD glass: 0.1.0's 12 pt,
+  /// wider than the kit's [adaptiveRadius], so a bright patch near an OSD
+  /// glyph raises the tint as it did before the kit was retuned.
+  static const double osdAdaptiveRadius = 12.0;
 }

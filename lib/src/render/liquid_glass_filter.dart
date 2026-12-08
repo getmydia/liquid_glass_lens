@@ -35,6 +35,7 @@ class LiquidGlassFilter extends SingleChildRenderObjectWidget {
     this.profile = LiquidGlassProfile.lens,
     this.adaptiveLumaLow = GlassTokens.adaptiveLumaLow,
     this.adaptiveLumaHigh = GlassTokens.adaptiveLumaHigh,
+    this.adaptiveRadius = GlassTokens.adaptiveRadius,
     super.child,
   });
 
@@ -56,6 +57,10 @@ class LiquidGlassFilter extends SingleChildRenderObjectWidget {
   /// [GlassTokens.adaptiveLumaLow] and [GlassTokens.adaptiveLumaHigh].
   final double adaptiveLumaLow;
   final double adaptiveLumaHigh;
+
+  /// Spacing of the 3x3 grid the adaptive tint reads its luma from, logical
+  /// pixels. Defaults to [GlassTokens.adaptiveRadius].
+  final double adaptiveRadius;
 
   /// Share one backdrop pass with the enclosing `BackdropGroup`. Honoured
   /// only on the frosted path, without the lens.
@@ -80,6 +85,7 @@ class LiquidGlassFilter extends SingleChildRenderObjectWidget {
       profile: profile,
       adaptiveLumaLow: adaptiveLumaLow,
       adaptiveLumaHigh: adaptiveLumaHigh,
+      adaptiveRadius: adaptiveRadius,
     );
   }
 
