@@ -48,7 +48,12 @@ jobs:
       - uses: cachix/install-nix-action@v31
 
       # Keeps the render environment's store paths in the Actions cache.
-      - uses: DeterminateSystems/magic-nix-cache-action@main
+      # A cache outage must not fail the job: the render environment still
+      # builds without it, only slower.
+      - uses: DeterminateSystems/magic-nix-cache-action@84c0677f58dcedf3b91f8223ce36a9ea5b3c84b7 # v15
+        continue-on-error: true
+        with:
+          use-flakehub: false
 
       - name: Build the render environment
         run: nix develop .#render -c true
