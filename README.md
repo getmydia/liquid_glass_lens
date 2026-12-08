@@ -30,13 +30,13 @@ Reduce Transparency replaces the glass with an opaque fill. Increase Contrast ra
 
 ## Comparison
 
-![The same glass panel drawn by six approaches over one backdrop](doc/images/compare-sheet.png)
+![The same glass panel drawn by seven approaches over one backdrop](doc/images/compare-sheet.png)
 
-Every panel above is 320x200 over the same backdrop, rendered by [`tool/compare`](tool/compare/lib/main.dart) using each library's primary glass widget at its documented defaults. The top-left panel is a standard Flutter `BackdropFilter` blur for reference. This package's panel uses `GlassSurface.control`, the kit's control role. Because that role applies a heavy blur before the lens runs, the shader bends an already soft image and looks close to a plain blur at 320x200. `liquid_glass_renderer` needs Flutter GPU for refraction, which Linux does not support, so its panel shows that package's `FakeGlass` fallback as noted in its caption.
+Every panel above is 320x200 over the same backdrop, rendered by [`tool/compare`](tool/compare/lib/main.dart) using each library's primary glass widget at its documented defaults. The top-left panel is a standard Flutter `BackdropFilter` blur for reference. This package's panel uses `GlassSurface.control`, the kit's control role. Because that role applies a heavy blur before the lens runs, the shader bends an already soft image and looks close to a plain blur at 320x200. `liquid_glass_renderer` needs Flutter GPU for refraction, which Linux does not support, so its panel shows that package's `FakeGlass` fallback as noted in its caption. The second panel is Apple's own Liquid Glass, SwiftUI `glassEffect(.regular)` captured on macOS 27.2 by [`tool/compare_native`](tool/compare_native). It is there as a reference for the real thing. It is not a Flutter library.
 
 ![A Flutter BackdropFilter blur beside this package's lens over diagonal stripes, each with a 3x zoom of its top-left corner; the stripes bend around the lens rim and run straight under the blur](doc/images/compare-showcase.png)
 
-At a lighter blur the lens effect is easier to see. Both panels above use blur sigma 4 and the same tint, with a 3x zoom on the top-left corner. Left is a Flutter `BackdropFilter`; right is `LiquidGlassFilter` with the lens profile, where the diagonal stripes curve around the rim and pick up a specular highlight.
+At a lighter blur the lens effect is easier to see. Both panels above use blur sigma 4 and the same tint, with a 3x zoom on the top-left corner. Left is a Flutter `BackdropFilter`; right is `LiquidGlassFilter` with the lens profile, where the diagonal stripes curve around the rim and pick up a specular highlight. The third column is SwiftUI `glassEffect(.clear)` over the same stripes. On macOS it blurs them far more than either Flutter panel.
 
 | Feature | liquid_glass_lens | [liquid_glass_renderer](https://pub.dev/packages/liquid_glass_renderer) | [flutter_liquid_glass](https://pub.dev/packages/flutter_liquid_glass) | [liquid_glass_kit](https://pub.dev/packages/liquid_glass_kit) | [glassmorphism](https://pub.dev/packages/glassmorphism) |
 | --- | --- | --- | --- | --- | --- |
