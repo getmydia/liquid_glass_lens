@@ -23,7 +23,7 @@
       pkgs = nixpkgs.legacyPackages.${system};
       lib = pkgs.lib;
 
-      # Outfit is GlassTheme.defaultFontFamily and the lab's display face; it
+      # Outfit is the lab's display face and its glass button font; it
       # is not in nixpkgs on its own, so take the one file from google/fonts
       # at the commit this nixpkgs packages.
       outfit = pkgs.runCommand "outfit-font" { } ''

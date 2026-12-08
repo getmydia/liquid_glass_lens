@@ -125,7 +125,8 @@ platforms it reports neither, so set them through `GlassAccessibilityScope`.
 ## Theming
 
 `GlassTheme` is a `ThemeExtension`. Every field is optional and falls back to
-a warm dark palette.
+a warm dark palette. The package ships no font: unless you set `fontFamily`,
+glass button labels use your app's text font.
 
 ```dart
 ThemeData(

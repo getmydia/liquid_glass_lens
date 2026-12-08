@@ -159,7 +159,10 @@ class _CompareAppState extends State<_CompareApp> {
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
       brightness: Brightness.dark,
-      extensions: const [GlassStyle(liquid: true), GlassTheme()],
+      extensions: const [
+        GlassStyle(liquid: true),
+        GlassTheme(fontFamily: 'Outfit'),
+      ],
     ),
     home: Scaffold(
       backgroundColor: Colors.black,

@@ -126,9 +126,6 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
   /// The default [prominentButtonHeight].
   static const double defaultProminentButtonHeight = 44;
 
-  /// The default [fontFamily].
-  static const String defaultFontFamily = 'Outfit';
-
   /// Text and icons on glass and Frosted controls.
   final Color? foreground;
 
@@ -188,7 +185,8 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
   /// Height of a Frosted dialog action.
   final double? prominentButtonHeight;
 
-  /// Font family of glass button labels.
+  /// Font family of glass button labels. Unset, labels inherit the ambient
+  /// [DefaultTextStyle] font; the package ships no font of its own.
   final String? fontFamily;
 
   /// The tint glass follows in [context], for an app that tints its chrome
@@ -231,7 +229,7 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
   double get resolvedButtonHeight => buttonHeight ?? defaultButtonHeight;
   double get resolvedProminentButtonHeight =>
       prominentButtonHeight ?? defaultProminentButtonHeight;
-  String get resolvedFontFamily => fontFamily ?? defaultFontFamily;
+  String? get resolvedFontFamily => fontFamily;
 
   /// The tint glass follows in [context].
   GlassTintColors ambientTint(BuildContext context) =>

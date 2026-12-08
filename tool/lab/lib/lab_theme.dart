@@ -180,7 +180,7 @@ class LabTheme {
       splashColor: liquid ? null : Colors.transparent,
       extensions: [
         GlassStyle(liquid: liquid),
-        const GlassTheme(),
+        const GlassTheme(fontFamily: displayFamily),
       ],
 
       // Font family - matches web app

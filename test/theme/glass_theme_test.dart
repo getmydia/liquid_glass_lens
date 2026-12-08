@@ -56,7 +56,7 @@ void main() {
     expect(t.resolvedModalRadius, 20);
     expect(t.resolvedButtonHeight, 40);
     expect(t.resolvedProminentButtonHeight, 44);
-    expect(t.resolvedFontFamily, 'Outfit');
+    expect(t.resolvedFontFamily, isNull);
     expect(t.resolvedOnGlass, const Color(0xFFFFFFFF));
     expect(t.resolvedProminentFill, const Color(0xFFFFFFFF));
   });

@@ -56,6 +56,7 @@ Color get labInk => labLight ? labLightInk : Colors.white;
 /// dark ink ([GlassTheme.prominentFill]) and take a white label
 /// ([GlassTheme.background]); `onGlass` darkens the glass button label.
 const GlassTheme labLightGlassTheme = GlassTheme(
+  fontFamily: 'Outfit',
   foreground: labLightInk,
   onGlass: labLightInk,
   prominentFill: labLightInk,
