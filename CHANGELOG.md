@@ -8,10 +8,19 @@ controls on an iPhone (`doc/images/compare-controls.png`). The frosted branch
   softer rim, and the control role's base tint is 0.04 (was 0.2), so a button
   over dark or mid content shows it through, as on iOS. The adaptive tint
   still rises over bright content, so white labels keep 4.5:1.
-- Clearer panels. Dialogs, sheets and popovers blur at sigma 8 (was 15) with
-  saturation 1.5, a modal base tint of 0.2 (was 0.35) and a luminosity wash
-  toward 0.24 at 0.55 (was 0.1 at 0.3): black behind them lifts to a grey
-  and coloured content keeps its hue, instead of a dark smoked panel.
+- Clearer panels. Dialogs, sheets and popovers blur at sigma 7 (was 15)
+  with saturation 1.1, a thinner rim and stronger edge bending. The modal
+  base tint is 0.05 (was 0.35) and its adaptive tint ramps later, between
+  backdrop luma 0.25 and 1.0 (`GlassTokens.modalAdaptiveLumaLow` and
+  `modalAdaptiveLumaHigh`, passed through the new
+  `GlassSurface.liquidAdaptiveLumaLow` and `liquidAdaptiveLumaHigh`). The
+  luminosity wash now only lifts: black behind a panel becomes a dark grey
+  (toward 0.24 at 0.55) and brighter colours pass through with their hue,
+  instead of a dark smoked panel.
+- A liquid `GlassDialog` draws its content as vibrant secondary text, the
+  foreground at `GlassTokens.glassSecondaryAlpha` (0.65), as iOS's
+  `secondaryLabel`, instead of `GlassTheme.foregroundSecondary`. The
+  legibility sweep rates it at 3:1 over modal glass, and text at 4.5:1.
 - `GlassButton(prominent: true)` fills the capsule with `GlassTheme.accent`,
   Apple's `glassProminent` button, and is a `FilledButton` on Frosted. The
   new `GlassTheme.onAccent` sets its label; unset, it is white on a dark

@@ -60,15 +60,15 @@ Three profiles (`LiquidGlassProfile`) share the one shader. The **lens** is
 the floating control layer: buttons, chips, badges and pills. It bends the backdrop at the rim, lights every edge and shades the
 interior a little. The **panel** is for large surfaces: dialogs, sheets, popovers and floating
 side panes (`glassModalSurface` builds one). It blurs harder than the lens,
-washes the backdrop's luminance toward a grey (lifting black, pulling bright
-colours down while keeping their hue), and keeps a discreet rim. Hover and
-press do not light it.
+lifts dark backdrop luminance toward a grey (black reads as a dark grey,
+brighter colours pass through with their hue), and keeps a discreet rim.
+Hover and press do not light it.
 The **clear** profile is for slider and segmented thumbs: no blur, a faint
 bend.
 
 Panels refract. The edge band is the depth times the corner radius, so a
-panel with a 28pt radius has a wide band, and the distortion (0.3, gentler than
-the lens's 0.4) spreads over it: the bend is soft and wide where the lens's is
+panel with a 28pt radius has a wide band, and the distortion (0.5) spreads
+over it: the bend is soft and wide where the lens's is
 tight. Panels do not fringe colour (dispersion is 0 everywhere, as in the kit)
 and have no inner glow.
 
@@ -98,7 +98,7 @@ Our values:
 | Profile | `blurSigma` | `depth` | `distortion` | `saturation` | `brightness` | `lumaTarget` / `lumaMix` | `shadow` |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `lens` | 3 | 0.4 | 1.25 | 1.3 | 0.07 | 0 / 0 | 0 8 15, black 4% |
-| `panel` | 8 | 0.9 | 0.3 | 1.5 | 0 | 0.24 / 0.55 | 0 18 48, black 45% |
+| `panel` | 7 | 0.9 | 0.5 | 1.1 | 0 | 0.24 / 0.55 | 0 18 48, black 45% |
 | `clear` | 0 | 0.4 | 0.08 | 1.0 | 0.02 | 0 / 0 | 0 2 8, black 15% (ours) |
 
 The lens takes the kit's light blur (6, sigma 3): on an iPhone, backdrop text
@@ -106,8 +106,13 @@ shows through a glass button softened but recognisable, and an earlier blur of
 20 read as frosted plastic beside it. Its side and volume light drew a white
 outline around every button, so the rim stays lit at the top and bottom only
 (`sideLight` 0, `rimHairline` 0.2, `specular` 0.5, a 1 pt rim) with no volume
-shading. The panel's blur (8) and saturation (1.5) were tuned the same way:
-the capture's alert and menu keep the colour of what is behind them. The kit
+shading. The panel's blur (7) and saturation (1.1) were tuned the same way,
+sampling the iPhone capture: a green stripe behind its menu keeps its hue at
+about 0.77 of its brightness, its stripe edges stay soft bands rather than a
+glow, and text behind it is a smudge. A 12 sigma blur spread the stripes into
+wide glows and saturation 1.5 deepened them, neither of which the capture
+shows. The rim hairline is 0.25 and the edge distortion 0.5, so the rim reads
+as a thin light line with the backdrop bending under it, not a grey border. The kit
 is a starting point to tune by eye against the iPhone capture and the previous
 render (`tool/glass-diff.sh`), not a target to copy.
 
@@ -117,8 +122,10 @@ radius, capped at half the short side (`LiquidGlassUniforms.edgeBandFor`).
 
 The panel's `lumaTarget` and `lumaMix` stand in for the luminosity wash: a luminosity
 blend keeps the backdrop's hue and takes the fill's luminance, so the shader
-pulls the backdrop's luminance toward `lumaTarget` by `lumaMix` and leaves the
-hue alone. The kit's normal-blend part of the wash is the surface tint, which
+lifts backdrop luminance below `lumaTarget` toward it by `lumaMix` and leaves
+the hue alone. Luminance above the target is untouched: an earlier two-way
+wash also pulled bright colours down, which with the adaptive tint on top
+turned every stripe behind a dialog a muddy dark. The kit's normal-blend part of the wash is the surface tint, which
 stays per role. The target (0.24) and share (0.55) are read from the iPhone
 capture, where an alert over black is a grey near 0.14 and coloured stripes
 behind it keep their hue; the kit's darker grey 25 wash plus our role tint
@@ -339,13 +346,16 @@ reads the brightest luma of the blurred backdrop in a 3x3 grid centred on it,
 patch under a glyph always raises the tint there. The tint alpha then moves
 from the base (dark content) to the maximum (bright content) with a
 smoothstep between `adaptiveLumaLow` (0.15) and
-`adaptiveLumaHigh` (0.9). A surface that passes
+`adaptiveLumaHigh` (0.9). Modal glass ramps later, between
+`modalAdaptiveLumaLow` (0.25) and `modalAdaptiveLumaHigh` (1.0), passed
+through `GlassSurface.liquidAdaptiveLumaLow` and `liquidAdaptiveLumaHigh`. A
+surface that passes
 `adaptiveTintMax` null keeps a fixed tint. The values live in `GlassTokens`.
 
 | Role | Base | Adaptive max |
 | --- | --- | --- |
 | Chrome | `chromeTintOpacity` 0.3 | `chromeAdaptiveMax` 0.9 |
-| Modal | `modalTintOpacity` 0.2 | `modalAdaptiveMax` 0.85 |
+| Modal | `modalTintOpacity` 0.05 | `modalAdaptiveMax` 0.85 |
 | Control | `controlTintOpacity` 0.04 | `controlAdaptiveMax` 0.65 |
 
 The base tints are as low as the sweeps below allow, so glass over dark
@@ -372,6 +382,24 @@ shader lifts the backdrop by the profile's `brightness` before tinting while
 the tint alpha still reads the unlifted luma, so the test lifts each grey the
 same way.
 Change the curve in the shader and in `liquidAdaptiveAlpha` together.
+
+Modal glass has its own sweep. On iOS an alert or menu stays nearly clear and
+takes its legibility from the blur and the labels: a white title and
+translucent white secondary text (`secondaryLabel`), not a dark wash. The
+kit does the same. A liquid `GlassDialog` draws its content in the foreground
+at `glassSecondaryAlpha` (0.65) instead of the solid `foregroundSecondary`,
+and the modal sweep rates text at 4.5:1 and that vibrant secondary at 3:1,
+composited over the glass, with the modal base (0.05) and the modal ramp.
+The luma the ramp reads is the blurred backdrop's, so thin bright detail
+behind a panel counts for little and only broad bright areas raise the
+tint. The OSD panel shares the panel profile but keeps the shared ramp and
+its own base, because it draws solid status tones and translucent whites
+that the sweep above does not cover.
+
+Over broad bright content the panel still darkens more than an iPhone's
+does: a light green stripe behind a menu keeps about 0.77 of its brightness
+on iOS, where white text over it measures near 3.2:1. The kit holds 4.5:1
+there instead, so the same stripe ends darker.
 
 ## Running the lab
 
