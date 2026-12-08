@@ -3,11 +3,10 @@ import 'package:flutter/painting.dart';
 
 /// The shader values that differ between Liquid Glass materials.
 ///
-/// [lens] is the floating control layer: a frosted blur, a bent rim, and a
-/// specular rim lit from above and below. It keeps the material it had before
-/// the iOS 27 kit mapping, because the kit's Small UI values rendered nearly
-/// clear with a white outline here. Large surfaces take [panel], the kit's
-/// Large UI: a heavier blur and a luminosity wash with a discreet edge.
+/// [lens] is the floating control layer: a light blur, a bent rim, and a
+/// specular rim lit from above and below, nearly clear like Apple's glass
+/// controls. Large surfaces take [panel], the kit's Large UI: a heavier blur
+/// and a luminosity wash with a discreet edge.
 /// [clear] is the kit's clear glass for slider and segmented thumbs. Tint and
 /// adaptive tint stay per surface.
 @immutable
@@ -33,13 +32,14 @@ class LiquidGlassProfile {
     required this.shadow,
   });
 
-  /// Small UI in the kit: buttons, chips, badges and pills. The reference Small UI (blur 6, distortion 0.4, depth 0.8, side and
-  /// volume light) rendered nearly clear with a white outline here, so the
-  /// lens keeps the frosted material it had before the kit mapping: a heavy
-  /// blur, a rim lit at the top and bottom, a faint hairline elsewhere, and
-  /// the kit's shadow. Tune it by eye with `tool/glass-diff.sh`.
+  /// Small UI in the kit: buttons, chips, badges and pills. It takes the
+  /// kit's light blur (6, sigma 3), so backdrop text shows through softened
+  /// as it does on an iPhone, but not its side and volume light, which drew a
+  /// white outline around every button: the rim is lit at the top and bottom
+  /// with a faint hairline elsewhere. Tuned by eye against the iPhone capture
+  /// in `tool/compare_native` with `tool/glass-diff.sh`.
   static const LiquidGlassProfile lens = LiquidGlassProfile(
-    blurSigma: 20,
+    blurSigma: 3,
     depth: 0.4,
     distortion: 1.25,
     dispersion: 0.05,
@@ -47,12 +47,12 @@ class LiquidGlassProfile {
     brightness: 0.07,
     lumaTarget: 0,
     lumaMix: 0,
-    specular: 0.85,
-    rimWidth: 1.5,
-    rimHairline: 0.12,
+    specular: 0.5,
+    rimWidth: 1.0,
+    rimHairline: 0.2,
     sideLight: 0,
     bottomLight: 0.6,
-    innerGlow: 0.12,
+    innerGlow: 0.05,
     volumeSide: 0,
     volumeEnds: 0,
     interactive: true,
@@ -63,26 +63,27 @@ class LiquidGlassProfile {
 
   /// Large UI in the kit: dialogs, sheets, popovers, menus, cards
   /// and floating side panes. Reference: blur 30, saturation 1.2, distortion 0.3,
-  /// depth 0.9, a grey 25 luminosity wash, shadow 0 18 48 at 45%. [lumaMix]
-  /// uses the Medium UI share: the Large share plus our role tint reads as an
-  /// opaque slab.
+  /// depth 0.9, a grey 25 luminosity wash, shadow 0 18 48 at 45%. The blur,
+  /// saturation and wash are read from the iPhone capture instead, where an
+  /// alert keeps the colour of what is behind it and lifts black to a grey:
+  /// the kit's darker wash plus our role tint read as a smoked slab.
   static const LiquidGlassProfile panel = LiquidGlassProfile(
-    blurSigma: 15,
+    blurSigma: 8,
     depth: 0.9,
     distortion: 0.3,
     dispersion: 0,
-    saturation: 1.2,
+    saturation: 1.5,
     brightness: 0,
-    lumaTarget: 0.1,
-    lumaMix: 0.3,
-    specular: 0.45,
+    lumaTarget: 0.24,
+    lumaMix: 0.55,
+    specular: 0.5,
     rimWidth: 1.0,
     rimHairline: 0.4,
     sideLight: 0.4,
     bottomLight: 0.3,
     innerGlow: 0,
     volumeSide: 0,
-    volumeEnds: 0.08,
+    volumeEnds: 0.03,
     interactive: false,
     shadow: [
       BoxShadow(

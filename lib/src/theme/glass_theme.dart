@@ -59,6 +59,7 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
     this.error,
     this.onGlass,
     this.prominentFill,
+    this.onAccent,
     this.controlRadius,
     this.modalRadius,
     this.buttonHeight,
@@ -132,10 +133,14 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
   /// Secondary text (dialog content).
   final Color? foregroundSecondary;
 
-  /// A disabled control's label.
+  /// A disabled control's label. Unset, a disabled Liquid Glass button fades
+  /// its label to 40% of its enabled colour, as Apple's do, and Frosted
+  /// controls use [defaultForegroundDisabled].
   final Color? foregroundDisabled;
 
-  /// Focus sides and the Frosted dialog's icon.
+  /// The tint colour: the fill of a prominent `GlassButton` and the active
+  /// track of a `GlassSlider` on Liquid Glass (Apple draws both in the app's
+  /// tint), focus sides, and the Frosted dialog's icon.
   final Color? accent;
 
   /// The app ground; also the label colour on [prominentFill] (a selected
@@ -172,6 +177,11 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
   /// the chip colour when Frosted) and of a dialog's primary action. Labels
   /// on it take [background]. Default white.
   final Color? prominentFill;
+
+  /// The label on an [accent] fill (a prominent `GlassButton`). Unset, white
+  /// on a dark accent and [background] on a light one, whichever
+  /// `ThemeData.estimateBrightnessForColor` picks for the accent.
+  final Color? onAccent;
 
   /// Corner radius of Frosted buttons and dialog actions.
   final double? controlRadius;
@@ -224,6 +234,11 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
   Color get resolvedError => error ?? defaultError;
   Color get resolvedOnGlass => onGlass ?? defaultOnGlass;
   Color get resolvedProminentFill => prominentFill ?? defaultProminentFill;
+  Color get resolvedOnAccent =>
+      onAccent ??
+      (ThemeData.estimateBrightnessForColor(resolvedAccent) == Brightness.dark
+          ? const Color(0xFFFFFFFF)
+          : resolvedBackground);
   double get resolvedControlRadius => controlRadius ?? defaultControlRadius;
   double get resolvedModalRadius => modalRadius ?? defaultModalRadius;
   double get resolvedButtonHeight => buttonHeight ?? defaultButtonHeight;
@@ -271,6 +286,7 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
     Color? error,
     Color? onGlass,
     Color? prominentFill,
+    Color? onAccent,
     double? controlRadius,
     double? modalRadius,
     double? buttonHeight,
@@ -295,6 +311,7 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
     error: error ?? this.error,
     onGlass: onGlass ?? this.onGlass,
     prominentFill: prominentFill ?? this.prominentFill,
+    onAccent: onAccent ?? this.onAccent,
     controlRadius: controlRadius ?? this.controlRadius,
     modalRadius: modalRadius ?? this.modalRadius,
     buttonHeight: buttonHeight ?? this.buttonHeight,
@@ -335,6 +352,7 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
       error: c(resolvedError, other.resolvedError),
       onGlass: c(resolvedOnGlass, other.resolvedOnGlass),
       prominentFill: c(resolvedProminentFill, other.resolvedProminentFill),
+      onAccent: c(resolvedOnAccent, other.resolvedOnAccent),
       controlRadius: d(resolvedControlRadius, other.resolvedControlRadius),
       modalRadius: d(resolvedModalRadius, other.resolvedModalRadius),
       buttonHeight: d(resolvedButtonHeight, other.resolvedButtonHeight),
@@ -367,6 +385,7 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
       other.error == error &&
       other.onGlass == onGlass &&
       other.prominentFill == prominentFill &&
+      other.onAccent == onAccent &&
       other.controlRadius == controlRadius &&
       other.modalRadius == modalRadius &&
       other.buttonHeight == buttonHeight &&
@@ -393,6 +412,7 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
     error,
     onGlass,
     prominentFill,
+    onAccent,
     controlRadius,
     modalRadius,
     buttonHeight,

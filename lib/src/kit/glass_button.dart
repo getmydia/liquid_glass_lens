@@ -8,10 +8,13 @@ import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
 import 'package:liquid_glass_lens/src/render/glass_hit_target.dart';
 import 'package:liquid_glass_lens/src/render/glass_interaction.dart';
 import 'package:liquid_glass_lens/src/theme/glass_theme.dart';
+import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 
-/// A text button floating over content (a secondary action) on Liquid
-/// Glass: a neutral glass capsule with a white label and the Liquid Glass
-/// press feel. Elsewhere it is a plain [OutlinedButton].
+/// A text button floating over content on Liquid Glass: a neutral glass
+/// capsule with a white label and the Liquid Glass press feel, or with
+/// [prominent] a capsule filled with [GlassTheme.accent] (Apple's
+/// `glassProminent` button). Elsewhere it is a plain [OutlinedButton], or a
+/// [FilledButton] when [prominent].
 class GlassButton extends StatelessWidget {
   const GlassButton({
     super.key,
@@ -21,6 +24,7 @@ class GlassButton extends StatelessWidget {
     this.height,
     this.buttonKey,
     this.grouped = false,
+    this.prominent = false,
   });
 
   final String label;
@@ -38,7 +42,20 @@ class GlassButton extends StatelessWidget {
   /// Shares the enclosing `BackdropGroup`'s blur pass (glass path only).
   final bool grouped;
 
+  /// The primary action: on Liquid Glass the capsule is filled with
+  /// [GlassTheme.accent] and labelled in [GlassTheme.onAccent].
+  final bool prominent;
+
+  /// Horizontal padding of the glass capsule, and the gap between its icon
+  /// and label, measured from SwiftUI's glass buttons.
+  static const double _glassPadding = 14;
+  static const double _glassIconGap = 6;
+
   static const double _frostedHitTarget = 48;
+
+  /// Opacity of a disabled glass label when the theme sets no
+  /// [GlassTheme.foregroundDisabled].
+  static const double _disabledLabelAlpha = 0.4;
 
   /// The Frosted outline. With [GlassTheme.directionalInput] the hairline
   /// holds in every state: the theme's focus builder draws the focus ring
@@ -55,6 +72,35 @@ class GlassButton extends StatelessWidget {
     );
   }
 
+  /// The glass capsule. Enabled, it is [GlassSurface.control], whose tint
+  /// adapts so the white label keeps 4.5:1 over any backdrop. Disabled, the
+  /// label is meant to fade, so the tint stays at its clear base, as Apple's
+  /// disabled glass buttons do.
+  Widget _surface({
+    required BorderRadius radius,
+    required bool enabled,
+    required Color? prominentColor,
+    required Widget child,
+  }) {
+    if (enabled || prominentColor != null) {
+      return GlassSurface.control(
+        borderRadius: radius,
+        prominentColor: prominentColor,
+        grouped: grouped,
+        child: child,
+      );
+    }
+    return GlassSurface(
+      blurSigma: GlassTokens.chromeBlurSigma,
+      tint: GlassTint.surface,
+      tintOpacity: GlassTokens.controlAdaptiveMax,
+      liquidTintOpacity: GlassTokens.controlTintOpacity,
+      borderRadius: radius,
+      grouped: grouped,
+      child: child,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final icon = this.icon;
@@ -65,20 +111,42 @@ class GlassButton extends StatelessWidget {
         minimumSize: Size(0, frostedHeight),
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ).copyWith(side: _frostedSide(theme));
-      final button = icon == null
-          ? OutlinedButton(
-              key: buttonKey,
-              onPressed: onPressed,
-              style: style,
-              child: Text(label),
-            )
-          : OutlinedButton.icon(
-              key: buttonKey,
-              onPressed: onPressed,
-              style: style,
-              icon: Icon(icon),
-              label: Text(label),
-            );
+      final Widget button;
+      if (prominent) {
+        final filled = FilledButton.styleFrom(
+          minimumSize: Size(0, frostedHeight),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        );
+        button = icon == null
+            ? FilledButton(
+                key: buttonKey,
+                onPressed: onPressed,
+                style: filled,
+                child: Text(label),
+              )
+            : FilledButton.icon(
+                key: buttonKey,
+                onPressed: onPressed,
+                style: filled,
+                icon: Icon(icon),
+                label: Text(label),
+              );
+      } else {
+        button = icon == null
+            ? OutlinedButton(
+                key: buttonKey,
+                onPressed: onPressed,
+                style: style,
+                child: Text(label),
+              )
+            : OutlinedButton.icon(
+                key: buttonKey,
+                onPressed: onPressed,
+                style: style,
+                icon: Icon(icon),
+                label: Text(label),
+              );
+      }
       final visual = theme.focus(
         context,
         theme.press(context, button, enabled: onPressed != null),
@@ -103,14 +171,20 @@ class GlassButton extends StatelessWidget {
     }
     final glassHeight = height ?? LiquidGeometry.buttonMedium;
     final radius = BorderRadius.circular(glassHeight / 2);
-    final foreground = onPressed == null
-        ? theme.resolvedForegroundDisabled
-        : theme.resolvedOnGlass;
+    final enabled = onPressed != null;
+    final onFill = prominent ? theme.resolvedOnAccent : theme.resolvedOnGlass;
+    // Disabled, the label fades into the glass as Apple's does, unless the
+    // theme names a disabled colour.
+    final foreground = enabled
+        ? onFill
+        : theme.foregroundDisabled ??
+              onFill.withValues(alpha: _disabledLabelAlpha);
     final glass = GlassInteraction(
-      enabled: onPressed != null,
-      child: GlassSurface.control(
-        borderRadius: radius,
-        grouped: grouped,
+      enabled: enabled,
+      child: _surface(
+        radius: radius,
+        enabled: enabled,
+        prominentColor: prominent ? theme.resolvedAccent : null,
         child: Semantics(
           button: true,
           enabled: onPressed != null,
@@ -127,21 +201,23 @@ class GlassButton extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: BoxConstraints(minHeight: glassHeight),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 22),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: _glassPadding,
+                  ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       if (icon != null) ...[
-                        Icon(icon, size: 22, color: foreground),
-                        const SizedBox(width: 8),
+                        Icon(icon, size: 24, color: foreground),
+                        const SizedBox(width: _glassIconGap),
                       ],
                       Text(
                         label,
                         style: TextStyle(
                           fontFamily: theme.resolvedFontFamily,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w500,
                           color: foreground,
                         ),
                       ),

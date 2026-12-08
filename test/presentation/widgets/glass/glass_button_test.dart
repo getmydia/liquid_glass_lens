@@ -6,6 +6,7 @@ import '../../../test_utils/glass_test_theme.dart';
 
 import 'package:liquid_glass_lens/src/core/liquid_geometry.dart';
 import 'package:liquid_glass_lens/src/theme/glass_theme.dart';
+import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/kit/glass_button.dart';
 import 'package:liquid_glass_lens/src/render/glass_interaction.dart';
 import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
@@ -261,7 +262,7 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('a null onPressed dims the label to textDisabled', (
+  testWidgets('a null onPressed fades the label into the glass', (
     tester,
   ) async {
     await tester.pumpWidget(_host(() {}));
@@ -270,8 +271,74 @@ void main() {
     await tester.pumpWidget(_host(null));
     expect(
       tester.widget<Text>(find.text('All episodes')).style!.color,
-      GlassTheme.defaultForegroundDisabled,
+      Colors.white.withValues(alpha: 0.4),
     );
+  });
+
+  group('prominent', () {
+    const accent = Color(0xFF0A84FF);
+    Widget host({required bool liquid, VoidCallback? onPressed}) => MaterialApp(
+      theme: _theme(
+        liquid: liquid,
+        glass: const GlassTheme(accent: accent),
+      ),
+      home: Scaffold(
+        body: Center(
+          child: GlassButton(
+            label: 'Remove',
+            prominent: true,
+            onPressed: onPressed,
+          ),
+        ),
+      ),
+    );
+
+    testWidgets('liquid fills the capsule with the accent, labelled onAccent', (
+      tester,
+    ) async {
+      await tester.pumpWidget(host(liquid: true, onPressed: () {}));
+      final surface = tester.widget<GlassSurface>(find.byType(GlassSurface));
+      expect(
+        surface.fillColor,
+        accent.withValues(alpha: GlassTokens.prominentTintOpacity),
+      );
+      expect(
+        tester.widget<Text>(find.text('Remove')).style!.color,
+        Colors.white,
+      );
+    });
+
+    testWidgets('frosted is a FilledButton', (tester) async {
+      await tester.pumpWidget(host(liquid: false, onPressed: () {}));
+      expect(find.byType(FilledButton), findsOneWidget);
+      expect(find.byType(OutlinedButton), findsNothing);
+    });
+  });
+
+  testWidgets('disabled, the glass keeps its clear base tint', (tester) async {
+    await tester.pumpWidget(_host(() {}));
+    final enabled = tester.widget<GlassSurface>(find.byType(GlassSurface));
+    expect(enabled.liquidAdaptiveMax, GlassTokens.controlAdaptiveMax);
+    await tester.pumpWidget(_host(null));
+    final disabled = tester.widget<GlassSurface>(find.byType(GlassSurface));
+    expect(disabled.liquidTintOpacity, GlassTokens.controlTintOpacity);
+    expect(disabled.liquidAdaptiveMax, isNull);
+  });
+
+  testWidgets('disabled, a themed foregroundDisabled wins', (tester) async {
+    const grey = Color(0xFF808080);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: _theme(
+          liquid: true,
+          glass: const GlassTheme(foregroundDisabled: grey),
+        ),
+        home: const Scaffold(
+          body: Center(child: GlassButton(label: 'Off', onPressed: null)),
+        ),
+      ),
+    );
+    expect(tester.widget<Text>(find.text('Off')).style!.color, grey);
   });
 
   testWidgets('grouped passes through to the glass surface', (tester) async {

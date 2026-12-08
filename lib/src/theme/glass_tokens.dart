@@ -41,9 +41,10 @@ abstract final class GlassTokens {
   /// white at 4.43:1 over white video.
   static const double dryPressGlow = 0.03;
 
-  /// Opacity of `GlassSlider`'s white knob where there is no shader to
-  /// refract with (dry glass, a missing shader program, Reduce Transparency).
-  static const double knobFillOpacity = 0.85;
+  /// Opacity of `GlassSlider`'s white knob: at rest (Apple's knob is solid
+  /// white and turns to glass only while dragged), and wherever there is no
+  /// shader to refract with (a missing shader program, Reduce Transparency).
+  static const double knobFillOpacity = 1.0;
 
   // ---------------------------------------------------------------------------
   // Liquid Glass
@@ -61,7 +62,7 @@ abstract final class GlassTokens {
   /// Spacing of the local luma taps the adaptive tint reads (logical px).
   /// The shader takes the brightest of a 3x3 grid this far apart, centred
   /// on each pixel.
-  static const double adaptiveRadius = 12.0;
+  static const double adaptiveRadius = 6.0;
 
   /// Glow under the finger while pressed, and its radius as a fraction of
   /// the surface's shorter side.
@@ -76,8 +77,8 @@ abstract final class GlassTokens {
   // shader raises it to over a bright one. The luma is the brightest nearby,
   // so it is the worst case under a glyph.
   static const double chromeTintOpacity = 0.3;
-  static const double modalTintOpacity = 0.35;
-  static const double controlTintOpacity = 0.2;
+  static const double modalTintOpacity = 0.2;
+  static const double controlTintOpacity = 0.04;
   static const double chromeAdaptiveMax = 0.9;
   static const double modalAdaptiveMax = 0.85;
   static const double controlAdaptiveMax = 0.65;
@@ -88,8 +89,9 @@ abstract final class GlassTokens {
   static const double scrollEdgeTopOpacity = 0.8;
   static const double scrollEdgeBottomOpacity = 0.35;
 
-  /// The prominent button's white tint (the design system's primary pill).
-  static const double prominentTintOpacity = 0.85;
+  /// Opacity of a prominent control's fill: a selected chip, a prominent
+  /// button. Apple draws both as a solid fill on the glass.
+  static const double prominentTintOpacity = 1.0;
 
   /// Added to the tint opacity when Increase Contrast is on.
   static const double highContrastTintBoost = 0.15;
@@ -105,9 +107,12 @@ abstract final class GlassTokens {
   /// Easing for the press swell: a slight overshoot before it settles.
   static const Curve pressCurve = Curves.easeOutBack;
 
-  /// Diameter of a floating glass icon button: 44, Apple's minimum touch
-  /// target.
+  /// Touch target of a floating glass icon button: 44, Apple's minimum.
   static const double iconButtonSize = 44.0;
+
+  /// Diameter of the glass circle a floating icon button draws inside its
+  /// [iconButtonSize] touch target: 34, SwiftUI's circular glass button.
+  static const double iconButtonGlassSize = 34.0;
 
   /// Clearance kept above and below a glass icon button in a short row.
   static const double iconButtonInset = 4.0;
@@ -151,4 +156,15 @@ abstract final class GlassTokens {
   /// dry glass: a warm near-black, fixed because the OSD sits over video, not
   /// the app ground.
   static const Color osdTint = Color(0xFF0C0B0A);
+
+  /// Base tint of an OSD pill (`OsdRole.pill`) on sampled glass. The OSD
+  /// draws white as faint as 0.80 alpha over video, so it keeps a heavier
+  /// base than [controlTintOpacity]; the "OSD sampled" sweep in
+  /// `liquid_glass_legibility_test.dart` sets it.
+  static const double osdPillTintOpacity = 0.2;
+
+  /// Base tint of an OSD panel (`OsdRole.panel`) on sampled glass. Panels
+  /// draw the accent and status tones as text, so it keeps a heavier base
+  /// than [modalTintOpacity]; set by the same sweep.
+  static const double osdPanelTintOpacity = 0.35;
 }

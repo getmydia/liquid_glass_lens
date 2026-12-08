@@ -39,6 +39,10 @@ class GlassChip extends StatelessWidget {
   final Key? chipKey;
 
   static const double _height = LiquidGeometry.buttonMedium;
+
+  /// Label size on Liquid Glass, near the 17 point body text Apple sets in
+  /// glass capsules, a step smaller for a chip.
+  static const double _fontSize = 16;
   static const double _frostedHeight = 30;
   static const double _frostedRadius = 8;
 
@@ -148,7 +152,8 @@ class GlassChip extends StatelessWidget {
                           style: Theme.of(context).textTheme.labelLarge
                               ?.copyWith(
                                 color: foreground,
-                                fontWeight: FontWeight.w600,
+                                fontSize: _fontSize,
+                                fontWeight: FontWeight.w500,
                               ),
                           child: avatar == null
                               ? label

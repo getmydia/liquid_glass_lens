@@ -147,7 +147,8 @@ class GlassSurface extends StatelessWidget {
   });
 
   /// A floating control: a circle or capsule over content (back, close, a
-  /// primary action; the white prominent pill with [prominentColor]). Casts the
+  /// primary action; a solid prominent fill, such as a selected chip or an
+  /// accent button, with [prominentColor]). Casts the
   /// lens shadow on Liquid Glass. Only used on Liquid Glass; the
   /// control widgets render Material elsewhere.
   GlassSurface.control({
@@ -275,7 +276,7 @@ class GlassSurface extends StatelessWidget {
     return _liquid(
       context,
       GlassTokens.osdTint,
-      pill ? GlassTokens.controlTintOpacity : GlassTokens.modalTintOpacity,
+      pill ? GlassTokens.osdPillTintOpacity : GlassTokens.osdPanelTintOpacity,
       access,
     );
   }

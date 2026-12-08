@@ -180,7 +180,9 @@ class LabTheme {
       splashColor: liquid ? null : Colors.transparent,
       extensions: [
         GlassStyle(liquid: liquid),
-        const GlassTheme(fontFamily: displayFamily),
+        // The accent is iOS's default tint (systemBlue, dark), so the kit's
+        // prominent button and slider match Apple's in tool/compare_native.
+        const GlassTheme(fontFamily: displayFamily, accent: Color(0xFF0A84FF)),
       ],
 
       // Font family - matches web app

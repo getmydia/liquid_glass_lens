@@ -190,7 +190,12 @@ class _GlassDialogState extends State<GlassDialog> {
                 children: [
                   if (icon != null)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+                      padding: const EdgeInsets.fromLTRB(
+                        _glassInset,
+                        _glassInset,
+                        _glassInset,
+                        0,
+                      ),
                       child: IconTheme.merge(
                         data: IconThemeData(color: theme.resolvedForeground),
                         child: icon,
@@ -199,10 +204,10 @@ class _GlassDialogState extends State<GlassDialog> {
                   if (title != null)
                     Padding(
                       padding: EdgeInsets.fromLTRB(
-                        24,
-                        icon == null ? 24 : 16,
-                        24,
-                        16,
+                        _glassInset,
+                        icon == null ? _glassInset : _glassGap,
+                        _glassInset,
+                        _glassGap,
                       ),
                       child: DefaultTextStyle.merge(
                         style: (textTheme.headlineSmall ?? const TextStyle())
@@ -217,10 +222,10 @@ class _GlassDialogState extends State<GlassDialog> {
                     Flexible(
                       child: SingleChildScrollView(
                         padding: EdgeInsets.fromLTRB(
-                          24,
-                          title == null ? 24 : 0,
-                          24,
-                          24,
+                          _glassInset,
+                          title == null ? _glassInset : 0,
+                          _glassInset,
+                          _glassGap,
                         ),
                         child: DefaultTextStyle.merge(
                           style: (textTheme.bodyMedium ?? const TextStyle())
@@ -233,7 +238,14 @@ class _GlassDialogState extends State<GlassDialog> {
                     ),
                   if (actions.isNotEmpty)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+                      // The actions' own touch targets add a few points
+                      // below the visible button.
+                      padding: const EdgeInsets.fromLTRB(
+                        _glassInset,
+                        0,
+                        _glassInset,
+                        _glassInset - 4,
+                      ),
                       child: _actionBar(actions),
                     ),
                 ],
@@ -247,6 +259,11 @@ class _GlassDialogState extends State<GlassDialog> {
 
   /// Gap between title, content and actions, and between stacked actions.
   static const double _actionGap = 8;
+
+  /// Liquid Glass: the card edge to its content, and the gap between title,
+  /// content and actions, as in an iOS alert.
+  static const double _glassInset = 20;
+  static const double _glassGap = 12;
 
   /// Card edge to actions; title and content add [textInset] to it.
   static const double _cardInset = 10;

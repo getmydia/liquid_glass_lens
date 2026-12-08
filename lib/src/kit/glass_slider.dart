@@ -9,13 +9,16 @@ import 'package:liquid_glass_lens/src/core/liquid_geometry.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_support.dart';
 import 'package:liquid_glass_lens/src/render/liquid_glass_filter.dart';
+import 'package:liquid_glass_lens/src/theme/glass_theme.dart';
 
-/// A slider whose knob is a clear Liquid Glass lens. Elsewhere it is the
-/// plain Material [Slider], with the same arguments.
+/// A slider with Apple's knob on Liquid Glass: a solid white capsule at
+/// rest that turns into a clear Liquid Glass lens while dragged. Elsewhere it
+/// is the plain Material [Slider], with the same arguments.
 ///
 /// On Liquid Glass the Material slider still owns the track and every
 /// gesture, with its thumb and overlay hidden. The knob is painted over it
-/// and ignores pointers.
+/// and ignores pointers. Unset, the active track takes [GlassTheme.accent]
+/// and the inactive track [GlassTheme.foreground] at a quarter opacity.
 class GlassSlider extends StatefulWidget {
   const GlassSlider({
     super.key,
@@ -61,6 +64,9 @@ class _GlassSliderState extends State<GlassSlider> {
 
   /// Knob opacity when `onChanged` is null.
   static const double _disabledOpacity = 0.5;
+
+  /// Opacity of the default inactive track on Liquid Glass.
+  static const double _inactiveTrackAlpha = 0.25;
 
   bool _dragging = false;
   bool _focused = false;
@@ -117,8 +123,14 @@ class _GlassSliderState extends State<GlassSlider> {
       max: widget.max,
       divisions: widget.divisions,
       label: widget.label,
-      activeColor: widget.activeColor,
-      inactiveColor: widget.inactiveColor,
+      activeColor: glass
+          ? widget.activeColor ?? GlassTheme.of(context).resolvedAccent
+          : widget.activeColor,
+      inactiveColor: glass
+          ? widget.inactiveColor ??
+                GlassTheme.of(context).resolvedForeground
+                    .withValues(alpha: _inactiveTrackAlpha)
+          : widget.inactiveColor,
     );
     if (!glass) return slider;
     final theme = SliderTheme.of(context);
@@ -186,7 +198,11 @@ class _GlassSliderState extends State<GlassSlider> {
                                 : 1.0,
                             duration: GlassTokens.pressDuration,
                             curve: GlassTokens.pressCurve,
-                            child: _Knob(opaque: opaque, ring: ring),
+                            child: _Knob(
+                              opaque: opaque,
+                              ring: ring,
+                              clear: enabled && _dragging,
+                            ),
                           ),
                         ),
                       ),
@@ -202,10 +218,13 @@ class _GlassSliderState extends State<GlassSlider> {
 }
 
 class _Knob extends StatelessWidget {
-  const _Knob({required this.opaque, required this.ring});
+  const _Knob({required this.opaque, required this.ring, required this.clear});
 
   /// Reduce Transparency: no lens, a flat white knob.
   final bool opaque;
+
+  /// While dragged the knob drops its white fill and shows the lens.
+  final bool clear;
 
   /// Keyboard focus: the same white ring `FocusHighlight` draws.
   final bool ring;
@@ -215,7 +234,7 @@ class _Knob extends StatelessWidget {
     const radius = BorderRadius.all(
       Radius.circular(_GlassSliderState._knobRadius),
     );
-    final filled = opaque || LiquidGlassSupport.program == null;
+    final filled = opaque || !clear || LiquidGlassSupport.program == null;
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: radius,

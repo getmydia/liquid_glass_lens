@@ -5,10 +5,12 @@
 // and blur are the identity over a uniform frame, saturation clamps at
 // white, brightness is modelled as each profile's lift of the grey
 // (clamped at white), and the specular only adds light at the rim, away
-// from glyphs. The model lifts only, which stays conservative: the shader's
-// luminosity wash pulls luminance toward 0.1, so over the bright backdrops
-// that set the worst case it only darkens. It can lift near-black, but only
-// up to 0.1 times lumaMix, never above 0.1. All presets are dark, so white is the worst backdrop. Text
+// from glyphs. The model lifts only, which stays conservative: the panel's
+// luminosity wash pulls luminance toward its lumaTarget (0.24), so over the
+// bright backdrops that set the worst case it only darkens. It can lift
+// near-black, but never above the target, and every text colour clears its
+// ratio against that grey before the tint is applied. All presets are
+// dark, so white is the worst backdrop. Text
 // holds WCAG SC 1.4.3 (4.5:1), icons and secondary text SC 1.4.11 (3:1).
 
 import 'package:material_ui/material_ui.dart';
@@ -259,6 +261,27 @@ void main() {
     });
   }
 
+  test('the panel wash lifts near-black no further than text allows', () {
+    // Near black the wash lifts the backdrop toward lumaTarget, which the
+    // grey sweeps do not model. Every colour drawn on a panel must clear its
+    // ratio against that grey with no tint at all.
+    final lifted = _grey(LiquidGlassProfile.panel.lumaTarget, 0);
+    for (final preset in ThemePreset.values) {
+      final palette = preset.palette(systemAccent: Palettes.macosDefaultAccent);
+      expect(
+        contrastRatio(palette.textPrimary, lifted),
+        greaterThanOrEqualTo(4.5),
+        reason: '${preset.name} text',
+      );
+      expect(
+        contrastRatio(palette.textSecondary, lifted),
+        greaterThanOrEqualTo(3.0),
+        reason: '${preset.name} secondary',
+      );
+    }
+    _expectOsdColours('panel', lifted, 'OSD panel over the lifted grey');
+  });
+
   test('the prominent pill label clears 4.5:1 over pure black', () {
     final bg = Color.alphaBlend(
       Colors.white.withValues(alpha: GlassTokens.prominentTintOpacity),
@@ -281,12 +304,12 @@ void main() {
     // over the glass, because pills draw translucent whites, not pure white.
     final osdRoles = <String, (double, double, double)>{
       'pill': (
-        GlassTokens.controlTintOpacity,
+        GlassTokens.osdPillTintOpacity,
         GlassTokens.controlAdaptiveMax,
         LiquidGlassProfile.lens.brightness,
       ),
       'panel': (
-        GlassTokens.modalTintOpacity,
+        GlassTokens.osdPanelTintOpacity,
         GlassTokens.modalAdaptiveMax,
         LiquidGlassProfile.panel.brightness,
       ),
@@ -315,7 +338,7 @@ void main() {
       test('${preset.name}: sampled', () {
         for (final v in greys) {
           final alpha = liquidAdaptiveAlpha(
-            base: GlassTokens.modalTintOpacity,
+            base: GlassTokens.osdPanelTintOpacity,
             max: GlassTokens.modalAdaptiveMax,
             backdropLuma: v,
           );

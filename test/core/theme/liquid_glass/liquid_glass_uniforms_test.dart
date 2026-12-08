@@ -171,13 +171,13 @@ void main() {
     expect(f[24], p.bottomLight);
   });
 
-  test('the lens keeps the frosted pre-kit material', () {
+  test('the lens is clear glass with a thin rim, as iOS draws it', () {
     const p = LiquidGlassProfile.lens;
-    // Frosted, not clear: the kit's blur 3 let backdrop text show through.
-    expect(p.blurSigma, 20);
+    // A light blur: backdrop text shows through blurred, as on an iPhone.
+    expect(p.blurSigma, 3);
     // Lit at the top and bottom only: lit sides drew a white outline.
     expect(p.sideLight, 0);
-    expect(p.rimHairline, 0.12);
+    expect(p.rimHairline, 0.2);
     expect(p.volumeSide, 0);
     expect(p.volumeEnds, 0);
   });

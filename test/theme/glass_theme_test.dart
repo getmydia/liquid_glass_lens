@@ -78,6 +78,27 @@ void main() {
     expect(mid.resolvedProminentFill, Color.lerp(_red, _blue, 0.5));
   });
 
+  test('onAccent goes through copyWith, lerp and ==', () {
+    const a = GlassTheme(onAccent: _red);
+    final copy = const GlassTheme().copyWith(onAccent: _red);
+    expect(copy, a);
+    expect(copy.hashCode, a.hashCode);
+    expect(a, isNot(const GlassTheme()));
+    final mid = a.lerp(const GlassTheme(onAccent: _blue), 0.5);
+    expect(mid.resolvedOnAccent, Color.lerp(_red, _blue, 0.5));
+  });
+
+  test('unset, onAccent is white on a dark accent, background on a light', () {
+    expect(
+      const GlassTheme(accent: Color(0xFF0A84FF)).resolvedOnAccent,
+      const Color(0xFFFFFFFF),
+    );
+    expect(
+      const GlassTheme(accent: Color(0xFFF2F2F2)).resolvedOnAccent,
+      GlassTheme.defaultBackground,
+    );
+  });
+
   group('a custom onGlass and prominentFill reach the kit', () {
     const custom = GlassTheme(onGlass: _red, prominentFill: _blue);
     Widget host(Widget child, {required bool liquid}) => MaterialApp(
@@ -102,15 +123,13 @@ void main() {
       expect(tester.widget<Icon>(find.byIcon(Icons.add)).color, _red);
     });
 
-    testWidgets('a disabled liquid GlassButton keeps foregroundDisabled', (
-      tester,
-    ) async {
+    testWidgets('a disabled liquid GlassButton fades onGlass', (tester) async {
       await tester.pumpWidget(
         host(const GlassButton(label: 'Go', onPressed: null), liquid: true),
       );
       expect(
         tester.widget<Text>(find.text('Go')).style!.color,
-        GlassTheme.defaultForegroundDisabled,
+        _red.withValues(alpha: 0.4),
       );
     });
 

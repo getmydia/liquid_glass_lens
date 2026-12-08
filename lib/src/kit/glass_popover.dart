@@ -12,6 +12,9 @@ class GlassPopoverSurface extends StatelessWidget {
 
   final Widget child;
 
+  /// Height of a one-line `ListTile` in the glass popover.
+  static const double _rowHeight = 48;
+
   @override
   Widget build(BuildContext context) {
     if (!GlassStyle.of(context)) {
@@ -25,7 +28,15 @@ class GlassPopoverSurface extends StatelessWidget {
     }
     return glassModalSurface(
       borderRadius: BorderRadius.circular(LiquidGeometry.menuRadius),
-      child: Material(type: MaterialType.transparency, child: child),
+      // Menu rows at Apple's 48 point pitch rather than Material's 56.
+      child: Material(
+        type: MaterialType.transparency,
+        child: ListTileTheme.merge(
+          minTileHeight: _rowHeight,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+          child: child,
+        ),
+      ),
     );
   }
 }

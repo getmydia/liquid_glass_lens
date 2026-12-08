@@ -127,7 +127,7 @@ void main() {
         expect(f.profile, LiquidGlassProfile.lens);
         expect(
           f.tint,
-          DepthTokens.osdTint.withValues(alpha: GlassTokens.controlTintOpacity),
+          DepthTokens.osdTint.withValues(alpha: GlassTokens.osdPillTintOpacity),
         );
         expect(f.adaptiveTintMax, GlassTokens.controlAdaptiveMax);
         expect(find.byType(DryLiquidGlass), findsNothing);
@@ -144,7 +144,9 @@ void main() {
         expect(f.profile, LiquidGlassProfile.panel);
         expect(
           f.tint,
-          DepthTokens.osdTint.withValues(alpha: GlassTokens.modalTintOpacity),
+          DepthTokens.osdTint.withValues(
+            alpha: GlassTokens.osdPanelTintOpacity,
+          ),
         );
         expect(f.adaptiveTintMax, GlassTokens.modalAdaptiveMax);
         expect(_shadows(tester), DepthTokens.osdShadowPanel);

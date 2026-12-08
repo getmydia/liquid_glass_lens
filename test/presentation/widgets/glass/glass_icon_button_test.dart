@@ -33,6 +33,28 @@ void main() {
     expect(find.byTooltip('Back'), findsOneWidget);
     await tester.tap(find.byType(GlassIconButton));
     expect(taps, 1);
+    // The margin outside the circle, inside the 44 point target, taps too.
+    final centre = tester.getCenter(find.byType(GlassIconButton));
+    await tester.tapAt(centre + const Offset(0, 20));
+    expect(taps, 2);
+  });
+
+  testWidgets('diameter sets the circle', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: _theme(liquid: true),
+        home: Scaffold(
+          body: Center(
+            child: GlassIconButton(
+              icon: const Icon(Icons.close),
+              diameter: 44,
+              onPressed: () {},
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.getSize(find.byType(GlassSurface)), const Size(44, 44));
   });
 
   testWidgets('on Frosted it is the plain IconButton', (tester) async {
@@ -41,9 +63,8 @@ void main() {
     expect(find.byType(IconButton), findsOneWidget);
   });
 
-  testWidgets('it is 44 points unconstrained and fits a 40 point row to 32', (
-    tester,
-  ) async {
+  testWidgets('a 34 point circle in a 44 point target, fitting a 40 point '
+      'row to 32', (tester) async {
     Widget button() => GlassIconButton(
       icon: const Icon(Icons.arrow_back_rounded),
       onPressed: () {},
@@ -54,7 +75,8 @@ void main() {
         home: Scaffold(body: Center(child: button())),
       ),
     );
-    expect(tester.getSize(find.byType(GlassSurface)), const Size(44, 44));
+    expect(tester.getSize(find.byType(GlassSurface)), const Size(34, 34));
+    expect(tester.getSize(find.byType(GlassIconButton)), const Size(44, 44));
 
     await tester.pumpWidget(
       MaterialApp(

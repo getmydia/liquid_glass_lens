@@ -13,6 +13,7 @@ import 'package:liquid_glass_lens/src/core/liquid_geometry.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
 import 'package:liquid_glass_lens/src/kit/glass_slider.dart';
 import 'package:liquid_glass_lens/src/render/liquid_glass_filter.dart';
+import 'package:liquid_glass_lens/src/theme/glass_theme.dart';
 
 const _width = 300.0;
 
@@ -134,6 +135,22 @@ void main() {
     );
   });
 
+  testWidgets('liquid tracks default to the accent and a faint foreground', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_host(liquid: true));
+    final slider = tester.widget<Slider>(find.byType(Slider));
+    const theme = GlassTheme();
+    expect(slider.activeColor, theme.resolvedAccent);
+    expect(
+      slider.inactiveColor,
+      theme.resolvedForeground.withValues(alpha: 0.25),
+    );
+    await tester.pumpWidget(_host(liquid: false));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Slider>(find.byType(Slider)).activeColor, isNull);
+  });
+
   testWidgets('the knob centre tracks the value across the track', (
     tester,
   ) async {
@@ -178,7 +195,7 @@ void main() {
     );
     expect(
       (fill.decoration as BoxDecoration).color,
-      Colors.white.withValues(alpha: 0.85),
+      Colors.white.withValues(alpha: GlassTokens.knobFillOpacity),
     );
   });
 

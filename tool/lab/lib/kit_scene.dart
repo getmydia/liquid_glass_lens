@@ -157,10 +157,27 @@ class _KitColumn extends StatelessWidget {
               child: GlassDialog(
                 title: const Text('Remove item'),
                 content: const Text('This removes the item from the list.'),
-                actions: [
-                  TextButton(onPressed: _noop, child: const Text('Cancel')),
-                  FilledButton(onPressed: _noop, child: const Text('Remove')),
-                ],
+                // Liquid Glass actions are glass buttons, as in an iOS alert;
+                // the Frosted card restyles the app's own Material buttons.
+                actions: liquid
+                    ? const [
+                        GlassButton(label: 'Cancel', onPressed: _noop),
+                        GlassButton(
+                          label: 'Remove',
+                          prominent: true,
+                          onPressed: _noop,
+                        ),
+                      ]
+                    : [
+                        TextButton(
+                          onPressed: _noop,
+                          child: const Text('Cancel'),
+                        ),
+                        FilledButton(
+                          onPressed: _noop,
+                          child: const Text('Remove'),
+                        ),
+                      ],
               ),
             ),
           ],
@@ -169,31 +186,16 @@ class _KitColumn extends StatelessWidget {
     );
   }
 
-  /// The white prominent pill: a [GlassSurface.control] with a prominent
-  /// colour, as the kit has no prominent button of its own.
+  /// The prominent button: the accent capsule on Liquid Glass, the app's
+  /// [FilledButton] on Frosted.
   Widget _prominent() {
-    final radius = BorderRadius.circular(17);
     if (!liquid) {
       return FilledButton(onPressed: _noop, child: const Text('Prominent'));
     }
-    return SizedBox(
-      height: 34,
-      child: GlassSurface.control(
-        borderRadius: radius,
-        prominentColor: Colors.white,
-        child: const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 22),
-          child: Center(
-            child: Text(
-              'Prominent',
-              style: TextStyle(
-                color: Color(0xFF101014),
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ),
-      ),
+    return const GlassButton(
+      label: 'Prominent',
+      prominent: true,
+      onPressed: _noop,
     );
   }
 }

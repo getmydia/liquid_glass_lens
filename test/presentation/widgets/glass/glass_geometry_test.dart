@@ -37,6 +37,24 @@ void main() {
     expect(_radiusOf(tester), BorderRadius.circular(32));
   });
 
+  testWidgets('Liquid Glass: popover menu rows are 48 points', (tester) async {
+    await tester.pumpWidget(
+      _host(
+        const SizedBox(
+          width: 200,
+          child: GlassPopoverSurface(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [ListTile(title: Text('Original'))],
+            ),
+          ),
+        ),
+        liquid: true,
+      ),
+    );
+    expect(tester.getSize(find.byType(ListTile)).height, 48);
+  });
+
   testWidgets('Frosted: the popover keeps its 12 point Material card', (
     tester,
   ) async {
