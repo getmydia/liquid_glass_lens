@@ -38,7 +38,7 @@ void main() {
     expect(theme.directionalInput, isFalse);
   });
 
-  test('the defaults are the Mydia 3c5740959 values', () {
+  test('the defaults are the host app values at 3c5740959', () {
     const t = GlassTheme();
     expect(t.resolvedForeground, const Color(0xFFF0EFED));
     expect(t.resolvedForegroundSecondary, const Color(0xFF9A9894));

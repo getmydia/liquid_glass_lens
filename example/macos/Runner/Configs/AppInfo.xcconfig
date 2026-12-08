@@ -8,7 +8,7 @@
 PRODUCT_NAME = liquid_glass_lens_example
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = dev.mydia.liquidGlassLensExample
+PRODUCT_BUNDLE_IDENTIFIER = dev.liquidglasslens.liquidGlassLensExample
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 dev.mydia. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 dev.liquidglasslens. All rights reserved.

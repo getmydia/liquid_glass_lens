@@ -1,4 +1,5 @@
-// Mydia fixture at 3c5740959, for the token contract tests
+// Host app fixture at the extraction commit (3c5740959), for the token
+// contract tests
 // (liquid_glass_legibility_test.dart, osd_contrast.dart). Not package code.
 
 import 'package:material_ui/material_ui.dart';
@@ -15,8 +16,8 @@ import 'linux_desktop.dart';
 /// change (semantic error/warning/info/success, OSD tones, overlays) stay
 /// `const` in `AppColors`.
 @immutable
-class MydiaPalette extends ThemeExtension<MydiaPalette> {
-  const MydiaPalette({
+class AppPalette extends ThemeExtension<AppPalette> {
+  const AppPalette({
     required this.background,
     required this.surfaceDim,
     required this.surfaceLow,
@@ -78,7 +79,7 @@ class MydiaPalette extends ThemeExtension<MydiaPalette> {
   ];
 
   @override
-  MydiaPalette copyWith({
+  AppPalette copyWith({
     Color? background,
     Color? surfaceDim,
     Color? surfaceLow,
@@ -98,7 +99,7 @@ class MydiaPalette extends ThemeExtension<MydiaPalette> {
     Color? shimmerBase,
     Color? shimmerHighlight,
     bool? ambientTint,
-  }) => MydiaPalette(
+  }) => AppPalette(
     background: background ?? this.background,
     surfaceDim: surfaceDim ?? this.surfaceDim,
     surfaceLow: surfaceLow ?? this.surfaceLow,
@@ -121,10 +122,10 @@ class MydiaPalette extends ThemeExtension<MydiaPalette> {
   );
 
   @override
-  MydiaPalette lerp(MydiaPalette? other, double t) {
+  AppPalette lerp(AppPalette? other, double t) {
     if (other == null) return this;
     Color l(Color a, Color b) => Color.lerp(a, b, t) ?? b;
-    return MydiaPalette(
+    return AppPalette(
       background: l(background, other.background),
       surfaceDim: l(surfaceDim, other.surfaceDim),
       surfaceLow: l(surfaceLow, other.surfaceLow),
@@ -150,7 +151,7 @@ class MydiaPalette extends ThemeExtension<MydiaPalette> {
 
 abstract final class Palettes {
   /// The original cinematic palette: warm near-black greys, warm gold.
-  static const MydiaPalette projectionBooth = MydiaPalette(
+  static const AppPalette projectionBooth = AppPalette(
     background: Color(0xFF0C0B0A),
     surfaceDim: Color(0xFF0F0E0D),
     surfaceLow: Color(0xFF121110),
@@ -173,7 +174,7 @@ abstract final class Palettes {
   );
 
   /// True black for OLED panels. Same gold and text as Projection Booth.
-  static const MydiaPalette oledBlack = MydiaPalette(
+  static const AppPalette oledBlack = AppPalette(
     background: Color(0xFF000000),
     surfaceDim: Color(0xFF070708),
     surfaceLow: Color(0xFF0C0C0D),
@@ -196,7 +197,7 @@ abstract final class Palettes {
   );
 
   /// Cool blue-grey ground with a blue accent.
-  static const MydiaPalette slate = MydiaPalette(
+  static const AppPalette slate = AppPalette(
     background: Color(0xFF0E1116),
     surfaceDim: Color(0xFF11151B),
     surfaceLow: Color(0xFF141920),
@@ -273,7 +274,7 @@ abstract final class Palettes {
   /// The macOS dark window greys, with the viewer's system accent, lifted
   /// when needed so it stays legible on the playback controls (see
   /// [legibleAccent]).
-  static MydiaPalette macos(Color systemAccent) {
+  static AppPalette macos(Color systemAccent) {
     final accent = legibleAccent(systemAccent, background: _macosBackground);
     return _macos(accent);
   }
@@ -283,7 +284,7 @@ abstract final class Palettes {
   /// one. Ramp anchors come from libadwaita `_colors.scss`, Breeze
   /// `BreezeDark.colors` and granite `_lighting.scss`; the steps between
   /// them are interpolated.
-  static MydiaPalette linux(LinuxDesktop desktop, Color? accent) {
+  static AppPalette linux(LinuxDesktop desktop, Color? accent) {
     final ramp = switch (desktop) {
       LinuxDesktop.gnome || LinuxDesktop.other => _adwaita,
       LinuxDesktop.kde => _breeze,
@@ -301,7 +302,7 @@ abstract final class Palettes {
   }
 
   /// A Linux ramp; [linux] fills in the accent fields.
-  static MydiaPalette _linuxRamp({
+  static AppPalette _linuxRamp({
     required int background,
     required int surfaceDim,
     required int surfaceLow,
@@ -314,7 +315,7 @@ abstract final class Palettes {
     required int textDisabled,
     required int divider,
     required int border,
-  }) => MydiaPalette(
+  }) => AppPalette(
     background: Color(background),
     surfaceDim: Color(surfaceDim),
     surfaceLow: Color(surfaceLow),
@@ -336,7 +337,7 @@ abstract final class Palettes {
     ambientTint: false,
   );
 
-  static final MydiaPalette _adwaita = _linuxRamp(
+  static final AppPalette _adwaita = _linuxRamp(
     background: 0xFF1D1D20,
     surfaceDim: 0xFF202023,
     surfaceLow: 0xFF222226,
@@ -351,7 +352,7 @@ abstract final class Palettes {
     border: 0xFF3A3A3E,
   );
 
-  static final MydiaPalette _breeze = _linuxRamp(
+  static final AppPalette _breeze = _linuxRamp(
     background: 0xFF141618,
     surfaceDim: 0xFF1A1C1E,
     surfaceLow: 0xFF202326,
@@ -366,7 +367,7 @@ abstract final class Palettes {
     border: 0xFF3F444A,
   );
 
-  static final MydiaPalette _elementary = _linuxRamp(
+  static final AppPalette _elementary = _linuxRamp(
     background: 0xFF1A1A1A,
     surfaceDim: 0xFF202020,
     surfaceLow: 0xFF262626,
@@ -381,7 +382,7 @@ abstract final class Palettes {
     border: 0xFF474747,
   );
 
-  static MydiaPalette _macos(Color accent) => MydiaPalette(
+  static AppPalette _macos(Color accent) => AppPalette(
     background: _macosBackground,
     surfaceDim: const Color(0xFF212121),
     surfaceLow: const Color(0xFF242424),
@@ -404,9 +405,9 @@ abstract final class Palettes {
   );
 }
 
-extension MydiaPaletteContext on BuildContext {
+extension AppPaletteContext on BuildContext {
   /// The active preset's colours. Projection Booth when the theme carries no
   /// palette (a bare `MaterialApp` in a test).
-  MydiaPalette get palette =>
-      Theme.of(this).extension<MydiaPalette>() ?? Palettes.projectionBooth;
+  AppPalette get palette =>
+      Theme.of(this).extension<AppPalette>() ?? Palettes.projectionBooth;
 }

@@ -1,11 +1,12 @@
-// Mydia fixture at 3c5740959, for the token contract tests
+// Host app fixture at the extraction commit (3c5740959), for the token
+// contract tests
 // (liquid_glass_legibility_test.dart, osd_contrast.dart). Not package code.
 
 import 'package:material_ui/material_ui.dart';
 
 /// Colours that do not change with the theme preset: semantic states, OSD
 /// text tones and overlays. Everything a preset changes (grounds, surfaces,
-/// accent, text, borders) is in `MydiaPalette` (palette.dart), read with
+/// accent, text, borders) is in `AppPalette` (palette.dart), read with
 /// `context.palette`.
 class AppColors {
   // Semantic colors

@@ -7,7 +7,7 @@ Reports Reduce Transparency and Increase Contrast to Liquid Glass for Flutter.
                        DESC
   s.homepage         = 'https://github.com/getmydia/liquid_glass_lens'
   s.license          = { :file => '../LICENSE' }
-  s.author           = { 'Mydia' => 'arsfeld@gmail.com' }
+  s.author           = { 'liquid_glass_lens authors' => 'arsfeld@gmail.com' }
   s.source           = { :path => '.' }
   s.source_files = 'liquid_glass_lens/Sources/liquid_glass_lens/**/*'
   s.dependency 'Flutter'

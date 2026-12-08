@@ -11,6 +11,18 @@ topics:
   - widgets
 version: 0.1.0-dev
 
+# The Dart code runs on every Flutter platform; the native plugin (iOS and
+# macOS only) just reports the system accessibility settings there. Without
+# this map pub.dev would derive the platforms from flutter.plugin and list
+# iOS and macOS only.
+platforms:
+  android:
+  ios:
+  linux:
+  macos:
+  web:
+  windows:
+
 environment:
   sdk: '>=3.14.0 <4.0.0'
   flutter: '>=3.50.0'

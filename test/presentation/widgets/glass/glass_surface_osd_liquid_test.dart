@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../test_utils/glass_test_theme.dart';
-import '../../../test_utils/mydia/depth_tokens.dart';
+import '../../../test_utils/app_fixtures/depth_tokens.dart';
 
 import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/a11y/glass_accessibility.dart';
@@ -17,9 +17,9 @@ import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
 
 const _child = SizedBox(width: 80, height: 40);
 
-// Mydia's `GlassSurface.osd` and `GlassSurface.osdPill` at 3c5740959, built
+// The host app's `GlassSurface.osd` and `GlassSurface.osdPill` at 3c5740959, built
 // on the package's plain constructor with [GlassSurface.osdRole]. The
-// constructors stay in Mydia; these exercise the package's OSD path with the
+// constructors stay in the host app; these exercise the package's OSD path with the
 // same arguments they pass.
 
 GlassSurface _osd({

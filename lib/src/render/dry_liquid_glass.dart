@@ -45,8 +45,10 @@ class DryLiquidGlass extends StatelessWidget {
           borderRadius: borderRadius,
           tint: increaseContrast
               ? tint.withValues(
-                  alpha: (tint.a + GlassTokens.highContrastTintBoost)
-                      .clamp(0.0, 1.0),
+                  alpha: (tint.a + GlassTokens.highContrastTintBoost).clamp(
+                    0.0,
+                    1.0,
+                  ),
                 )
               : tint,
           profile: profile,

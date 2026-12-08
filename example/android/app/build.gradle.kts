@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "dev.mydia.liquid_glass_lens_example"
+    namespace = "dev.liquidglasslens.liquid_glass_lens_example"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -16,7 +16,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "dev.mydia.liquid_glass_lens_example"
+        applicationId = "dev.liquidglasslens.liquid_glass_lens_example"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

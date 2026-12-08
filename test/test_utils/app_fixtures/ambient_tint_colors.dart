@@ -1,4 +1,5 @@
-// Mydia fixture at 3c5740959, for the token contract tests
+// Host app fixture at the extraction commit (3c5740959), for the token
+// contract tests
 // (liquid_glass_legibility_test.dart, osd_contrast.dart). Not package code.
 
 import 'dart:math' as math;
@@ -20,7 +21,7 @@ class AmbientTintColors {
 
   /// No tint: the palette's own ground and surface, so a screen without
   /// artwork renders exactly as the preset defines it.
-  factory AmbientTintColors.neutralFor(MydiaPalette p) =>
+  factory AmbientTintColors.neutralFor(AppPalette p) =>
       AmbientTintColors(ground: p.background, surface: p.surface);
 
   /// Tone bounds for a tinted ground. The ceiling keeps each
@@ -71,5 +72,5 @@ class AmbientTintColors {
 
 /// What a scope shows: [tint], unless there is none or the preset turns the
 /// ambient tint off, in which case the palette's neutral colours.
-AmbientTintColors resolveAmbientTint(AmbientTintColors? tint, MydiaPalette p) =>
+AmbientTintColors resolveAmbientTint(AmbientTintColors? tint, AppPalette p) =>
     tint == null || !p.ambientTint ? AmbientTintColors.neutralFor(p) : tint;

@@ -9,7 +9,7 @@ import 'package:liquid_glass_lens/src/kit/glass_button.dart';
 import 'package:liquid_glass_lens/src/kit/glass_chip.dart';
 import 'package:liquid_glass_lens/src/surface/glass_surface.dart';
 
-/// The kit test theme with Mydia's chip label style (12, w500, no line
+/// The kit test theme with the host app's chip label style (12, w500, no line
 /// height). The Frosted chip is a Material chip, so its height follows the
 /// theme's chip label: under Material's default `labelLarge` (line height
 /// 20/14) it measures 32 rather than 30.

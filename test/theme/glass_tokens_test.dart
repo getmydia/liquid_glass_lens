@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 
 void main() {
-  test('GlassTokens holds the values pinned at Mydia 3c5740959', () {
+  test('GlassTokens holds the values pinned in the host app at 3c5740959', () {
     expect(GlassTokens.dryTintOpacity, 0.70);
     expect(GlassTokens.dryPanelTintOpacity, 0.85);
     expect(GlassTokens.dryCatchLightAlpha, 0.06);

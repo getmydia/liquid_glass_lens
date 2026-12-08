@@ -13,9 +13,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'mydia/colors.dart';
-import 'mydia/palette.dart';
-import 'mydia/depth_tokens.dart';
+import 'app_fixtures/colors.dart';
+import 'app_fixtures/palette.dart';
+import 'app_fixtures/depth_tokens.dart';
 
 /// WCAG relative luminance of an opaque colour.
 double relativeLuminance(Color c) {

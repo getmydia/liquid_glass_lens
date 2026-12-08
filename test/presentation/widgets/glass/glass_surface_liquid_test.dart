@@ -29,7 +29,7 @@ Widget _host(
 
 const _box = SizedBox.expand();
 
-/// The kit's modal glass (popover, sheet, dialog) at Mydia's modal radius.
+/// The kit's modal glass (popover, sheet, dialog) at the host app's modal radius.
 GlassSurface _modal() =>
     glassModalSurface(borderRadius: BorderRadius.circular(20), child: _box);
 
@@ -44,7 +44,7 @@ const _tinted = GlassSurface(
 );
 
 /// A toolbar surface: the ground tint as Apple's scroll edge on Liquid Glass
-/// (Mydia's `GlassSurface.appBar`).
+/// (the host app's `GlassSurface.appBar`).
 const _scrollEdge = GlassSurface(
   blurSigma: GlassTokens.chromeBlurSigma,
   tint: GlassTint.ground,

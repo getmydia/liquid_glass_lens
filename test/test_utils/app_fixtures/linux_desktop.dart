@@ -1,4 +1,5 @@
-// Mydia fixture at 3c5740959, for the token contract tests
+// Host app fixture at the extraction commit (3c5740959), for the token
+// contract tests
 // (liquid_glass_legibility_test.dart, osd_contrast.dart). Not package code.
 
 import 'package:flutter/painting.dart' show Color;

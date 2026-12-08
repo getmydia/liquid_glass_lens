@@ -1,4 +1,5 @@
-// Mydia fixture at 3c5740959, for the token contract tests
+// Host app fixture at the extraction commit (3c5740959), for the token
+// contract tests
 // (liquid_glass_legibility_test.dart, osd_contrast.dart). Not package code.
 
 import 'package:material_ui/material_ui.dart';
@@ -31,7 +32,7 @@ class ChromeTitleBlock extends StatelessWidget {
 
   static const Key kickerKey = Key('chrome-title-kicker');
 
-  /// Mydia's `ChromeTopBar.titleKey`, inlined with the bar left behind.
+  /// The host app's `ChromeTopBar.titleKey`, inlined with the bar left behind.
   static const Key titleKey = Key('chrome-title');
 
   static const double kickerOpacity = 0.78;

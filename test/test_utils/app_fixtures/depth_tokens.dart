@@ -1,9 +1,10 @@
-// Mydia fixture at 3c5740959, for the token contract tests
+// Host app fixture at the extraction commit (3c5740959), for the token
+// contract tests
 // (liquid_glass_legibility_test.dart, osd_contrast.dart). Not package code.
 
 import 'package:material_ui/material_ui.dart';
 
-/// Mydia Depth / Material Tokens
+/// Host app Depth / Material Tokens
 ///
 /// The single source of truth for the player's liquid-glass depth model
 /// (plan R1/R2). Every converted surface — sidebar, bars, video controls,
@@ -13,9 +14,9 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// A flat `static const` module for the values that do not change between
 /// theme presets (blur, shadow, rim, motion, OSD). Surface tones, which do
-/// change, live in `MydiaPalette` (palette.dart).
+/// change, live in `AppPalette` (palette.dart).
 abstract final class DepthTokens {
-  // Surface tones moved to `MydiaPalette` (palette.dart): they change with
+  // Surface tones moved to `AppPalette` (palette.dart): they change with
   // the theme preset. `palette.surfaceTones` keeps the rising order.
 
   // ---------------------------------------------------------------------------

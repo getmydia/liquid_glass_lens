@@ -15,9 +15,7 @@ void main() {
     });
     test('midpoint follows smoothstep', () {
       final mid =
-          (GlassTokens.adaptiveLumaLow +
-              GlassTokens.adaptiveLumaHigh) /
-          2;
+          (GlassTokens.adaptiveLumaLow + GlassTokens.adaptiveLumaHigh) / 2;
       expect(
         liquidAdaptiveAlpha(base: 0.2, max: 0.6, backdropLuma: mid),
         closeTo(0.4, 1e-9),

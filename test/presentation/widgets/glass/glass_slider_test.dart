@@ -16,7 +16,7 @@ import 'package:liquid_glass_lens/src/render/liquid_glass_filter.dart';
 
 const _width = 300.0;
 
-/// The kit test theme with a themed track height (Mydia's 4.5), so the
+/// The kit test theme with a themed track height (the host app's 4.5), so the
 /// knob's track inset reads the theme rather than the slider's fallback.
 ThemeData _theme({required bool liquid}) =>
     glassTestTheme(liquid: liquid)
