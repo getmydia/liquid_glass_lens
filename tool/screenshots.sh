@@ -18,10 +18,21 @@
 #   accessibility.png          the liquid half of the kit, three columns:
 #                              default, Reduce Transparency, Increase Contrast
 #   compare-<library>.png      one glass panel per library, same backdrop
+#   compare-swiftui.png        the native reference: Apple's glass, captured
+#                              on a Mac (see below)
 #   compare-sheet.png          every compare panel on one sheet
 #   compare-showcase.png       a BackdropFilter blur beside this package's
-#                              lens at the same light blur, each with a 3x
-#                              zoom of its top-left corner
+#                              lens at the same light blur (and, with a
+#                              native capture, Apple's glass), each with a
+#                              3x zoom of its top-left corner
+#
+# It also writes the two backdrops the native reference app draws over,
+# tool/compare_native/Resources/{backdrop,stripes}.png, and --check compares
+# those too. The native captures themselves,
+# tool/compare_native/captures/{panel,showcase}.png, are inputs: written on a
+# Mac by tool/compare_native/capture.sh and committed. This script only adds
+# tool/compare's caption bar to them, so --check stays deterministic; when
+# they are missing, the native panel and column are left out.
 #
 # Every lab render runs with LAB_CLEAN=1 (no sample tags or shader toggle;
 # tool/glass-diff.sh leaves it unset), and every lab and comparison render
@@ -123,6 +134,9 @@ if ! build_app "$tree/tool/compare"; then
 fi
 
 written=()
+# Files outside doc/images/ that --check compares: <path in the repo> pairs
+# with the render under $out.
+extra_written=()
 
 # The hero.
 render "$tree" hero "$raw/hero.png" LAB_CLEAN=1
@@ -174,29 +188,76 @@ locked() { # locked <package>: its version in the comparison app's lockfile
   ' "$root/tool/compare/pubspec.lock"
 }
 compare_bin="$tree/tool/compare/build/linux/x64/release/bundle/liquid_glass_compare"
+
+# The native reference's backdrops: the capture windows of both scenes with
+# no panel, at full resolution.
+native="tool/compare_native"
+native_out="$root/$native/Resources"
+[ "$check" = 1 ] && native_out="$out/native"
+mkdir -p "$native_out"
+for panel in backdrop showcase_backdrop; do
+  case $panel in
+    backdrop) name=backdrop.png; window=400x280+0+0; logical=400 ;;
+    showcase_backdrop) name=stripes.png; window=480x320+0+0; logical=480 ;;
+  esac
+  render_bin "$compare_bin" "$raw/compare-$panel.png" \
+    COMPARE_PANEL="$panel" COMPARE_CAPTION="" COMPARE_NOTE=""
+  s="$(scale_of "$raw/compare-$panel.png" "$logical")"
+  im "$raw/compare-$panel.png" -crop "$(geo "$window" "$s")" +repage -strip \
+    -define png:compression-level=9 -define png:exclude-chunks=date,time \
+    "$native_out/$name"
+  extra_written+=("$native/Resources/$name" "native/$name")
+done
+# The committed native captures, when there are any.
+native_panel="$tree/$native/captures/panel.png"
+native_showcase="$tree/$native/captures/showcase.png"
 panels=(baseline liquid_glass_lens liquid_glass_renderer flutter_liquid_glass liquid_glass_kit glassmorphism)
+[ -f "$native_panel" ] && panels+=(swiftui)
 for panel in "${panels[@]}"; do
   note=""
+  image=""
+  name="$panel"
   case $panel in
     baseline) caption="Flutter BackdropFilter, blur sigma 20" ;;
     liquid_glass_lens) caption="liquid_glass_lens (this package)" ;;
+    swiftui)
+      caption="SwiftUI glassEffect(.regular), macOS"
+      name=native
+      image="$native_panel" ;;
     *) caption="$panel $(locked "$panel")" ;;
   esac
   case $panel in
     liquid_glass_renderer)
       note="FakeGlass fallback: no Flutter GPU on Linux, so no refraction" ;;
+    swiftui)
+      note="Native reference, not a Flutter library: captured on a Mac" ;;
   esac
   render_bin "$compare_bin" "$raw/compare-$panel.png" \
-    COMPARE_PANEL="$panel" COMPARE_CAPTION="$caption" COMPARE_NOTE="$note"
+    COMPARE_PANEL="$name" COMPARE_CAPTION="$caption" COMPARE_NOTE="$note" \
+    COMPARE_IMAGE="$image"
   finish "$raw/compare-$panel.png" "$out/compare-$panel.png"
   written+=("compare-$panel.png")
 done
-# Three panels a row, 8 px gutters.
+# Three panels a row, 8 px gutters; with the native reference, four on the
+# first row (the two references and this package first) and three below,
+# centred.
 row() { im "$@" -background '#101014' -splice 8x0 +append -chop 8x0 png:-; }
-row "$raw/compare-baseline.png" "$raw/compare-liquid_glass_lens.png" \
-  "$raw/compare-liquid_glass_renderer.png" >"$raw/sheet-1.png"
-row "$raw/compare-flutter_liquid_glass.png" "$raw/compare-liquid_glass_kit.png" \
-  "$raw/compare-glassmorphism.png" >"$raw/sheet-2.png"
+if [ -f "$native_panel" ]; then
+  row "$raw/compare-baseline.png" "$raw/compare-swiftui.png" \
+    "$raw/compare-liquid_glass_lens.png" \
+    "$raw/compare-liquid_glass_renderer.png" >"$raw/sheet-1.png"
+  row "$raw/compare-flutter_liquid_glass.png" \
+    "$raw/compare-liquid_glass_kit.png" \
+    "$raw/compare-glassmorphism.png" >"$raw/sheet-2.png"
+  im "$raw/sheet-2.png" -background '#101014' -gravity center -extent \
+    "$(im "$raw/sheet-1.png" -format '%w' info:)x$(im "$raw/sheet-2.png" -format '%h' info:)" \
+    "$raw/sheet-2.png"
+else
+  row "$raw/compare-baseline.png" "$raw/compare-liquid_glass_lens.png" \
+    "$raw/compare-liquid_glass_renderer.png" >"$raw/sheet-1.png"
+  row "$raw/compare-flutter_liquid_glass.png" "$raw/compare-liquid_glass_kit.png" \
+    "$raw/compare-glassmorphism.png" >"$raw/sheet-2.png"
+fi
 im "$raw/sheet-1.png" "$raw/sheet-2.png" -background '#101014' -splice 0x8 \
   -append -chop 0x8 "$raw/compare-sheet.png"
 finish "$raw/compare-sheet.png" "$out/compare-sheet.png"
@@ -206,13 +267,20 @@ written+=("compare-sheet.png")
 # caption (logical pixels), assembled at logical size; the panel's top-left
 # corner (160x100 from 40,30) is zoomed to 3x logical from the full-resolution
 # render, so the bent stripes and the rim read at README width.
-for panel in showcase_blur showcase_lens; do
+showcase=(showcase_blur showcase_lens)
+[ -f "$native_showcase" ] && showcase+=(showcase_native)
+for panel in "${showcase[@]}"; do
+  image=""
   case $panel in
     showcase_blur) caption="Flutter BackdropFilter, blur sigma 4" ;;
     showcase_lens) caption="liquid_glass_lens: lens profile, low blur" ;;
+    showcase_native)
+      caption="SwiftUI glassEffect(.clear), macOS (native reference)"
+      image="$native_showcase" ;;
   esac
   render_bin "$compare_bin" "$raw/compare-$panel.png" \
-    COMPARE_PANEL="$panel" COMPARE_CAPTION="$caption" COMPARE_NOTE=""
+    COMPARE_PANEL="$panel" COMPARE_CAPTION="$caption" COMPARE_NOTE="" \
+    COMPARE_IMAGE="$image"
   s="$(scale_of "$raw/compare-$panel.png" 480)"
   im "$raw/compare-$panel.png" -crop "$(geo 480x320+0+0 "$s")" +repage \
     -resize 480x320 "$raw/$panel-capture.png"
@@ -226,8 +294,9 @@ for panel in showcase_blur showcase_lens; do
     "$raw/$panel-caption.png" -background '#101014' -splice 0x4 -append \
     -chop 0x4 "$raw/$panel-column.png"
 done
-beside "$raw/compare-showcase.png" "$raw/showcase_blur-column.png" \
-  "$raw/showcase_lens-column.png"
+columns=()
+for panel in "${showcase[@]}"; do columns+=("$raw/$panel-column.png"); done
+beside "$raw/compare-showcase.png" "${columns[@]}"
 finish "$raw/compare-showcase.png" "$out/compare-showcase.png"
 written+=("compare-showcase.png")
 
@@ -239,7 +308,7 @@ if [ "$check" = 0 ]; then
     for w in "${written[@]}"; do [ "$(basename "$f")" = "$w" ] && keep=1; done
     [ "$keep" = 1 ] || rm -f "$f"
   done
-  echo "screenshots: wrote ${#written[@]} images to doc/images/"
+  echo "screenshots: wrote ${#written[@]} images to doc/images/ and $((${#extra_written[@]} / 2)) to $native/Resources/"
   exit 0
 fi
 
@@ -263,8 +332,22 @@ for f in "$images"/*.png; do
   for w in "${written[@]}"; do [ "$(basename "$f")" = "$w" ] && keep=1; done
   if [ "$keep" = 0 ]; then echo "  $(basename "$f"): no longer generated"; stale=1; fi
 done
+for ((i = 0; i < ${#extra_written[@]}; i += 2)); do
+  committed="$root/${extra_written[i]}"
+  if [ ! -f "$committed" ]; then
+    echo "  ${extra_written[i]}: missing"
+    stale=1
+    continue
+  fi
+  changed="$(changed_pixels "$committed" "$out/${extra_written[i + 1]}")"
+  case $changed in
+    0) ;;
+    '' | *[!0-9.]*) echo "  ${extra_written[i]}: compare failed (${changed:-no output})"; stale=1 ;;
+    *) echo "  ${extra_written[i]}: $changed pixels changed"; stale=1 ;;
+  esac
+done
 if [ "$stale" = 1 ]; then
   echo "error: doc/images/ is stale; run tool/screenshots.sh and commit the result" >&2
   exit 1
 fi
-echo "screenshots: all ${#written[@]} images match doc/images/"
+echo "screenshots: all ${#written[@]} images match doc/images/, and both native backdrops match"

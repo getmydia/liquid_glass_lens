@@ -46,4 +46,40 @@ renders with host tools (`flutter` on `PATH`; ImageMagick, `xvfb-run` and
 `rsync` installed), but the images will not match `doc/images/`, so `--check`
 means nothing there.
 
+## The native reference
+
+[`tool/compare_native`](../tool/compare_native) is a small SwiftUI app that
+draws the comparison scenes with Apple's own glass (`glassEffect`), as a
+reference beside the Flutter libraries. The window server composites that
+glass, so it cannot be rendered headless or on Linux: it is captured on a Mac
+and the captures are committed.
+
+```sh
+tool/compare_native/capture.sh   # on macOS 26 or later, with Xcode
+```
+
+The app draws over the two backdrops tool/compare renders,
+`tool/compare_native/Resources/backdrop.png` and `stripes.png`, which
+`tool/screenshots.sh` writes and `--check` compares like any image. It puts a
+borderless, shadowless window on screen and captures that window with
+ScreenCaptureKit at the display's scale (2x on a Retina display, like the
+Linux renders), into `tool/compare_native/captures/panel.png` and
+`showcase.png`. No pixel is edited afterwards.
+
+`tool/screenshots.sh` treats the captures as inputs: it never re-renders
+them, it only shows each one through tool/compare under the same caption bar
+as the other panels, as `doc/images/compare-swiftui.png`, a panel of
+`compare-sheet.png` and a column of `compare-showcase.png`. Because the input
+PNGs are committed, `--check` on Linux stays deterministic. Without captures
+the native panel and column are left out. After a new capture, run
+`tool/screenshots.sh` on Linux and commit the captures and the images
+together.
+
+The capture needs Screen Recording permission for the app. The first run
+asks for it, which lists `CompareNative` under System Settings > Privacy &
+Security > Screen Recording, and stops; allow it there and run the script
+again. An ad-hoc signature changes whenever the app's code does, and macOS
+then asks again; `CODESIGN_IDENTITY=<identity>` signs with a stable identity
+instead. The display has to be awake and unlocked.
+
 All text and artwork in the images is invented.
