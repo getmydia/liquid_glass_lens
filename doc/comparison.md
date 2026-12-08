@@ -36,6 +36,10 @@ How each panel in `compare-sheet.png` was drawn is in
 [`tool/compare/lib/main.dart`](../tool/compare/lib/main.dart): one 320x200
 rounded rectangle (radius 28) per library, through its main glass widget at
 its documented defaults.
+`compare-showcase.png` is drawn by the same app: a 360x220 panel (radius 40)
+over diagonal stripes, once as a Flutter `BackdropFilter` blur and once
+through `LiquidGlassFilter` with the lens profile at a light blur, both at
+sigma 4 under the same tint.
 
 ## liquid_glass_lens
 
@@ -43,7 +47,7 @@ its documented defaults.
 | --- | --- | --- |
 | Refraction lens | yes | A fragment shader, [`shaders/liquid_glass.frag`](../shaders/liquid_glass.frag), run as a backdrop filter by [`LiquidGlassFilter`](../lib/src/render/liquid_glass_filter.dart#L28). |
 | Dry fallback | yes | [`DryLiquidGlass`](../lib/src/render/dry_liquid_glass.dart#L15) paints the glass without a backdrop pass. OSD surfaces pick it on their own over a native video surface on iOS and macOS: [`resolveOsdGlassMode`](../lib/src/surface/osd_glass.dart#L20). |
-| Reduce Transparency / Increase Contrast | yes | Reduce Transparency gives an opaque fill ([`glass_surface.dart`](../lib/src/surface/glass_surface.dart#L236)); Increase Contrast a stronger tint and a visible rim ([`glass_surface.dart`](../lib/src/surface/glass_surface.dart#L320)). The iOS and macOS plugin reports both flags ([`LiquidGlassLensPlugin.swift`](../ios/liquid_glass_lens/Sources/liquid_glass_lens/LiquidGlassLensPlugin.swift)); elsewhere the app sets them through `GlassAccessibilityScope`. |
+| Reduce Transparency / Increase Contrast | partial | Mostly on the Liquid Glass branch. Reduce Transparency gives `GlassSurface` an opaque fill, ahead of the shader check, so a surface under the frosted fallback gets it too ([`glass_surface.dart`](../lib/src/surface/glass_surface.dart#L236)), and the slider knob turns opaque ([`glass_slider.dart`](../lib/src/kit/glass_slider.dart#L149)). Increase Contrast exists only where the shader runs (a stronger tint and a visible rim, [`glass_surface.dart`](../lib/src/surface/glass_surface.dart#L320)) and on dry OSD glass ([`glass_surface.dart`](../lib/src/surface/glass_surface.dart#L270)). With `GlassStyle(liquid: false)` the kit's controls are plain Material and follow neither: [`glass_button.dart`](../lib/src/kit/glass_button.dart#L62), [`glass_chip.dart`](../lib/src/kit/glass_chip.dart#L53), [`glass_dialog.dart`](../lib/src/kit/glass_dialog.dart#L166). `GlassAccessibilityHost` reads the system values only on iOS and macOS ([`glass_accessibility.dart`](../lib/src/a11y/glass_accessibility.dart#L110), through [`LiquidGlassLensPlugin.swift`](../ios/liquid_glass_lens/Sources/liquid_glass_lens/LiquidGlassLensPlugin.swift)); elsewhere the app sets them through `GlassAccessibilityScope`. |
 | Adaptive tint, tested legibility floor | yes | The tint rises with backdrop luma ([`liquid_glass_adaptive.dart`](../lib/src/core/liquid_glass_adaptive.dart#L9), mirroring the shader). [`liquid_glass_legibility_test.dart`](../test/presentation/widgets/glass/liquid_glass_legibility_test.dart#L135) holds 4.5:1 for text and 3:1 for icons over a white backdrop for every role. The test covers the dark tints the package ships; a light theme's tints are the app's to check. |
 | Impeller and Skia | partial | The lens needs shader filters, which only Impeller has. Without them every surface keeps its frosted recipe: [`LiquidGlassSupport.initialize`](../lib/src/core/liquid_glass_support.dart#L56). |
 | Web | partial | Web has no shader filters, so it gets the frosted recipe ([`liquid_glass_support.dart`](../lib/src/core/liquid_glass_support.dart#L56)), and OSD glass is off ([`osd_glass.dart`](../lib/src/surface/osd_glass.dart#L28)). A web `HtmlElementView` video cannot be blurred at all. |
