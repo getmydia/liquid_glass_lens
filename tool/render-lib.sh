@@ -127,7 +127,10 @@ wayland_libs() {
 
 # render_bin <binary> <png> [VAR=value...]: run a bundle that writes a PNG to
 # $LAB_SNAPSHOT under Xvfb at a 2x device pixel ratio, with the extra
-# variables in its environment. Exits when no PNG appears.
+# variables in its environment. Exits when no PNG appears, and, with
+# render_require_lens=1, when the bundle's log does not report both
+# `shaderFilters=true` and `lensShader=true` (the lab and the comparison app
+# print them at start).
 render_bin() {
   local bin=$1 png=$2
   shift 2
@@ -140,6 +143,15 @@ render_bin() {
     timeout 120 "$bin" >"$png.log" 2>&1 || true
   if [ ! -s "$png" ]; then
     echo "error: $(basename "$bin") wrote no snapshot ($*); see $png.log" >&2
+    exit 1
+  fi
+  if [ "${render_require_lens:-0}" = 1 ] && {
+    ! grep -q 'shaderFilters=true' "$png.log" ||
+      ! grep -q 'lensShader=true' "$png.log"
+  }; then
+    echo "error: $(basename "$bin") rendered without the lens shader ($*):" >&2
+    grep -E 'shaderFilters=|lensShader=' "$png.log" >&2 || echo "  (no shader line in the log)" >&2
+    echo "  a frosted fallback must not ship captioned as the lens; see $png.log" >&2
     exit 1
   fi
   rm -f "$png.log"

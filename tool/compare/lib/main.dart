@@ -3,7 +3,8 @@
 // tool/screenshots.sh; not part of the package.
 //
 //   COMPARE_PANEL=<baseline|liquid_glass_lens|liquid_glass_renderer|
-//                  flutter_liquid_glass|liquid_glass_kit|glassmorphism>
+//                  flutter_liquid_glass|liquid_glass_kit|glassmorphism|
+//                  showcase_blur|showcase_lens>
 //   LAB_SNAPSHOT=<path.png>
 //   COMPARE_CAPTION=<text>   the caption under the panel
 //   COMPARE_NOTE=<text>      an optional second caption line
@@ -12,6 +13,11 @@
 // white label, at the same place over the same backdrop. Each library draws
 // it through its main glass widget at its documented defaults; only the size
 // and the corner radius are set.
+//
+// The two showcase panels are a pair of their own: a 360x220 panel (radius
+// 40) over diagonal stripes, once as a BackdropFilter blur and once through
+// this package's lens with a light blur, both at sigma 4 under the same
+// tint, so the only difference is the lens: the stripes bend at the rim.
 
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -22,6 +28,7 @@ import 'package:flutter_liquid_glass/liquid_glass.dart' as fl;
 import 'package:glassmorphism/glassmorphism.dart';
 import 'package:liquid_glass_kit/liquid_glass_kit.dart' as kit;
 import 'package:liquid_glass_lab/artwork_scene.dart';
+import 'package:liquid_glass_lab/lab_glass.dart';
 import 'package:liquid_glass_lens/liquid_glass_lens.dart';
 import 'package:liquid_glass_renderer/liquid_glass_renderer.dart' as lgr;
 import 'package:material_ui/material_ui.dart';
@@ -67,6 +74,14 @@ const Size _capture = Size(400, 280);
 const Offset _window = Offset(400, 340);
 const Size _backdrop = Size(1692, 1378);
 
+/// The showcase pair: a larger capture over stripes, the panel centred.
+final bool _showcase = _panel.startsWith('showcase_');
+const Size _showcaseCapture = Size(480, 320);
+const double _showcaseWidth = 360;
+const double _showcaseHeight = 220;
+const double _showcaseRadius = 40;
+const double _showcaseBlur = 4;
+const Color _showcaseTint = Color(0x590C0C14);
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -150,29 +165,32 @@ class _CompareAppState extends State<_CompareApp> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              SizedBox.fromSize(
-                size: _capture,
-                child: ClipRect(
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        left: -_window.dx,
-                        top: -_window.dy,
-                        width: _backdrop.width,
-                        height: _backdrop.height,
-                        child: const ArtworkBackdrop(),
-                      ),
-                      Positioned(
-                        left: (_capture.width - _width) / 2,
-                        top: (_capture.height - _height) / 2,
-                        width: _width,
-                        height: _height,
-                        child: _glass(_panel),
-                      ),
-                    ],
+              if (_showcase)
+                _showcaseWindow()
+              else
+                SizedBox.fromSize(
+                  size: _capture,
+                  child: ClipRect(
+                    child: Stack(
+                      children: [
+                        Positioned(
+                          left: -_window.dx,
+                          top: -_window.dy,
+                          width: _backdrop.width,
+                          height: _backdrop.height,
+                          child: const ArtworkBackdrop(),
+                        ),
+                        Positioned(
+                          left: (_capture.width - _width) / 2,
+                          top: (_capture.height - _height) / 2,
+                          width: _width,
+                          height: _height,
+                          child: _glass(_panel),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
               _CaptionBar(caption: _caption.isEmpty ? _panel : _caption),
             ],
           ),
@@ -189,7 +207,7 @@ class _CaptionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    width: _capture.width,
+    width: _showcase ? _showcaseCapture.width : _capture.width,
     height: _captionHeight,
     color: const Color(0xFF1C1C20),
     alignment: Alignment.center,
@@ -282,3 +300,80 @@ Widget _glass(String panel) => switch (panel) {
   ),
   _ => throw ArgumentError('unknown COMPARE_PANEL "$panel"'),
 };
+
+/// The showcase capture: stripes, and the panel for [_panel] centred on them.
+Widget _showcaseWindow() => SizedBox.fromSize(
+  size: _showcaseCapture,
+  child: ClipRect(
+    child: Stack(
+      children: [
+        const Positioned.fill(child: CustomPaint(painter: _StripesPainter())),
+        Positioned(
+          left: (_showcaseCapture.width - _showcaseWidth) / 2,
+          top: (_showcaseCapture.height - _showcaseHeight) / 2,
+          width: _showcaseWidth,
+          height: _showcaseHeight,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(_showcaseRadius),
+            child: switch (_panel) {
+              // Flutter's own blur at the lens's sigma, under the same tint.
+              'showcase_blur' => BackdropFilter(
+                filter: ui.ImageFilter.blur(
+                  sigmaX: _showcaseBlur,
+                  sigmaY: _showcaseBlur,
+                ),
+                child: const ColoredBox(color: _showcaseTint, child: _label),
+              ),
+              // This package's lens: LiquidGlassFilter with the lens
+              // profile at a light blur (tool/lab's labShowcaseProfile).
+              'showcase_lens' => LiquidGlassFilter(
+                radius: _showcaseRadius,
+                tint: _showcaseTint,
+                profile: labShowcaseProfile,
+                child: const SizedBox.expand(child: _label),
+              ),
+              _ => throw ArgumentError('unknown COMPARE_PANEL "$_panel"'),
+            },
+          ),
+        ),
+      ],
+    ),
+  ),
+);
+
+/// Diagonal saturated and white stripes on black: straight, sharp edges
+/// that cross the panel's rim at an angle, where the lens bends them.
+class _StripesPainter extends CustomPainter {
+  const _StripesPainter();
+
+  static const _colors = [
+    Color(0xFFE94F8A),
+    Color(0xFFFFFFFF),
+    Color(0xFF39C6E8),
+    Color(0xFFFFFFFF),
+    Color(0xFFF2B33D),
+    Color(0xFFFFFFFF),
+    Color(0xFF6CE07A),
+    Color(0xFFFFFFFF),
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(Offset.zero & size, Paint()..color = Colors.black);
+    const stripe = 9.0;
+    const period = 24.0;
+    var i = 0;
+    for (var x = -size.height; x < size.width; x += period) {
+      final path = Path()
+        ..moveTo(x, size.height)
+        ..lineTo(x + size.height * 0.7, 0)
+        ..lineTo(x + size.height * 0.7 + stripe, 0)
+        ..lineTo(x + stripe, size.height)
+        ..close();
+      canvas.drawPath(path, Paint()..color = _colors[i++ % _colors.length]);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_StripesPainter oldDelegate) => false;
+}

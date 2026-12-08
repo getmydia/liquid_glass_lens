@@ -9,17 +9,22 @@
 #                                 one by more than 0 pixels at 1% fuzz
 #
 # Images:
-#   <scene>-<theme>.png        scenes grid artwork panel in dark and light;
-#                              osd and kit in dark only (see below)
-#   kit-dark-<a11y>.png        the kit under Reduce Transparency and Increase
-#                              Contrast
-#
-# No light osd: the OSD is video chrome and ignores LAB_THEME. No light kit:
-# GlassButton's glass label and GlassDialog's Frosted secondary action are
-# white whatever GlassTheme.foreground says, so the kit is dark-only for now
-# (`LAB_THEME=light LAB_SCENE=kit` in the lab shows it).
+#   hero.png                   the README hero (LAB_SCENE=hero), cropped
+#   <scene>-<theme>.png        scenes grid artwork panel kit in dark and
+#                              light; osd in dark only (the OSD is video
+#                              chrome and ignores LAB_THEME)
+#   accessibility.png          the liquid half of the kit, three columns:
+#                              default, Reduce Transparency, Increase Contrast
 #   compare-<library>.png      one glass panel per library, same backdrop
 #   compare-sheet.png          every compare panel on one sheet
+#   compare-showcase.png       a BackdropFilter blur beside this package's
+#                              lens at the same light blur, each with a 3x
+#                              zoom of its top-left corner
+#
+# Every lab render runs with LAB_CLEAN=1 (no sample tags or shader toggle;
+# tool/glass-diff.sh leaves it unset), and every lab and comparison render
+# must log `shaderFilters=true` and `lensShader=true`, so a frosted fallback
+# can never ship captioned as the lens.
 #
 # Needs `flutter` on PATH; ImageMagick, xvfb-run and rsync come through
 # `nix shell` when missing (see tool/render-lib.sh).
@@ -64,6 +69,24 @@ finish() {
 
 # The kit scene's controls sit in its top half; the rest is backdrop.
 kit_crop=1692x700+0+0
+# The liquid half of the kit, below its "liquid: true" header.
+kit_liquid_crop=620x660+0+36
+# The hero's content; the rest of the window is empty ground.
+hero_crop=1692x720+0+0
+
+# caption <in> <out> <text>: a caption bar above the image.
+caption() {
+  im "$1" -gravity north -background '#1C1C20' -fill white -pointsize 26 \
+    -splice 0x48 -annotate +0+10 "$3" "$2"
+}
+# beside <out> <in...>: the images left to right, 8 px gutters.
+beside() {
+  local out=$1
+  shift
+  im "$@" -background '#101014' -splice 8x0 +append -chop 8x0 "$out"
+}
+
+render_require_lens=1
 
 stage "$root" "$tree"
 if ! build "$tree"; then
@@ -77,22 +100,43 @@ fi
 
 written=()
 
+# The hero.
+render "$tree" hero "$raw/hero.png" LAB_CLEAN=1
+finish "$raw/hero.png" "$out/hero.png" "$hero_crop"
+written+=("hero.png")
+
 # Lab scenes.
 for scene in grid artwork panel osd kit; do
   for theme in dark light; do
-    case $scene-$theme in osd-light | kit-light) continue ;; esac
+    case $scene-$theme in osd-light) continue ;; esac
     crop=""
     [ "$scene" = kit ] && crop=$kit_crop
-    render "$tree" "$scene" "$raw/$scene-$theme.png" LAB_THEME="$theme"
+    render "$tree" "$scene" "$raw/$scene-$theme.png" LAB_THEME="$theme" \
+      LAB_CLEAN=1
     finish "$raw/$scene-$theme.png" "$out/$scene-$theme.png" "$crop"
     written+=("$scene-$theme.png")
   done
 done
-for a11y in reduceTransparency increaseContrast; do
-  render "$tree" kit "$raw/kit-dark-$a11y.png" LAB_A11Y="$a11y"
-  finish "$raw/kit-dark-$a11y.png" "$out/kit-dark-$a11y.png" "$kit_crop"
-  written+=("kit-dark-$a11y.png")
+
+# Accessibility: the liquid half of the dark kit, default and each setting.
+a11y_columns=()
+for a11y in none reduceTransparency increaseContrast; do
+  case $a11y in
+    none) src="$raw/kit-dark.png"; title="Default" ;;
+    reduceTransparency) title="Reduce Transparency" ;;
+    increaseContrast) title="Increase Contrast" ;;
+  esac
+  if [ "$a11y" != none ]; then
+    src="$raw/kit-dark-$a11y.png"
+    render "$tree" kit "$src" LAB_A11Y="$a11y" LAB_CLEAN=1
+  fi
+  im "$src" -crop "$kit_liquid_crop" +repage "$raw/a11y-$a11y.png"
+  caption "$raw/a11y-$a11y.png" "$raw/a11y-$a11y.png" "$title"
+  a11y_columns+=("$raw/a11y-$a11y.png")
 done
+beside "$raw/accessibility.png" "${a11y_columns[@]}"
+finish "$raw/accessibility.png" "$out/accessibility.png"
+written+=("accessibility.png")
 
 # Comparison panels. The caption carries the version locked in
 # tool/compare/pubspec.lock.
@@ -130,6 +174,33 @@ im "$raw/sheet-1.png" "$raw/sheet-2.png" -background '#101014' -splice 0x8 \
   -append -chop 0x8 "$raw/compare-sheet.png"
 finish "$raw/compare-sheet.png" "$out/compare-sheet.png"
 written+=("compare-sheet.png")
+
+# The showcase pair. Each raw render is a 480x320 capture over a 48 px
+# caption; the panel's top-left corner (160x100 from 40,30) is zoomed 3x with
+# no smoothing, so the bent stripes and the rim read at README width.
+for panel in showcase_blur showcase_lens; do
+  case $panel in
+    showcase_blur) caption="Flutter BackdropFilter, blur sigma 4" ;;
+    showcase_lens) caption="liquid_glass_lens: lens profile, low blur" ;;
+  esac
+  render_bin "$compare_bin" "$raw/compare-$panel.png" \
+    COMPARE_PANEL="$panel" COMPARE_CAPTION="$caption" COMPARE_NOTE=""
+  im "$raw/compare-$panel.png" -crop 480x320+0+0 +repage \
+    "$raw/$panel-capture.png"
+  im "$raw/compare-$panel.png" -crop 480x48+0+320 +repage \
+    "$raw/$panel-caption.png"
+  im "$raw/compare-$panel.png" -crop 160x100+40+30 +repage -filter point \
+    -resize 300% -gravity southwest -fill '#000000A0' \
+    -draw 'rectangle 0,272 196,300' -fill white -pointsize 16 \
+    -annotate +8+6 'top-left corner, 3x' "$raw/$panel-zoom.png"
+  im "$raw/$panel-capture.png" "$raw/$panel-zoom.png" \
+    "$raw/$panel-caption.png" -background '#101014' -splice 0x4 -append \
+    -chop 0x4 "$raw/$panel-column.png"
+done
+beside "$raw/compare-showcase.png" "$raw/showcase_blur-column.png" \
+  "$raw/showcase_lens-column.png"
+finish "$raw/compare-showcase.png" "$out/compare-showcase.png"
+written+=("compare-showcase.png")
 
 if [ "$check" = 0 ]; then
   # Drop images this script no longer writes.
