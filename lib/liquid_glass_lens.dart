@@ -9,6 +9,8 @@ export 'src/a11y/accessibility_channel.dart' show GlassAccessibilityChannel;
 export 'src/a11y/glass_accessibility.dart'
     show GlassAccessibility, GlassAccessibilityHost, GlassAccessibilityScope;
 export 'src/core/glass_style.dart' show GlassStyle;
+export 'src/core/liquid_geometry.dart' show LiquidGeometry;
+export 'src/core/liquid_glass_adaptive.dart' show liquidAdaptiveAlpha;
 export 'src/core/liquid_glass_profile.dart' show LiquidGlassProfile;
 export 'src/core/liquid_glass_support.dart' show LiquidGlassSupport;
 export 'src/kit/glass_badge.dart' show GlassBadge;

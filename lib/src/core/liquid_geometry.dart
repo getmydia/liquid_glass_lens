@@ -1,5 +1,11 @@
-/// Control sizes and corner radii from the iOS 27 kit, read only when
-/// `GlassStyle.liquid` is on.
+/// Control sizes, bar heights and corner radii, in logical pixels, taken from
+/// the iOS 27 design kit.
+///
+/// The glass controls in this package read these only when
+/// `GlassStyle.liquid` is on. They are public so that layouts built next to
+/// the kit (a tab bar, a prominent button) can match its metrics instead of
+/// keeping their own copy that can drift. Each constant's trailing comment
+/// names the kit component it was measured from.
 abstract final class LiquidGeometry {
   static const double buttonSmall = 28; // kit Buttons / Small
   static const double buttonMedium = 34; // kit Buttons / Medium and Regular
