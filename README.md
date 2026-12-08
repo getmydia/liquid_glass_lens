@@ -30,9 +30,9 @@ Reduce Transparency replaces the glass with an opaque fill. Increase Contrast ra
 
 ## Comparison
 
-![The same glass panel drawn by six approaches over one backdrop](doc/images/compare-sheet.png)
+![The same glass buttons drawn by six approaches over one backdrop](doc/images/compare-sheet.png)
 
-Every panel above is 320x200 over the same backdrop, rendered by [`tool/compare`](tool/compare/lib/main.dart) using each library's primary glass widget at its documented defaults. The top-left panel is a standard Flutter `BackdropFilter` blur for reference. This package's panel uses `GlassSurface.control`, the kit's control role. That role blurs lightly, as Apple's glass controls do, so the backdrop's text shows through softened, and a light frost fades it, as iOS does, rather than a dark tint. `liquid_glass_renderer` needs Flutter GPU for refraction, which Linux does not support, so its panel shows that package's `FakeGlass` fallback as noted in its caption.
+Every tile above draws the same controls, a Play and a Shuffle button over three icon buttons, at the same size over the same backdrop. They are rendered by [`tool/compare`](tool/compare/lib/main.dart) with each library's own button widgets at their documented defaults. The top-left tile is a standard Flutter `BackdropFilter` blur in the same shapes, for reference. This package's tile uses `GlassButton` and `GlassIconButton`, set to the 48 px the other libraries default to (their own default is SwiftUI's smaller size). Like Apple's glass controls they blur lightly, so the backdrop shows through softened, and the lens bends it at the rim. `liquid_glass_renderer` and `glassmorphism` ship no buttons, so theirs are each library's glass shape at button size holding the same icon and label. `liquid_glass_renderer` needs Flutter GPU for refraction, which Linux does not support, so its tile shows that package's `FakeGlass` fallback.
 
 ![A Flutter BackdropFilter blur beside this package's lens over diagonal stripes, each with a 3x zoom of its top-left corner; the stripes bend around the lens rim and run straight under the blur](doc/images/compare-showcase.png)
 

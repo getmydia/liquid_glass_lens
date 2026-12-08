@@ -17,8 +17,9 @@
 #                              chrome and ignores LAB_THEME)
 #   accessibility.png          the liquid half of the kit, three columns:
 #                              default, Reduce Transparency, Increase Contrast
-#   compare-<library>.png      one glass panel per library, same backdrop
-#   compare-sheet.png          every compare panel on one sheet
+#   compare-<library>.png      the same glass controls per library, same
+#                              backdrop
+#   compare-sheet.png          every library's controls on one sheet
 #   compare-controls.png       the liquid kit at the iPhone app's positions
 #                              (LAB_SCENE=kit_phone) beside Apple's own
 #                              glass controls, captured on an iPhone (see
@@ -213,7 +214,7 @@ if [ -f "$native_kit" ]; then
   written+=("compare-controls.png")
 fi
 
-# Comparison panels. The caption carries the version locked in
+# Comparison controls. The caption carries the version locked in
 # tool/compare/pubspec.lock.
 locked() { # locked <package>: its version in the comparison app's lockfile
   awk -v pkg="  $1:" '
@@ -232,14 +233,16 @@ for panel in "${panels[@]}"; do
   esac
   case $panel in
     liquid_glass_renderer)
-      note="FakeGlass fallback: no Flutter GPU on Linux, so no refraction" ;;
+      note="No buttons: glass shapes. FakeGlass: no Flutter GPU on Linux" ;;
+    glassmorphism)
+      note="No buttons: containers at button size" ;;
   esac
   render_bin "$compare_bin" "$raw/compare-$panel.png" \
     COMPARE_PANEL="$panel" COMPARE_CAPTION="$caption" COMPARE_NOTE="$note"
   finish "$raw/compare-$panel.png" "$out/compare-$panel.png"
   written+=("compare-$panel.png")
 done
-# Three panels a row, 8 px gutters.
+# Three libraries a row, 8 px gutters.
 row() { im "$@" -background '#101014' -splice 8x0 +append -chop 8x0 png:-; }
 row "$raw/compare-baseline.png" "$raw/compare-liquid_glass_lens.png" \
   "$raw/compare-liquid_glass_renderer.png" >"$raw/sheet-1.png"
