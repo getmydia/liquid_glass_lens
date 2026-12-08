@@ -11,6 +11,14 @@ topics:
   - widgets
 version: 0.1.0-dev
 
+screenshots:
+  - description: A glass card, a lens and glass controls refracting a striped backdrop.
+    path: doc/images/hero.png
+  - description: The control kit in the dark theme, Liquid Glass beside the frosted fallback.
+    path: doc/images/kit-dark.png
+  - description: A plain BackdropFilter blur next to the lens, with a 3x crop of the corner.
+    path: doc/images/compare-showcase.png
+
 # The Dart code runs on every Flutter platform; the native plugin (iOS and
 # macOS only) just reports the system accessibility settings there. Without
 # this map pub.dev would derive the platforms from flutter.plugin and list
