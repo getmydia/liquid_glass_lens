@@ -17,7 +17,8 @@ export 'src/kit/glass_button.dart' show GlassButton;
 export 'src/kit/glass_chip.dart' show GlassChip;
 export 'src/kit/glass_dialog.dart' show GlassDialog;
 export 'src/kit/glass_icon_button.dart' show GlassIconButton;
-export 'src/kit/glass_modal_surface.dart' show glassModalSurface;
+export 'src/kit/glass_modal_surface.dart'
+    show GlassModalContent, glassModalSurface;
 export 'src/kit/glass_popover.dart' show GlassPopoverSurface;
 export 'src/kit/glass_sheet.dart' show showGlassSheet;
 export 'src/kit/glass_slider.dart' show GlassSlider;
@@ -32,5 +33,10 @@ export 'src/surface/glass_surface.dart' show GlassSurface, GlassTint, OsdRole;
 export 'src/surface/osd_glass.dart'
     show OsdGlass, OsdGlassMode, OsdGlassScope, resolveOsdGlassMode;
 export 'src/theme/glass_theme.dart'
-    show GlassFocusBuilder, GlassPressBuilder, GlassTheme, GlassTintColors;
+    show
+        GlassContentBuilder,
+        GlassFocusBuilder,
+        GlassPressBuilder,
+        GlassTheme,
+        GlassTintColors;
 export 'src/theme/glass_tokens.dart' show GlassTokens;

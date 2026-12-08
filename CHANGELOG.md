@@ -1,3 +1,15 @@
+## 0.1.3
+
+- `GlassTheme.modalContentBuilder` wraps the app content on modal glass (the
+  sheet, dialog and popover panel) while it renders as Liquid Glass. 0.1.1's
+  modal glass is nearly clear, and an app's solid secondary text, picked for
+  opaque surfaces, can fall under 3:1 over a mid-grey backdrop; the builder
+  is where an app lightens it, as iOS brightens secondary labels on glass.
+  Frosted, unavailable and Reduce Transparency glass skips it.
+- `GlassModalContent` applies the builder, for an app's own modal glass
+  surface. `glassModalSurface` wraps its child in it.
+- `GlassContentBuilder`, the builder's type, is exported.
+
 ## 0.1.2
 
 - Video player chrome keeps 0.1.0's glass. 0.1.1's clearer lens and panel

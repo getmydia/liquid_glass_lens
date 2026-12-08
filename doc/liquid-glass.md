@@ -417,6 +417,15 @@ tint. The OSD panel shares the panel profile but keeps the shared ramp and
 its own base, because it draws solid status tones and translucent whites
 that the sweep above does not cover.
 
+The app's own content on modal glass (a sheet's rows, a menu's items) draws
+its own colours, and a solid secondary grey picked for opaque surfaces can
+fall under 3:1 on glass this clear. `GlassTheme.modalContentBuilder` wraps
+that content while the glass renders as Liquid Glass, so an app can lighten
+its secondary text there, as iOS brightens `secondaryLabel` on glass. The
+sheet, dialog and popover apply it through `GlassModalContent`; wrap the
+child of an app's own modal glass surface in `GlassModalContent` too.
+Frosted, unavailable and Reduce Transparency glass is denser and skips it.
+
 Over bright content the glass still darkens more than an iPhone's does, and
 this is the contract, not a tuning gap. On the capture a blue stripe behind
 the alert and a gold stripe behind the badge keep nearly their own colour,

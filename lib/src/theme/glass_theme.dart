@@ -37,6 +37,12 @@ typedef GlassPressBuilder = Widget Function(
   required bool enabled,
 });
 
+/// Wraps the app content that sits on modal glass.
+typedef GlassContentBuilder = Widget Function(
+  BuildContext context,
+  Widget child,
+);
+
 /// The colours, sizes and hooks the glass kit reads from the app.
 ///
 /// Every field is optional: unset, it resolves to the default below, so
@@ -68,6 +74,7 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
     this.ambientTintOf,
     this.focusBuilder,
     this.pressBuilder,
+    this.modalContentBuilder,
     this.directionalInput = false,
   });
 
@@ -212,6 +219,15 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
   /// Press feedback around Frosted kit controls. Unset, none.
   final GlassPressBuilder? pressBuilder;
 
+  /// Wraps the app content on modal glass (the sheet, dialog and popover
+  /// panel, and any surface that wraps its child in [GlassModalContent])
+  /// while that glass renders as Liquid Glass. Liquid modal glass is nearly
+  /// clear, so the app's own secondary text, drawn for opaque surfaces, can
+  /// fall under 3:1 over a mid-grey backdrop; an app lightens it here, as iOS
+  /// brightens secondary labels on glass. Frosted, unavailable and Reduce
+  /// Transparency glass is denser and skips it. Unset, content is unchanged.
+  final GlassContentBuilder? modalContentBuilder;
+
   /// Whether the viewer drives the app with a directional pad (a
   /// television). The focus decoration then owns the focus look, so Frosted
   /// buttons keep their hairline when focused.
@@ -266,6 +282,13 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
     return builder(context, child, radius, circular: circular);
   }
 
+  /// [child] wrapped by [modalContentBuilder], or [child] when it is unset.
+  Widget modalContent(BuildContext context, Widget child) {
+    final builder = modalContentBuilder;
+    if (builder == null) return child;
+    return builder(context, child);
+  }
+
   /// [child] with the press feedback.
   Widget press(BuildContext context, Widget child, {required bool enabled}) {
     final builder = pressBuilder;
@@ -298,6 +321,7 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
     GlassTintColors Function(BuildContext context)? ambientTintOf,
     GlassFocusBuilder? focusBuilder,
     GlassPressBuilder? pressBuilder,
+    GlassContentBuilder? modalContentBuilder,
     bool? directionalInput,
   }) => GlassTheme(
     foreground: foreground ?? this.foreground,
@@ -323,6 +347,7 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
     ambientTintOf: ambientTintOf ?? this.ambientTintOf,
     focusBuilder: focusBuilder ?? this.focusBuilder,
     pressBuilder: pressBuilder ?? this.pressBuilder,
+    modalContentBuilder: modalContentBuilder ?? this.modalContentBuilder,
     directionalInput: directionalInput ?? this.directionalInput,
   );
 
@@ -367,6 +392,7 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
       ambientTintOf: near.ambientTintOf,
       focusBuilder: near.focusBuilder,
       pressBuilder: near.pressBuilder,
+      modalContentBuilder: near.modalContentBuilder,
       directionalInput: near.directionalInput,
     );
   }
@@ -397,6 +423,7 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
       other.ambientTintOf == ambientTintOf &&
       other.focusBuilder == focusBuilder &&
       other.pressBuilder == pressBuilder &&
+      other.modalContentBuilder == modalContentBuilder &&
       other.directionalInput == directionalInput;
 
   @override
@@ -424,6 +451,7 @@ class GlassTheme extends ThemeExtension<GlassTheme> {
     ambientTintOf,
     focusBuilder,
     pressBuilder,
+    modalContentBuilder,
     directionalInput,
   ]);
 }
