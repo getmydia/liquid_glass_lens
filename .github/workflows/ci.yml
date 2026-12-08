@@ -35,6 +35,7 @@ jobs:
           flutter pub get
           (cd example && flutter pub get)
           (cd tool/lab && flutter pub get)
+          (cd tool/compare && flutter pub get)
 
       # pana (pub.dev's score) docks points for unformatted package code.
       - name: Format
@@ -45,6 +46,7 @@ jobs:
           flutter analyze
           (cd example && flutter analyze)
           (cd tool/lab && flutter analyze)
+          (cd tool/compare && flutter analyze)
 
       - name: Test
         run: flutter test
