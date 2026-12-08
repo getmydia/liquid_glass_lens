@@ -69,9 +69,9 @@ fi
 # finish <raw png> <out png> [<crop geometry>]: optionally cropped, at most
 # 1280 px wide, metadata stripped, maximum lossless compression.
 finish() {
-  local crop=()
-  if [ -n "${3:-}" ]; then crop=(-crop "$3" +repage); fi
-  im "$1" "${crop[@]}" -resize '1280x>' -strip -define png:compression-level=9 \
+  local crop_args=()
+  if [ -n "${3:-}" ]; then crop_args=(-crop "$3" +repage); fi
+  im "$1" "${crop_args[@]}" -resize '1280x>' -strip -define png:compression-level=9 \
     -define png:exclude-chunks=date,time "$2"
 }
 

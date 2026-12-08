@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Shared helpers for the scripts that render a Flutter Linux bundle headless
 # and post-process the PNG: tool/glass-diff.sh, tool/screenshots.sh.
 #
@@ -76,10 +77,10 @@ stage() {
 # build.log.
 build_app() {
   (
-    cd "$1"
-    local root
-    root="$(hook_flutter_root)"
-    if [ -n "$root" ]; then export FLUTTER_ROOT="$root"; fi
+    cd "$1" || exit 1
+    local flutter_root
+    flutter_root="$(hook_flutter_root)"
+    if [ -n "$flutter_root" ]; then export FLUTTER_ROOT="$flutter_root"; fi
     { flutter pub get --offline || flutter pub get; } >build.log 2>&1
     flutter build linux --release >>build.log 2>&1
   )
@@ -174,7 +175,7 @@ render_bin() {
   local home="${XDG_CACHE_HOME:-$HOME/.cache}/liquid_glass_lens/render-home"
   mkdir -p "$home/config" "$home/cache" "$home/data" "$home/runtime"
   chmod 700 "$home/runtime"
-  local keep=(
+  local env_keep=(
     "PATH=$PATH" "LD_LIBRARY_PATH=$ld_path" "HOME=$home"
     "XDG_CONFIG_HOME=$home/config" "XDG_CONFIG_DIRS=$home/config"
     "XDG_CACHE_HOME=$home/cache" "XDG_DATA_HOME=$home/data"
@@ -186,7 +187,7 @@ render_bin() {
   for v in FONTCONFIG_FILE LIBGL_DRIVERS_PATH __EGL_VENDOR_LIBRARY_FILENAMES \
     __GLX_VENDOR_LIBRARY_NAME LIBGL_ALWAYS_SOFTWARE GALLIUM_DRIVER \
     LP_NATIVE_VECTOR_WIDTH LC_ALL; do
-    if [ -n "${!v:-}" ]; then keep+=("$v=${!v}"); fi
+    if [ -n "${!v:-}" ]; then env_keep+=("$v=${!v}"); fi
   done
   # xvfb-run sets DISPLAY and XAUTHORITY for its command; carry those two.
   # The screen is tall enough that its centre, where Xvfb parks the pointer,
@@ -197,7 +198,7 @@ render_bin() {
   # shellcheck disable=SC2016 # expanded by the inner sh, not here
   with_tool xvfb-run xvfb-run xvfb-run -a -s "-screen 0 2560x3200x24" \
     sh -c 'exec env -i DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" "$@"' sh \
-    "${keep[@]}" LAB_SNAPSHOT="$png" "$@" \
+    "${env_keep[@]}" LAB_SNAPSHOT="$png" "$@" \
     "$(command -v timeout)" 120 "$bin" >"$png.log" 2>&1 || true
   if [ ! -s "$png" ]; then
     echo "error: $(basename "$bin") wrote no snapshot ($*); see $png.log" >&2
