@@ -13,8 +13,9 @@ With the style on, the floating control layer uses the shader. Its numbers
 come from `LiquidGlassProfile` (see "Kit mapping"): the shader blurs and
 saturates the backdrop, bends it in an edge band that scales with the corner
 radius, tints it adaptively (nearly clear over dark content, stronger over
-bright content), adds a soft glow along the top and bottom edges that fades inward
-(no drawn outline) and volume shading inside, and blooms a press glow under the
+bright content), adds a soft glow along the edges that fades inward (no drawn
+outline; on controls it is lit along a diagonal, on panels at the top and
+bottom) and volume shading inside, and blooms a press glow under the
 pointer. Glass casts the profile's drop shadow for depth. It is tuned to the
 iOS 27 look against a capture of SwiftUI's own glass controls on an iPhone
 (`tool/compare_native`, shown in `doc/images/compare-controls.png`). With the style off, apps keep their own Material controls and
@@ -105,14 +106,21 @@ The lens blurs less than the kit (sigma 1.5, not 3): on the iPhone capture,
 backdrop text stays readable through a disabled button and the capsule adds
 no colour, so saturation is 1.05, the brightness lift 0.04, the bend 0.45 and dispersion 0.
 At saturation 1.3 and distortion 1.25 a disabled button over a blue stripe
-glowed cyan, and an earlier blur of 20 read as frosted plastic. iOS draws no outline: its edge is implied by the bend and by a
-diffuse glow along the top and bottom that fades inward. The shader's rim
-light is brightest at the edge and falls off, squared, over 1.5 times
-`rimWidth`, so a wide `rimWidth` with a low `specular` is that glow, and
-`rimHairline` 0 with `sideLight` 0 leaves the sides unlit. The lens uses
-`rimWidth` 3, `specular` 0.25 and `innerGlow` 0.04; a crisp 1 pt rim at
-`specular` 0.5 with a 0.2 hairline read as a light border drawn around every
-button. There is no volume shading. The panel's blur (4) and saturation (1.1) were tuned the same way,
+glowed cyan, and an earlier blur of 20 read as frosted plastic. iOS draws no
+outline. Zoomed in on the capture, a control's edge is a thin lit line that
+fades softly inward, brightest at the upper left and, almost as bright, the
+lower right, dark across the other diagonal, with a faint dark contour just
+outside. The lens matches it with `rimDiagonal` 1 (a key light from the
+upper left, `bottomLight` 0.8 for its reflection on the lower right, so a
+capsule's rounded ends catch light too) and `rimFalloff` 1 (a Gaussian of
+width `rimWidth` 1.25 at `specular` 0.45, still a third as bright 1.25 pt in
+and gone by 2.5 pt, with no inner boundary), plus a tight second shadow
+(black at 12%, blur 1.5) for the contour. 0.1.3's top-and-bottom glow,
+falling off squared over 1.5 x `rimWidth` 3 at `specular` 0.25, left the
+capsule's ends unlit and the edge barely visible; a wider Gaussian of 2.5 pt
+at 0.4 read as a milky haze; and a crisp 1 pt rim at `specular` 0.5 with a
+0.2 hairline read as a light border drawn around every button. `innerGlow`
+stays 0.04. There is no volume shading. The panel's blur (4) and saturation (1.1) were tuned the same way,
 sampling the iPhone capture with the lab's `kit_phone` scene, which puts the
 dialog and menu over the same stripes as the phone: a stripe behind them
 keeps its hue, its edges stay soft bands rather than a glow, and the text

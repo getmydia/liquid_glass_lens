@@ -8,7 +8,8 @@
 // Effects: refraction with dispersion in a narrow band at the rim, a
 // luminosity wash (hue kept, dark luminance lifted toward a target), adaptive
 // tint (the tint alpha rises with the brightest backdrop luma near each
-// pixel), a specular rim lit from above and below with side rims and a
+// pixel), a specular rim lit from above and below or along a diagonal, with
+// a choice of falloff, side rims and a
 // hairline on every edge, an inner glow along the top and bottom, volume
 // shading (lighter toward the sides, darker toward the ends), and a press
 // glow centred on the pointer.
@@ -52,6 +53,8 @@ uniform float uVolumeEnds;  // interior darkening toward the top and bottom
 uniform float uLumaTarget;  // luminance the backdrop is pulled toward
 uniform float uLumaMix;     // how far (0 keeps the backdrop's luminance)
 uniform float uLumaPull;    // share of uLumaMix that also pulls bright down
+uniform float uRimDiagonal; // 0 lights top and bottom, 1 lights along a diagonal
+uniform float uRimFalloff;  // 0 squared smoothstep, 1 Gaussian (softer, wider)
 
 uniform sampler2D uTexture;
 
@@ -142,10 +145,22 @@ void main() {
   // every edge.
   float top = pow(max(-n.y, 0.0), 2.0);
   float bottom = uBottomLight * pow(max(n.y, 0.0), 2.0);
-  float rim = 1.0 - smoothstep(0.0, uRimWidth * 1.5, inside);
-  rim *= rim;
+  float rimStep = 1.0 - smoothstep(0.0, uRimWidth * 1.5, inside);
+  rimStep *= rimStep;
+  // Gaussian falloff: brightest at the edge, still a third at uRimWidth and
+  // gone by twice that, with no visible inner boundary.
+  float rimGauss = exp(-pow(inside / max(uRimWidth, 1.0), 2.0));
+  float rim = mix(rimStep, rimGauss, uRimFalloff);
   float side = uSideLight * pow(abs(n.x), 2.0);
-  color += vec3(uSpecular * (uHairline + top + bottom + side) * rim);
+  // Diagonal light, as iOS draws its controls: a key light from the upper
+  // left and its reflection, uBottomLight as strong, on the lower right. The
+  // capsule's rounded ends catch it too, and the corners across the diagonal
+  // stay dark, so the glow never reads as an outline.
+  vec2 key = normalize(vec2(-0.7, -1.0));
+  float k = dot(n, key);
+  float diagonal = pow(max(k, 0.0), 1.5) + uBottomLight * pow(max(-k, 0.0), 1.5);
+  float lit = mix(top + bottom, diagonal, uRimDiagonal);
+  color += vec3(uSpecular * (uHairline + lit + side) * rim);
 
   // Thickness: a soft glow across the edge band along the top and bottom.
   color += vec3(uInnerGlow * lens * (top + bottom));

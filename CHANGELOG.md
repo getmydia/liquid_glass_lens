@@ -1,3 +1,15 @@
+## Unreleased
+
+- Glass buttons, chips and badges glow softly at the edge, as iOS draws
+  them: the lens profile's rim is lit along a diagonal (upper left, with a
+  reflection on the lower right) and fades inward with a Gaussian falloff,
+  a thin luminous edge rather than a faint band along the top and bottom.
+  A tight second shadow gives the faint dark contour the iPhone shows.
+  Dialogs, sheets, menus, thumbs and the OSD keep their rim.
+- `LiquidGlassProfile.rimDiagonal` and `rimFalloff` (optional, default 0)
+  select the diagonal light and the Gaussian falloff. The shader takes two
+  more uniforms after `uLumaPull`.
+
 ## 0.1.3
 
 - `GlassTheme.modalContentBuilder` wraps the app content on modal glass (the

@@ -59,6 +59,8 @@ void main() {
       p.lumaTarget,
       p.lumaMix,
       p.lumaPull,
+      p.rimDiagonal,
+      p.rimFalloff,
     ]);
   });
 
@@ -73,7 +75,7 @@ void main() {
       glow: 0.3,
     );
     final floats = u.toFloats(const Size(100, 40));
-    expect(floats, hasLength(31));
+    expect(floats, hasLength(33));
     expect(floats.sublist(16, 25), [
       p.innerGlow,
       0.7,
@@ -181,7 +183,7 @@ void main() {
       profile: p,
     );
     final f = u.toFloats(const Size(100, 40));
-    expect(f, hasLength(31));
+    expect(f, hasLength(33));
     expect(p.distortion, greaterThan(0));
     expect(p.interactive, isFalse);
     expect(f[4], greaterThan(0)); // uRefraction
@@ -199,14 +201,29 @@ void main() {
     // through a disabled button, as on an iPhone.
     expect(p.blurSigma, 1.5);
     expect(p.saturation, 1.05);
-    // Lit at the top and bottom only, as a soft glow: lit sides and a
+    // Lit along a diagonal with a Gaussian falloff, as iOS lights its glass
+    // controls: a thin edge that fades softly inward. Lit sides and a
     // hairline on every edge drew a white outline iOS does not have.
+    expect(p.rimDiagonal, 1);
+    expect(p.rimFalloff, 1);
     expect(p.sideLight, 0);
     expect(p.rimHairline, 0);
-    expect(p.rimWidth, 3);
-    expect(p.specular, lessThanOrEqualTo(0.25));
+    expect(p.rimWidth, 1.25);
+    expect(p.specular, lessThanOrEqualTo(0.5));
     expect(p.volumeSide, 0);
     expect(p.volumeEnds, 0);
+  });
+
+  test('only the lens lights its rim along a diagonal', () {
+    for (final p in [
+      LiquidGlassProfile.panel,
+      LiquidGlassProfile.clear,
+      LiquidGlassProfile.osdPill,
+      LiquidGlassProfile.osdPanel,
+    ]) {
+      expect(p.rimDiagonal, 0);
+      expect(p.rimFalloff, 0);
+    }
   });
 
   test('the OSD profiles keep 0.1.0 and its two-way panel wash', () {

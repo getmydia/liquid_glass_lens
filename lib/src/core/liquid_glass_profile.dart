@@ -31,6 +31,8 @@ class LiquidGlassProfile {
     required this.interactive,
     required this.shadow,
     this.lumaPull = 0,
+    this.rimDiagonal = 0,
+    this.rimFalloff = 0,
   });
 
   /// Small UI in the kit: buttons, chips, badges and pills. Lighter than the
@@ -50,17 +52,20 @@ class LiquidGlassProfile {
     brightness: 0.04,
     lumaTarget: 0,
     lumaMix: 0,
-    specular: 0.25,
-    rimWidth: 3.0,
+    specular: 0.45,
+    rimWidth: 1.25,
     rimHairline: 0,
     sideLight: 0,
-    bottomLight: 0.6,
+    bottomLight: 0.8,
     innerGlow: 0.04,
     volumeSide: 0,
     volumeEnds: 0,
     interactive: true,
+    rimDiagonal: 1,
+    rimFalloff: 1,
     shadow: [
       BoxShadow(color: Color(0x0A000000), blurRadius: 15, offset: Offset(0, 8)),
+      BoxShadow(color: Color(0x1F000000), blurRadius: 1.5, spreadRadius: 0.25),
     ],
   );
 
@@ -224,6 +229,16 @@ class LiquidGlassProfile {
 
   /// Light across the edge band on the top and bottom edges.
   final double innerGlow;
+
+  /// How far the rim light turns from top and bottom (0, the default) to a
+  /// diagonal (1): a key light from the upper left with [bottomLight] on the
+  /// lower right, as iOS lights its glass controls.
+  final double rimDiagonal;
+
+  /// The rim's falloff inward: 0 (the default) is a squared smoothstep over
+  /// 1.5 x [rimWidth]; 1 is a Gaussian of width [rimWidth], a softer glow
+  /// with no inner boundary.
+  final double rimFalloff;
 
   /// Light lifted toward the left and right of the interior.
   final double volumeSide;

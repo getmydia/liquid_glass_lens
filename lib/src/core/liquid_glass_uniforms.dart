@@ -101,6 +101,8 @@ class LiquidGlassUniforms {
       p.lumaTarget,
       p.lumaMix,
       p.lumaPull,
+      p.rimDiagonal,
+      p.rimFalloff,
     ];
   }
 
