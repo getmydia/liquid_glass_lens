@@ -91,11 +91,12 @@ Each cell links to its evidence, file and line at the pinned version, in
 ## Install
 
 ```sh
-flutter pub add liquid_glass_lens
+flutter pub add liquid_glass_lens material_ui
 ```
 
 The package needs Flutter 3.50 or later and builds on
-[`material_ui`](https://pub.dev/packages/material_ui).
+[`material_ui`](https://pub.dev/packages/material_ui), which the quick start
+below imports, so add it as a direct dependency too.
 
 ## Quick start
 

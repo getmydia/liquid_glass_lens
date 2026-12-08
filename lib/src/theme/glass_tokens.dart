@@ -22,10 +22,10 @@ abstract final class GlassTokens {
   static const double dryTintOpacity = 0.70;
 
   /// Opacity of the OSD tint on dry panels (cards, sheets, dialogs, stats).
-  /// Panels also draw the status tones: `warningText` needs 4.5:1 and the
-  /// `error` icon 3:1, and no backdrop adapts, so the fixed tint must clear
-  /// them. Smallest multiple of 0.05 that does: 0.80 leaves `warningText` at
-  /// 4.25:1 and the `error` icon at 2.57:1, 0.85 gives 5.08:1 and 3.08:1.
+  /// Panels also carry status text and icons: the text needs 4.5:1 and the
+  /// icons 3:1, and no backdrop adapts, so the fixed tint must clear them.
+  /// Smallest multiple of 0.05 that does: 0.80 leaves the status text at
+  /// 4.25:1 and the icons at 2.57:1, 0.85 gives 5.08:1 and 3.08:1.
   static const double dryPanelTintOpacity = 0.85;
 
   /// Peak alpha of the white top and bottom catch light on dry glass, painted

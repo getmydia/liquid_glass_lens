@@ -79,13 +79,14 @@ class GlassAccessibilityHost extends StatefulWidget {
   const GlassAccessibilityHost({
     super.key,
     required this.child,
-    this.channel,
+    @visibleForTesting this.channel,
     @visibleForTesting this.isApple,
   });
 
   final Widget child;
 
   /// The channel to use; by default the host owns one on the plugin channel.
+  @visibleForTesting
   final GlassAccessibilityChannel? channel;
 
   /// Forces the platform check in tests.

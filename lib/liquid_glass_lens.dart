@@ -5,7 +5,6 @@
 /// material, its profiles and its accessibility handling work.
 library;
 
-export 'src/a11y/accessibility_channel.dart' show GlassAccessibilityChannel;
 export 'src/a11y/glass_accessibility.dart'
     show GlassAccessibility, GlassAccessibilityHost, GlassAccessibilityScope;
 export 'src/core/glass_style.dart' show GlassStyle;
