@@ -376,8 +376,11 @@ the render objects needs a before/after render.
 
     tool/glass-diff.sh [--base <ref>] [--out <dir>]
 
-renders the lab twice, at `--base` (default: the merge base with `origin/main`,
-else `main`) and from the working tree, in five scenes: `grid` (flat colour, a
+renders the lab twice, against the package at `--base` (default: the merge
+base with `origin/main`, else `main`) and in the working tree. Both sides run
+the working tree's lab, so only the package differs; when that lab does not
+build against the base's package, the before side runs the base's own lab
+and the script says so. Five scenes: `grid` (flat colour, a
 white strip and the scroll edge), `artwork` (controls over painted
 poster-like art), `panel` (a dialog and a floating side pane), `osd` (a video
 overlay over a bright and a dark frame, each as sampled and as dry glass) and

@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 #
-# Render the Liquid Glass lab (tool/lab) at a base ref and from the working
-# tree, and write before / after / side-by-side / pixel-diff images per scene.
+# Render the Liquid Glass lab (tool/lab) against the package at a base ref and
+# in the working tree, and write before / after / side-by-side / pixel-diff
+# images per scene. Both sides run the working tree's lab when it builds
+# against the base's package; otherwise the before side runs the base's own
+# lab, and the script says which ran.
 #
 #   tool/glass-diff.sh [--base <ref>] [--out <dir>]
 #
@@ -75,15 +78,27 @@ if [ ! -f "$tmp_wt/tool/lab/pubspec.yaml" ]; then
 fi
 
 stage "$root" "$cache/after"
-stage "$tmp_wt" "$cache/before"
 if ! build "$cache/after"; then
   echo "error: the working-tree lab does not build; see $cache/after/tool/lab/build.log" >&2
   exit 1
 fi
+# The before side runs the working tree's lab on the base's package, so the
+# scenes are the same on both sides and only the package differs. When that
+# lab does not build against the base (it uses API the base lacks), fall back
+# to the base's own lab; then a scene that changed in the lab shows up too.
+stage "$tmp_wt" "$cache/before"
+stage "$root/tool/lab" "$cache/before/tool/lab"
+before_lab="the working tree's lab"
 if ! build "$cache/before"; then
-  echo "error: the base lab does not build; see $cache/before/tool/lab/build.log" >&2
-  exit 1
+  echo "glass-diff: the working tree's lab does not build against $short; using $short's own lab"
+  stage "$tmp_wt/tool/lab" "$cache/before/tool/lab"
+  before_lab="$short's own lab"
+  if ! build "$cache/before"; then
+    echo "error: the base lab does not build; see $cache/before/tool/lab/build.log" >&2
+    exit 1
+  fi
 fi
+echo "glass-diff: before = $short's package with $before_lab; after = the working tree's package and lab"
 
 summary=()
 compare_failed=0
@@ -96,7 +111,7 @@ for scene in "${scenes[@]}"; do
     continue
   fi
   render "$cache/before" "$scene" "$out/$scene-before.png"
-  label "$out/$scene-before.png" "$cache/b.png" "before ($short, $scene)"
+  label "$out/$scene-before.png" "$cache/b.png" "before ($short, $before_lab, $scene)"
   label "$out/$scene-after.png" "$cache/a.png" "after (working tree, $scene)"
   im "$cache/b.png" "$cache/a.png" -bordercolor '#222' -border 8 +append \
     -resize 50% "$out/$scene-side.png"

@@ -28,6 +28,12 @@ enter_render_env() {
     echo "  set LGL_RENDER_ENV=host to render with host tools (images will not match)" >&2
     exit 1
   fi
+  if [ "$(uname -s)/$(uname -m)" != Linux/x86_64 ]; then
+    echo "error: the pinned render environment (flake.nix) exists for x86_64 Linux only;" >&2
+    echo "  this is $(uname -s)/$(uname -m). Set LGL_RENDER_ENV=host to render with host tools" >&2
+    echo "  (flutter, ImageMagick, xvfb-run, rsync); the images will not match doc/images/." >&2
+    exit 1
+  fi
   local flake
   flake="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
   exec nix --extra-experimental-features 'nix-command flakes' \
