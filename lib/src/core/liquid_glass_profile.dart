@@ -32,19 +32,21 @@ class LiquidGlassProfile {
     required this.shadow,
   });
 
-  /// Small UI in the kit: buttons, chips, badges and pills. It takes the
-  /// kit's light blur (6, sigma 3), so backdrop text shows through softened
-  /// as it does on an iPhone, but not its side and volume light, which drew a
-  /// white outline around every button: the rim is lit at the top and bottom
-  /// with a faint hairline elsewhere. Tuned by eye against the iPhone capture
-  /// in `tool/compare_native` with `tool/glass-diff.sh`.
+  /// Small UI in the kit: buttons, chips, badges and pills. Lighter than the
+  /// kit's blur (6, sigma 3): on the iPhone capture, backdrop text stays
+  /// readable through a disabled button, so the blur is sigma 1.5 with no
+  /// colour boost and a gentle bend. It skips the kit's side and volume
+  /// light, which drew a white outline around every button: the rim is lit
+  /// at the top and bottom with a faint hairline elsewhere. Tuned against
+  /// the iPhone capture in `tool/compare_native` (the lab's `kit_phone`
+  /// scene sets the two side by side).
   static const LiquidGlassProfile lens = LiquidGlassProfile(
-    blurSigma: 3,
+    blurSigma: 1.5,
     depth: 0.4,
-    distortion: 1.25,
+    distortion: 0.6,
     dispersion: 0.05,
-    saturation: 1.3,
-    brightness: 0.07,
+    saturation: 1.05,
+    brightness: 0.04,
     lumaTarget: 0,
     lumaMix: 0,
     specular: 0.5,
@@ -68,7 +70,7 @@ class LiquidGlassProfile {
   /// alert keeps the colour of what is behind it and lifts black to a grey:
   /// the kit's darker wash plus our role tint read as a smoked slab.
   static const LiquidGlassProfile panel = LiquidGlassProfile(
-    blurSigma: 7,
+    blurSigma: 4,
     depth: 0.9,
     distortion: 0.5,
     dispersion: 0,

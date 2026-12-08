@@ -182,6 +182,8 @@ class GlassSurface extends StatelessWidget {
          liquidAdaptiveMax: prominentColor != null
              ? null
              : GlassTokens.controlAdaptiveMax,
+         liquidAdaptiveLumaLow: GlassTokens.controlAdaptiveLumaLow,
+         liquidAdaptiveLumaHigh: GlassTokens.controlAdaptiveLumaHigh,
          borderRadius: borderRadius,
          grouped: grouped,
          child: child,

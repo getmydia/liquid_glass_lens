@@ -90,8 +90,17 @@ abstract final class GlassTokens {
   /// the tint stays near its clear base over mid tones and rises late, over
   /// bright fields. Set by the modal sweeps in
   /// `liquid_glass_legibility_test.dart`.
-  static const double modalAdaptiveLumaLow = 0.25;
-  static const double modalAdaptiveLumaHigh = 1.0;
+  static const double modalAdaptiveLumaLow = 0.4;
+  static const double modalAdaptiveLumaHigh = 0.7;
+
+  /// The luma range control glass (buttons, chips, badges) adapts over. The
+  /// shared ramp starts darkening at 0.15, long before a white label needs
+  /// it, which turned a button over any coloured backdrop into a dark slab
+  /// where iOS keeps it clear. This one stays at the clear base until the
+  /// white-label sweep in `liquid_glass_legibility_test.dart` first needs a
+  /// tint, then rises as steeply as that sweep allows.
+  static const double controlAdaptiveLumaLow = 0.4;
+  static const double controlAdaptiveLumaHigh = 0.7;
 
   /// The toolbar's scroll edge band: a plain blur under a ground gradient,
   /// opaque enough for the title at the top, clearer where the chips sit.

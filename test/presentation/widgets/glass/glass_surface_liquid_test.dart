@@ -152,8 +152,8 @@ void main() {
       f = filterOf(tester);
       expect(f.tint.a, closeTo(GlassTokens.controlTintOpacity, 0.002));
       expect(f.adaptiveTintMax, GlassTokens.controlAdaptiveMax);
-      expect(f.adaptiveLumaLow, GlassTokens.adaptiveLumaLow);
-      expect(f.adaptiveLumaHigh, GlassTokens.adaptiveLumaHigh);
+      expect(f.adaptiveLumaLow, GlassTokens.controlAdaptiveLumaLow);
+      expect(f.adaptiveLumaHigh, GlassTokens.controlAdaptiveLumaHigh);
     });
 
     testWidgets('prominent white control never adapts', (tester) async {

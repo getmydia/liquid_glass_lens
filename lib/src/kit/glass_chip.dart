@@ -153,7 +153,7 @@ class GlassChip extends StatelessWidget {
                               ?.copyWith(
                                 color: foreground,
                                 fontSize: _fontSize,
-                                fontWeight: FontWeight.w500,
+                                fontWeight: FontWeight.w400,
                               ),
                           child: avatar == null
                               ? label

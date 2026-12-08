@@ -194,8 +194,10 @@ void main() {
 
   test('the lens is clear glass with a thin rim, as iOS draws it', () {
     const p = LiquidGlassProfile.lens;
-    // A light blur: backdrop text shows through blurred, as on an iPhone.
-    expect(p.blurSigma, 3);
+    // A light blur and no colour boost: backdrop text stays readable
+    // through a disabled button, as on an iPhone.
+    expect(p.blurSigma, 1.5);
+    expect(p.saturation, 1.05);
     // Lit at the top and bottom only: lit sides drew a white outline.
     expect(p.sideLight, 0);
     expect(p.rimHairline, 0.2);

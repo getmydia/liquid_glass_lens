@@ -19,8 +19,10 @@ void main() {
     expect(GlassTokens.lightRest, const Offset(0.25, 0.0));
     expect(GlassTokens.chromeTintOpacity, 0.3);
     expect(GlassTokens.modalTintOpacity, 0.05);
-    expect(GlassTokens.modalAdaptiveLumaLow, 0.25);
-    expect(GlassTokens.modalAdaptiveLumaHigh, 1.0);
+    expect(GlassTokens.modalAdaptiveLumaLow, 0.4);
+    expect(GlassTokens.modalAdaptiveLumaHigh, 0.7);
+    expect(GlassTokens.controlAdaptiveLumaLow, 0.4);
+    expect(GlassTokens.controlAdaptiveLumaHigh, 0.7);
     expect(GlassTokens.glassSecondaryAlpha, 0.65);
     expect(GlassTokens.controlTintOpacity, 0.04);
     expect(GlassTokens.chromeAdaptiveMax, 0.9);

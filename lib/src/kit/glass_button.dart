@@ -51,6 +51,11 @@ class GlassButton extends StatelessWidget {
   static const double _glassPadding = 14;
   static const double _glassIconGap = 6;
 
+  /// A Material icon's box carries about a sixth of its size as padding, so
+  /// a 20 pt icon draws a glyph as wide as SF Symbols' 17 pt play glyph and
+  /// keeps the capsule's visible edge padding near SwiftUI's 14 pt.
+  static const double _glassIconSize = 20;
+
   static const double _frostedHitTarget = 48;
 
   /// Opacity of a disabled glass label when the theme sets no
@@ -209,7 +214,7 @@ class GlassButton extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       if (icon != null) ...[
-                        Icon(icon, size: 24, color: foreground),
+                        Icon(icon, size: _glassIconSize, color: foreground),
                         const SizedBox(width: _glassIconGap),
                       ],
                       Text(
@@ -217,7 +222,7 @@ class GlassButton extends StatelessWidget {
                         style: TextStyle(
                           fontFamily: theme.resolvedFontFamily,
                           fontSize: 17,
-                          fontWeight: FontWeight.w500,
+                          fontWeight: FontWeight.w400,
                           color: foreground,
                         ),
                       ),

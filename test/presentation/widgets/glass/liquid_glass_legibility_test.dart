@@ -214,6 +214,8 @@ void main() {
             base: GlassTokens.controlTintOpacity,
             max: GlassTokens.controlAdaptiveMax,
             backdropLuma: v,
+            lo: GlassTokens.controlAdaptiveLumaLow,
+            hi: GlassTokens.controlAdaptiveLumaHigh,
           );
           final bg = _overGrey(
             tint.surface,
@@ -237,6 +239,8 @@ void main() {
               base: GlassTokens.controlTintOpacity,
               max: GlassTokens.controlAdaptiveMax,
               backdropLuma: v,
+              lo: GlassTokens.controlAdaptiveLumaLow,
+              hi: GlassTokens.controlAdaptiveLumaHigh,
             );
             final bg = _overGrey(
               tint.surface,
