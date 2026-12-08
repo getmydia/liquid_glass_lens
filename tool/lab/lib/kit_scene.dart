@@ -200,8 +200,35 @@ class _KitColumn extends StatelessWidget {
 ThemeData _light(ThemeData dark) {
   final glass = labLightGlassTheme;
   final ink = glass.resolvedForeground;
+  // Frosted buttons and chips are the app's Material buttons and chips, so
+  // their colours come from here, not from the GlassTheme.
+  final inkOrDisabled = WidgetStateProperty.resolveWith(
+    (states) => states.contains(WidgetState.disabled)
+        ? glass.resolvedForegroundDisabled
+        : ink,
+  );
   return dark.copyWith(
     brightness: Brightness.light,
+    // The canvas a Frosted chip paints when unselected.
+    canvasColor: glass.resolvedSurface,
+    textButtonTheme: TextButtonThemeData(
+      style: dark.textButtonTheme.style?.copyWith(
+        foregroundColor: inkOrDisabled,
+      ),
+    ),
+    // The Liquid Glass dialog's primary action is the app's FilledButton.
+    filledButtonTheme: FilledButtonThemeData(
+      style: dark.filledButtonTheme.style?.copyWith(
+        backgroundColor: WidgetStatePropertyAll(glass.resolvedProminentFill),
+        foregroundColor: WidgetStatePropertyAll(glass.resolvedBackground),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: dark.outlinedButtonTheme.style?.copyWith(
+        foregroundColor: inkOrDisabled,
+        backgroundColor: const WidgetStatePropertyAll(Color(0xB3FFFFFF)),
+      ),
+    ),
     colorScheme: dark.colorScheme.copyWith(
       brightness: Brightness.light,
       surface: glass.resolvedSurface,

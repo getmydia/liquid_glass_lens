@@ -14,16 +14,27 @@ final bool labLight =
     labDefine('LAB_THEME', const String.fromEnvironment('LAB_THEME')) ==
     'light';
 
+/// `LAB_CLEAN=1`: hide the lab's own annotations (sample tags, the shader
+/// toggle) for README images. `tool/glass-diff.sh` leaves it unset, so its
+/// renders keep them and match the baselines.
+final bool labClean = switch (labDefine(
+  'LAB_CLEAN',
+  const String.fromEnvironment('LAB_CLEAN'),
+)) {
+  '1' || 'true' => true,
+  _ => false,
+};
+
 /// `LAB_A11Y=reduceTransparency|increaseContrast`: the scene under a
 /// [GlassAccessibilityScope] with that flag set. Anything else, none.
-final GlassAccessibility labAccessibility =
-    switch (labDefine('LAB_A11Y', const String.fromEnvironment('LAB_A11Y'))) {
-      'reduceTransparency' => const GlassAccessibility(
-        reduceTransparency: true,
-      ),
-      'increaseContrast' => const GlassAccessibility(increaseContrast: true),
-      _ => GlassAccessibility.none,
-    };
+final GlassAccessibility labAccessibility = switch (labDefine(
+  'LAB_A11Y',
+  const String.fromEnvironment('LAB_A11Y'),
+)) {
+  'reduceTransparency' => const GlassAccessibility(reduceTransparency: true),
+  'increaseContrast' => const GlassAccessibility(increaseContrast: true),
+  _ => GlassAccessibility.none,
+};
 
 /// The dark lab's glass tint.
 const Color labDarkGround = Color(0xFF101014);
@@ -41,14 +52,17 @@ Color get labGround => labLight ? labLightGround : labDarkGround;
 Color get labInk => labLight ? labLightInk : Colors.white;
 
 /// The [GlassTheme] the light kit renders under: dark text, white surfaces,
-/// black hairlines. `background` is the label colour on a white selected chip
-/// and a prominent dialog action, so it stays dark here.
+/// black hairlines. Selected chips and a dialog's primary action fill with
+/// dark ink ([GlassTheme.prominentFill]) and take a white label
+/// ([GlassTheme.background]); `onGlass` darkens the glass button label.
 const GlassTheme labLightGlassTheme = GlassTheme(
   foreground: labLightInk,
+  onGlass: labLightInk,
+  prominentFill: labLightInk,
   foregroundSecondary: Color(0xFF4A4A52),
   foregroundDisabled: Color(0xFF8C8C94),
   accent: Color(0xFFB4690E),
-  background: labLightInk,
+  background: Color(0xFFFFFFFF),
   surface: Color(0xFFFFFFFF),
   surfaceVariant: Color(0xFFF2F2F5),
   surfaceHigh: Color(0xFFFAFAFC),

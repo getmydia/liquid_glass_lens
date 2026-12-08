@@ -11,13 +11,16 @@
 //                            plus 600 ms, print the result, then exit.
 //   LAB_GRID=true            start with the grid backdrop.
 //   LAB_SCROLL=<pixels>      initial scroll offset of the backdrop.
-//   LAB_SCENE=<grid|artwork|panel|osd|kit>  which scene to draw (default grid).
+//   LAB_SCENE=<grid|artwork|panel|osd|kit|hero>  which scene to draw
+//                            (default grid); hero is the README hero frame,
+//                            not in glass-diff.
 //   LAB_THEME=<dark|light>   light: a daylight backdrop, light glass tints and
 //                            dark labels (default dark). The OSD scene is
-//                            video chrome and ignores it; the kit scene shows
-//                            where the kit still draws white labels.
+//                            video chrome and ignores it.
 //   LAB_A11Y=<none|reduceTransparency|increaseContrast>  the scene under a
 //                            GlassAccessibilityScope with that flag set.
+//   LAB_CLEAN=1              hide the sample tags and the shader toggle (the
+//                            README images); glass-diff leaves it unset.
 //
 // Every LAB_* value can also come from the process environment, which is how
 // `tool/glass-diff.sh` runs one release build per scene. `GDK_SCALE=2` gives
@@ -33,6 +36,7 @@ import 'package:flutter/rendering.dart';
 import 'package:liquid_glass_lens/liquid_glass_lens.dart';
 
 import 'artwork_scene.dart';
+import 'hero_scene.dart';
 import 'lab_env.dart';
 import 'lab_glass.dart';
 import 'kit_scene.dart';
@@ -56,7 +60,12 @@ final String _scene = labDefine(
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await LiquidGlassSupport.initialize();
-  debugPrint('LAB shader=${LiquidGlassSupport.available}');
+  // tool/screenshots.sh refuses a render whose log lacks both `=true`s, so
+  // a frosted fallback never ships captioned as the lens.
+  debugPrint(
+    'LAB shaderFilters=${ui.ImageFilter.isShaderFilterSupported} '
+    'lensShader=${LiquidGlassSupport.available}',
+  );
   runApp(const _Lab());
 }
 
@@ -132,6 +141,7 @@ class _LabState extends State<_Lab> {
             'panel' => const PanelScene(),
             'osd' => const OsdScene(),
             'kit' => const KitScene(),
+            'hero' => const HeroScene(),
             _ => _gridScene(),
           }),
         ),
@@ -140,7 +150,8 @@ class _LabState extends State<_Lab> {
   }
 
   /// [scene] under the LAB_A11Y flags; unchanged when none is set.
-  Widget _accessible(Widget scene) => labAccessibility == GlassAccessibility.none
+  Widget _accessible(Widget scene) =>
+      labAccessibility == GlassAccessibility.none
       ? scene
       : GlassAccessibilityScope(value: labAccessibility, child: scene);
 
@@ -316,18 +327,19 @@ class _LabState extends State<_Lab> {
       labTag(top: 224, left: 40, text: 'panel'),
       labTag(top: 124, left: 110, text: 'lens (prominent)'),
       labTag(top: 124, left: 40, text: 'lens'),
-      Positioned(
-        right: 16,
-        bottom: 16,
-        child: FilledButton(
-          onPressed: () => setState(() => _grid = !_grid),
-          child: Text(
-            LiquidGlassSupport.available
-                ? 'Shader on: toggle grid'
-                : 'Shader OFF (frosted): toggle grid',
+      if (!labClean)
+        Positioned(
+          right: 16,
+          bottom: 16,
+          child: FilledButton(
+            onPressed: () => setState(() => _grid = !_grid),
+            child: Text(
+              LiquidGlassSupport.available
+                  ? 'Shader on: toggle grid'
+                  : 'Shader OFF (frosted): toggle grid',
+            ),
           ),
         ),
-      ),
     ],
   );
 

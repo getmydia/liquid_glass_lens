@@ -40,20 +40,51 @@ Widget labLabel(IconData icon, String text, {double fontSize = 16}) => Row(
   ],
 );
 
-/// A small caption naming a sample.
+/// A small caption naming a sample; nothing under `LAB_CLEAN`.
 Widget labTag({
   required double top,
   required double left,
   required String text,
-}) => Positioned(
-  top: top,
-  left: left,
-  child: Container(
-    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-    color: Colors.black.withValues(alpha: 0.6),
-    child: Text(
-      text,
-      style: const TextStyle(color: Colors.white, fontSize: 10),
-    ),
-  ),
+}) => labClean
+    // Positioned, so the Stack still sizes from its constraints, not from
+    // an empty child.
+    ? Positioned(top: top, left: left, child: const SizedBox.shrink())
+    : Positioned(
+        top: top,
+        left: left,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+          color: Colors.black.withValues(alpha: 0.6),
+          child: Text(
+            text,
+            style: const TextStyle(color: Colors.white, fontSize: 10),
+          ),
+        ),
+      );
+
+/// The lens profile with a light blur and a deep, strongly bent rim, so the
+/// refraction reads in a still image: the README hero and the showcase
+/// comparison panel. Not a kit role; the kit's controls keep
+/// [LiquidGlassProfile.lens].
+const LiquidGlassProfile labShowcaseProfile = LiquidGlassProfile(
+  blurSigma: 4,
+  depth: 0.7,
+  distortion: 1.25,
+  dispersion: 0.05,
+  saturation: 1.2,
+  brightness: 0.04,
+  lumaTarget: 0,
+  lumaMix: 0,
+  specular: 0.85,
+  rimWidth: 1.5,
+  rimHairline: 0.3,
+  sideLight: 0.4,
+  bottomLight: 0.6,
+  innerGlow: 0.12,
+  volumeSide: 0,
+  volumeEnds: 0,
+  interactive: false,
+  shadow: [
+    BoxShadow(color: Color(0x40000000), blurRadius: 30, offset: Offset(0, 12)),
+  ],
 );
