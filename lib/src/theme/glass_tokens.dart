@@ -115,6 +115,13 @@ abstract final class GlassTokens {
   static const double scrollEdgeTopOpacity = 0.8;
   static const double scrollEdgeBottomOpacity = 0.35;
 
+  /// How far a prominent control's colour is frosted toward
+  /// [prominentFrostColor]. Measured on the iPhone capture: SwiftUI's
+  /// `glassProminent` button in system blue (10, 132, 255) draws as
+  /// (70, 150, 245).
+  static const double prominentFrost = 0.3;
+  static const Color prominentFrostColor = Color(0xFFD2C8DC);
+
   /// Opacity of a prominent control's fill: a selected chip, a prominent
   /// button. Apple draws both as a solid fill on the glass.
   static const double prominentTintOpacity = 1.0;

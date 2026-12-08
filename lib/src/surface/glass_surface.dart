@@ -60,6 +60,16 @@ enum OsdRole { pill, panel }
 /// as constructed, sampled takes the Liquid Glass recipe tinted with
 /// [GlassTokens.osdTint], and dry (macOS surface output, no shader) paints
 /// `DryLiquidGlass`. Its shadows are kept in every mode.
+/// The fill of a prominent glass control in [color]: the colour frosted
+/// toward a light grey by [GlassTokens.prominentFrost] times its
+/// saturation, as iOS draws a `glassProminent` button (system blue reads
+/// lighter and softer on the glass) while a white selected chip stays white.
+Color glassProminentFill(Color color) => Color.lerp(
+  color,
+  GlassTokens.prominentFrostColor,
+  GlassTokens.prominentFrost * HSVColor.fromColor(color).saturation,
+)!;
+
 class GlassSurface extends StatelessWidget {
   /// Gaussian blur sigma applied behind the surface. Ignored when [live] is
   /// false.
@@ -169,9 +179,10 @@ class GlassSurface extends StatelessWidget {
   }) : this(
          key: key,
          blurSigma: GlassTokens.chromeBlurSigma,
-         fillColor: prominentColor?.withValues(
-           alpha: GlassTokens.prominentTintOpacity,
-         ),
+         fillColor: prominentColor == null
+             ? null
+             : glassProminentFill(prominentColor)
+                   .withValues(alpha: GlassTokens.prominentTintOpacity),
          tint: prominentColor == null ? GlassTint.surface : null,
          // The frosted fallback cannot adapt, so it fills at the alpha white
          // control labels are rated at over pure white.

@@ -16,6 +16,13 @@ Kit glass is retuned against pixel measurements of the iPhone capture in
   content they follow iOS rather than WCAG. `GlassTokens.controlTintOpacity`
   and `modalTintOpacity` are 0, and control and modal glass no longer
   adapt. The frosted fallback, the thumbs and the OSD are unchanged.
+- Prominent glass (a prominent button, a selected chip) frosts its colour
+  toward a light grey in proportion to its saturation, as iOS draws
+  `glassProminent`: system blue reads (68, 152, 245), as on the iPhone,
+  and white stays white.
+- A dialog's action row gives back the 5 pt its buttons' 44 pt touch
+  targets add above and below the 34 pt glass, so the buttons sit where
+  iOS puts them and the dialog is no taller than the native alert.
 - `LiquidGlassProfile` takes `frostTarget`, `frostMix`, `frostChroma`,
   `rimFalloff`, `sideShade` and `innerGlowWidth` (all optional; their
   defaults draw as before). The shader takes six more uniforms after

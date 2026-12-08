@@ -80,7 +80,10 @@ class _KitColumn extends StatelessWidget {
                 ),
               ),
             Positioned(
-              top: 48,
+              // On the phone the rows sit where the iPhone app's glass sits:
+              // the kit's 44 pt touch targets add 5 pt above each 34 pt
+              // control, which SwiftUI keeps out of layout.
+              top: phone ? 43 : 48,
               left: 24,
               child: Row(
                 children: [
@@ -97,7 +100,7 @@ class _KitColumn extends StatelessWidget {
               ),
             ),
             Positioned(
-              top: 112,
+              top: phone ? 107 : 112,
               left: 24,
               child: Row(
                 children: [

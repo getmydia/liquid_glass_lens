@@ -147,7 +147,8 @@ void main() {
       final surface = tester.widget<GlassSurface>(find.byType(GlassSurface));
       expect(
         surface.fillColor,
-        _blue.withValues(alpha: GlassTokens.prominentTintOpacity),
+        glassProminentFill(_blue)
+            .withValues(alpha: GlassTokens.prominentTintOpacity),
       );
     });
 
