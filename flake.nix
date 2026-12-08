@@ -66,6 +66,12 @@
       devShells.${system}.render = pkgs.mkShellNoCC {
         packages = [
           pkgs.flutter350
+          # `flutter build linux` compiles the runner with clang++ and finds
+          # GTK through pkg-config. Both come from the shell so a host
+          # toolchain (Ubuntu's /usr/bin/clang++ in CI) is never mixed with
+          # Nix libraries.
+          pkgs.clang
+          pkgs.pkg-config
           pkgs.xvfb-run
           pkgs.imagemagick
           pkgs.rsync
