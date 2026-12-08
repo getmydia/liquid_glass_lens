@@ -4,13 +4,10 @@
 //
 //   COMPARE_PANEL=<baseline|liquid_glass_lens|liquid_glass_renderer|
 //                  flutter_liquid_glass|liquid_glass_kit|glassmorphism|
-//                  showcase_blur|showcase_lens|
-//                  backdrop|showcase_backdrop|native|showcase_native>
+//                  showcase_blur|showcase_lens>
 //   LAB_SNAPSHOT=<path.png>
 //   COMPARE_CAPTION=<text>   the caption under the panel
 //   COMPARE_NOTE=<text>      an optional second caption line
-//   COMPARE_IMAGE=<path.png> the native capture, for native and
-//                            showcase_native
 //
 // Every panel is the same 320x200 rounded rectangle (radius 28) with the same
 // white label, at the same place over the same backdrop. Each library draws
@@ -21,13 +18,6 @@
 // 40) over diagonal stripes, once as a BackdropFilter blur and once through
 // this package's lens with a light blur, both at sigma 4 under the same
 // tint, so the only difference is the lens: the stripes bend at the rim.
-//
-// The other four serve the native reference (tool/compare_native), a SwiftUI
-// app that draws the same scenes with Apple's glass on a Mac. backdrop and
-// showcase_backdrop draw either backdrop with no panel, which the SwiftUI app
-// bundles; native and showcase_native show that app's committed capture
-// (COMPARE_IMAGE, at the same size and device pixel ratio) in place of the
-// backdrop window, so its caption bar comes out like every other panel's.
 
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -64,12 +54,6 @@ final String _caption = _env(
 final String _note = _env(
   'COMPARE_NOTE',
   const String.fromEnvironment('COMPARE_NOTE'),
-);
-
-/// The native capture shown by the native and showcase_native panels.
-final String _image = _env(
-  'COMPARE_IMAGE',
-  const String.fromEnvironment('COMPARE_IMAGE'),
 );
 
 /// Height of the caption bar under the backdrop window.
@@ -189,9 +173,7 @@ class _CompareAppState extends State<_CompareApp> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (_panel == 'native' || _panel == 'showcase_native')
-                _nativeCapture()
-              else if (_showcase)
+              if (_showcase)
                 _showcaseWindow()
               else
                 SizedBox.fromSize(
@@ -206,14 +188,13 @@ class _CompareAppState extends State<_CompareApp> {
                           height: _backdrop.height,
                           child: const ArtworkBackdrop(),
                         ),
-                        if (_panel != 'backdrop')
-                          Positioned(
-                            left: (_capture.width - _width) / 2,
-                            top: (_capture.height - _height) / 2,
-                            width: _width,
-                            height: _height,
-                            child: _glass(_panel),
-                          ),
+                        Positioned(
+                          left: (_capture.width - _width) / 2,
+                          top: (_capture.height - _height) / 2,
+                          width: _width,
+                          height: _height,
+                          child: _glass(_panel),
+                        ),
                       ],
                     ),
                   ),
@@ -335,49 +316,36 @@ Widget _showcaseWindow() => SizedBox.fromSize(
     child: Stack(
       children: [
         const Positioned.fill(child: CustomPaint(painter: _StripesPainter())),
-        if (_panel != 'showcase_backdrop')
-          Positioned(
-            left: (_showcaseCapture.width - _showcaseWidth) / 2,
-            top: (_showcaseCapture.height - _showcaseHeight) / 2,
-            width: _showcaseWidth,
-            height: _showcaseHeight,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(_showcaseRadius),
-              child: switch (_panel) {
-                // Flutter's own blur at the lens's sigma, under the same tint.
-                'showcase_blur' => BackdropFilter(
-                  filter: ui.ImageFilter.blur(
-                    sigmaX: _showcaseBlur,
-                    sigmaY: _showcaseBlur,
-                  ),
-                  child: const ColoredBox(color: _showcaseTint, child: _label),
+        Positioned(
+          left: (_showcaseCapture.width - _showcaseWidth) / 2,
+          top: (_showcaseCapture.height - _showcaseHeight) / 2,
+          width: _showcaseWidth,
+          height: _showcaseHeight,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(_showcaseRadius),
+            child: switch (_panel) {
+              // Flutter's own blur at the lens's sigma, under the same tint.
+              'showcase_blur' => BackdropFilter(
+                filter: ui.ImageFilter.blur(
+                  sigmaX: _showcaseBlur,
+                  sigmaY: _showcaseBlur,
                 ),
-                // This package's lens: LiquidGlassFilter with the lens
-                // profile at a light blur (tool/lab's labShowcaseProfile).
-                'showcase_lens' => LiquidGlassFilter(
-                  radius: _showcaseRadius,
-                  tint: _showcaseTint,
-                  profile: labShowcaseProfile,
-                  child: const SizedBox.expand(child: _label),
-                ),
-                _ => throw ArgumentError('unknown COMPARE_PANEL "$_panel"'),
-              },
-            ),
+                child: const ColoredBox(color: _showcaseTint, child: _label),
+              ),
+              // This package's lens: LiquidGlassFilter with the lens
+              // profile at a light blur (tool/lab's labShowcaseProfile).
+              'showcase_lens' => LiquidGlassFilter(
+                radius: _showcaseRadius,
+                tint: _showcaseTint,
+                profile: labShowcaseProfile,
+                child: const SizedBox.expand(child: _label),
+              ),
+              _ => throw ArgumentError('unknown COMPARE_PANEL "$_panel"'),
+            },
           ),
+        ),
       ],
     ),
-  ),
-);
-
-/// The native capture (COMPARE_IMAGE) in place of the backdrop window: the
-/// SwiftUI app's own pixels at the same size and device pixel ratio, drawn
-/// one image pixel to one device pixel.
-Widget _nativeCapture() => SizedBox.fromSize(
-  size: _showcase ? _showcaseCapture : _capture,
-  child: Image.file(
-    File(_image),
-    fit: BoxFit.fill,
-    filterQuality: FilterQuality.none,
   ),
 );
 

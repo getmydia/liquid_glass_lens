@@ -1,91 +1,81 @@
 #!/usr/bin/env bash
 #
-# Capture the native reference panels on a Mac: Apple's own glass (SwiftUI
-# glassEffect) over the same backdrops as tool/compare. macOS 26 or later,
-# with Xcode.
+# Capture the native reference on an iPhone: Apple's own glass controls
+# (SwiftUI's glass button styles, Slider and glassEffect) over the kit scene's
+# backdrop. Runs on a Mac with Xcode 26 or later and xcodegen, with an iPhone
+# on iOS 26 or later connected, paired, unlocked and in Developer Mode.
 #
-#   tool/compare_native/capture.sh
+#   DEVELOPMENT_TEAM=<team id> tool/compare_native/capture.sh
+#   tool/compare_native/capture.sh --no-build    reuse the installed app
 #
-# Writes, at the display's scale (2x on a Retina display, like the Linux
-# renders):
+# DEVICE=<udid or name> picks the iPhone; the default is the first connected
+# physical device devicectl lists. The build signs for the device, so run it
+# where the login keychain is unlocked (a Terminal on the Mac, not an SSH
+# session); --no-build only launches the app and copies the file, and works
+# from anywhere.
 #
-#   tool/compare_native/captures/panel.png      glassEffect(.regular) over
-#                                               the artwork backdrop, 800x560
-#   tool/compare_native/captures/showcase.png   glassEffect(.clear) over the
-#                                               stripes, 960x640
-#
-# Commit both, then run tool/screenshots.sh on Linux: it adds tool/compare's
-# caption bar and writes doc/images/compare-swiftui.png, the native panel on
-# compare-sheet.png and the third column of compare-showcase.png. The
-# captures are inputs there, never re-rendered, so its --check stays
+# Writes tool/compare_native/captures/kit.png: the app snapshots its own
+# window at the screen's scale (3x on current iPhones) into its Documents
+# folder, and the script copies it off the device. The phone must be at
+# least 430 points wide (a Pro Max or Plus) for the crop tool/screenshots.sh
+# takes. Commit it, then run tool/screenshots.sh on Linux: it writes
+# doc/images/compare-controls.png, the liquid half of the kit beside it. The
+# capture is an input there, never re-rendered, so its --check stays
 # deterministic.
 #
-# The backdrops come from Resources/, which tool/screenshots.sh renders
-# through tool/compare (panels backdrop and showcase_backdrop).
-#
-# The app captures its own on-screen window with ScreenCaptureKit, which
-# needs Screen Recording permission. On the first run macOS lists
-# CompareNative in System Settings > Privacy & Security > Screen Recording
-# and the script stops; allow it there and run the script again. An ad-hoc
-# signature changes with every build and macOS then asks again; set
-# CODESIGN_IDENTITY to a signing identity (`security find-identity -p
-# codesigning`) to keep the permission across builds. The display must be
-# awake and unlocked: the script keeps it awake while it runs.
+# The backdrop is Resources/kit.png, which tool/screenshots.sh renders from
+# the lab's kit_backdrop scene.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+bundle=io.github.getmydia.liquid-glass-lens.compare-native
 if [ "$(uname -s)" != Darwin ]; then
   echo "error: capture.sh runs on macOS only" >&2
   exit 1
 fi
-
 cd "$here"
-swift build -c release
-app="$here/.build/CompareNative.app"
-rm -rf "$app"
-mkdir -p "$app/Contents/MacOS"
-cp "$(swift build -c release --show-bin-path)/CompareNative" "$app/Contents/MacOS/"
-cat >"$app/Contents/Info.plist" <<'PLIST'
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>CFBundleExecutable</key><string>CompareNative</string>
-  <key>CFBundleIdentifier</key><string>io.github.getmydia.liquid-glass-lens.compare-native</string>
-  <key>CFBundleName</key><string>CompareNative</string>
-  <key>CFBundlePackageType</key><string>APPL</string>
-  <key>LSMinimumSystemVersion</key><string>26.0</string>
-  <key>LSUIElement</key><true/>
-</dict>
-</plist>
-PLIST
-codesign --force --sign "${CODESIGN_IDENTITY:--}" "$app"
 
-# Keep the display awake while capturing.
-caffeinate -d -u -t 60 &
-awake=$!
-trap 'kill "$awake" 2>/dev/null || true' EXIT
+# The identifier column: a UDID for a physical device, whatever its name.
+device="${DEVICE:-$(xcrun devicectl list devices 2>/dev/null |
+  awk '/physical/ && /connected|available/ && !/unavailable/ {
+    for (i = 1; i <= NF; i++) if ($i ~ /^[0-9A-F]{8}-[0-9A-F]+$/) { print $i; exit }
+  }')}"
+if [ -z "$device" ]; then
+  echo "error: no paired iPhone; connect one or set DEVICE" >&2
+  exit 1
+fi
+
+if [ "${1:-}" != --no-build ]; then
+  : "${DEVELOPMENT_TEAM:?set DEVELOPMENT_TEAM to your Apple team ID}"
+  mkdir -p .build
+  xcodegen generate --quiet --spec project.yml
+  xcodebuild -quiet -project CompareNative.xcodeproj \
+    -scheme CompareNative -configuration Release \
+    -destination "id=$device" -derivedDataPath .build/derived \
+    -allowProvisioningUpdates DEVELOPMENT_TEAM="$DEVELOPMENT_TEAM" build
+  xcrun devicectl device install app --device "$device" \
+    .build/derived/Build/Products/Release-iphoneos/CompareNative.app >/dev/null
+fi
 
 mkdir -p captures
-log="$here/.build/capture.log"
-# shot <scene> <glass> <backdrop> <out> <width> <height>
-shot() {
-  local out="$here/captures/$4"
-  rm -f "$out" "$log"
-  open -n -W --stdout "$log" --stderr "$log" "$app" \
-    --args "$1" "$2" "$here/Resources/$3" "$out"
-  cat "$log" 2>/dev/null || true
-  if [ ! -s "$out" ]; then
-    echo "error: no capture for $1; see the message above" >&2
-    exit 1
-  fi
-  local size
-  size="$(sips -g pixelWidth -g pixelHeight "$out" | awk '/pixel/ { printf "%s ", $2 }')"
-  if [ "$size" != "$5 $6 " ]; then
-    echo "error: $4 is ${size% }, not $5 $6 (is the display at 2x?)" >&2
-    exit 1
-  fi
-}
-shot panel regular backdrop.png panel.png 800 560
-shot showcase clear stripes.png showcase.png 960 640
-echo "capture: wrote captures/panel.png and captures/showcase.png on macOS $(sw_vers -productVersion)"
+out="$here/captures/kit.png"
+rm -f "$out"
+xcrun devicectl device process launch --device "$device" \
+  --terminate-existing "$bundle" >/dev/null
+# The app writes its snapshot two seconds after launch.
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+  sleep 2
+  xcrun devicectl device copy from --device "$device" \
+    --domain-type appDataContainer --domain-identifier "$bundle" \
+    --source Documents/kit.png --destination "$out" >/dev/null 2>&1 && break
+done
+if [ ! -s "$out" ]; then
+  echo "error: no capture; is the iPhone unlocked?" >&2
+  exit 1
+fi
+width="$(sips -g pixelWidth "$out" | awk '/pixelWidth/ { print $2 }')"
+if [ "$width" -lt 1290 ]; then
+  echo "error: kit.png is $width px wide; screenshots.sh needs 430 points at 3x" >&2
+  exit 1
+fi
+echo "capture: wrote captures/kit.png ($width px wide) from $device"

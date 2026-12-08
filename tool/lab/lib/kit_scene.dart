@@ -9,8 +9,13 @@ import 'lab_theme.dart';
 /// `GlassStyle(liquid: true)` (left) and once with `liquid: false` (right).
 /// Fixed sizes and positions, nothing animating, the popover and dialog drawn
 /// inline instead of through routes, so two renders of one build match.
+///
+/// With [controls] false only the backdrop is drawn: what
+/// tool/compare_native puts Apple's own glass controls on.
 class KitScene extends StatelessWidget {
-  const KitScene({super.key});
+  const KitScene({super.key, this.controls = true});
+
+  final bool controls;
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +26,11 @@ class KitScene extends StatelessWidget {
           child: Row(
             children: [
               for (final liquid in const [true, false])
-                Expanded(child: _KitColumn(liquid: liquid)),
+                Expanded(
+                  child: controls
+                      ? _KitColumn(liquid: liquid)
+                      : const Stack(children: [_band]),
+                ),
             ],
           ),
         ),
@@ -46,13 +55,7 @@ class _KitColumn extends StatelessWidget {
         type: MaterialType.transparency,
         child: Stack(
           children: [
-            const Positioned(
-              top: 40,
-              left: 0,
-              right: 0,
-              height: 190,
-              child: _BusyBand(),
-            ),
+            _band,
             Positioned(
               top: 16,
               left: 24,
@@ -245,6 +248,16 @@ ThemeData _light(ThemeData dark) {
     extensions: [dark.extension<GlassStyle>()!, glass],
   );
 }
+
+/// The busy band's place in each column, under the buttons, chips and
+/// slider.
+const _band = Positioned(
+  top: 40,
+  left: 0,
+  right: 0,
+  height: 190,
+  child: _BusyBand(),
+);
 
 /// High-contrast content behind the small controls: saturated vertical bands
 /// crossed by black and white text lines, so a change in refraction or blur

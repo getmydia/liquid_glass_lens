@@ -15,11 +15,11 @@ the tag or commit whose files match the published archive byte for byte
 | `liquid_glass_kit` | 1.0.0 | [tag `v1.0.0`](https://github.com/EbramWagdy1/liquid_glass_ui/tree/v1.0.0) |
 | `glassmorphism` | 4.0.0 | [commit `2f2dfa8`, "Release 4.0.0"](https://github.com/RitickSaha/glassmorphism/tree/2f2dfa846c5a01b935abccd82518184bb16ea8ea) (no 4.0.0 tag) |
 
-The comparison images also carry a native reference: Apple's SwiftUI
-`glassEffect`, captured on macOS 27.2 by
-[`tool/compare_native`](../tool/compare_native) over the same backdrops
-(`.regular` in the sheet, `.clear` in the showcase). It shows what the
-platform draws and has no row below, since it is not a Flutter library.
+The README also shows the kit next to a native reference: SwiftUI's glass
+controls on an iPhone, captured by
+[`tool/compare_native`](../tool/compare_native) over the kit scene's
+backdrop. It shows what the platform draws and has no column below, since it
+is not a Flutter library.
 [`screenshots.md`](screenshots.md#the-native-reference) covers how it is
 captured.
 

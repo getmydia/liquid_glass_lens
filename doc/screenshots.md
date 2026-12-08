@@ -48,38 +48,39 @@ means nothing there.
 
 ## The native reference
 
-[`tool/compare_native`](../tool/compare_native) is a small SwiftUI app that
-draws the comparison scenes with Apple's own glass (`glassEffect`), as a
-reference beside the Flutter libraries. The window server composites that
-glass, so it cannot be rendered headless or on Linux: it is captured on a Mac
-and the captures are committed.
+[`tool/compare_native`](../tool/compare_native) is a small iOS app that draws
+SwiftUI's own glass controls (the `.glass` and `.glassProminent` button
+styles, `Slider`, and `glassEffect` shapes for the chips, badge, menu and
+alert, which SwiftUI only shows as system presentations) over the kit
+scene's backdrop, each at the kit control's position. iOS composites that
+glass on the device, so it cannot be rendered headless or on Linux: it is
+captured on an iPhone and the capture is committed.
 
 ```sh
-tool/compare_native/capture.sh   # on macOS 26 or later, with Xcode
+DEVELOPMENT_TEAM=<team id> tool/compare_native/capture.sh   # on a Mac
+tool/compare_native/capture.sh --no-build                   # recapture only
 ```
 
-The app draws over the two backdrops tool/compare renders,
-`tool/compare_native/Resources/backdrop.png` and `stripes.png`, which
-`tool/screenshots.sh` writes and `--check` compares like any image. It puts a
-borderless, shadowless window on screen and captures that window with
-ScreenCaptureKit at the display's scale (2x on a Retina display, like the
-Linux renders), into `tool/compare_native/captures/panel.png` and
-`showcase.png`. No pixel is edited afterwards.
+It needs Xcode 26 or later with an Apple account signed in, xcodegen, and an
+iPhone on iOS 26 or later that is connected, unlocked and in Developer Mode,
+at least 430 points wide (a Pro Max or Plus). The build signs for the
+device, so it runs where the login keychain is unlocked (a Terminal on the
+Mac, not an SSH session); `--no-build` only relaunches the installed app and
+copies the file, and works over SSH. The first launch may need the developer
+trusted under Settings > General > VPN & Device Management.
 
-`tool/screenshots.sh` treats the captures as inputs: it never re-renders
-them, it only shows each one through tool/compare under the same caption bar
-as the other panels, as `doc/images/compare-swiftui.png`, a panel of
-`compare-sheet.png` and a column of `compare-showcase.png`. Because the input
-PNGs are committed, `--check` on Linux stays deterministic. Without captures
-the native panel and column are left out. After a new capture, run
-`tool/screenshots.sh` on Linux and commit the captures and the images
-together.
+The app draws over `tool/compare_native/Resources/kit.png`, the lab's
+`kit_backdrop` scene (the kit with no controls), which `tool/screenshots.sh`
+writes and `--check` compares like any image. Two seconds after launch it
+snapshots its own window at the screen's scale (3x) into its Documents
+folder, and `capture.sh` copies that to
+`tool/compare_native/captures/kit.png`. No pixel is edited afterwards.
 
-The capture needs Screen Recording permission for the app. The first run
-asks for it, which lists `CompareNative` under System Settings > Privacy &
-Security > Screen Recording, and stops; allow it there and run the script
-again. An ad-hoc signature changes whenever the app's code does, and macOS
-then asks again; `CODESIGN_IDENTITY=<identity>` signs with a stable identity
-instead. The display has to be awake and unlocked.
+`tool/screenshots.sh` treats the capture as an input: it never re-renders it,
+it only crops it to the controls and captions it beside the liquid half of
+the kit, as `doc/images/compare-controls.png`. Because the input PNG is
+committed, `--check` on Linux stays deterministic. Without a capture the
+image is left out. After a new capture, run `tool/screenshots.sh` on Linux
+and commit the capture and the images together.
 
 All text and artwork in the images is invented.

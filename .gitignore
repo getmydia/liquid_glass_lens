@@ -4,3 +4,4 @@ build/
 .flutter-plugins-dependencies
 build.log
 .build/
+tool/compare_native/CompareNative.xcodeproj/

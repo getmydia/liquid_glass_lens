@@ -11,9 +11,11 @@
 //                            plus 600 ms, print the result, then exit.
 //   LAB_GRID=true            start with the grid backdrop.
 //   LAB_SCROLL=<pixels>      initial scroll offset of the backdrop.
-//   LAB_SCENE=<grid|artwork|panel|osd|kit|hero>  which scene to draw
-//                            (default grid); hero is the README hero frame,
-//                            not in glass-diff.
+//   LAB_SCENE=<grid|artwork|panel|osd|kit|kit_backdrop|hero>  which scene
+//                            to draw (default grid); hero is the README hero
+//                            frame and kit_backdrop the kit with no controls
+//                            (what tool/compare_native draws over), neither
+//                            in glass-diff.
 //   LAB_THEME=<dark|light>   light: a daylight backdrop, light glass tints and
 //                            dark labels (default dark). The OSD scene is
 //                            video chrome and ignores it.
@@ -146,6 +148,7 @@ class _LabState extends State<_Lab> {
             'panel' => const PanelScene(),
             'osd' => const OsdScene(),
             'kit' => const KitScene(),
+            'kit_backdrop' => const KitScene(controls: false),
             'hero' => const HeroScene(),
             _ => _gridScene(),
           }),
