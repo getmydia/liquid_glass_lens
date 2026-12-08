@@ -19,6 +19,6 @@ GlassSurface glassModalSurface({
   liquidAdaptiveMax: GlassTokens.modalAdaptiveMax,
   liquidProfile: LiquidGlassProfile.panel,
   borderRadius: borderRadius,
-  paletteBorderAlpha: GlassTokens.modalBorderAlpha,
+  borderAlpha: GlassTokens.modalBorderAlpha,
   child: child,
 );

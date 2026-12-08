@@ -327,7 +327,7 @@ void main() {
       expect(color?.a, 1.0);
     });
 
-    testWidgets('Reduce Transparency keeps the modal palette border', (
+    testWidgets('Reduce Transparency keeps the modal theme border', (
       tester,
     ) async {
       await tester.pumpWidget(

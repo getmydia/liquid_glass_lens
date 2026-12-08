@@ -325,4 +325,39 @@ void main() {
       );
     });
   });
+
+  group('borderAlpha', () {
+    testWidgets('draws a one-pixel theme border at that alpha', (tester) async {
+      await tester.pumpWidget(
+        _host(
+          const GlassSurface(
+            blurSigma: GlassTokens.chromeBlurSigma,
+            borderAlpha: 0.5,
+            child: SizedBox(width: 50, height: 50),
+          ),
+        ),
+      );
+      final box = _decoratedBoxOf(tester).decoration as BoxDecoration;
+      expect(
+        box.border,
+        Border.all(color: GlassTheme.defaultBorder.withValues(alpha: 0.5)),
+      );
+    });
+
+    testWidgets('an explicit border wins over borderAlpha', (tester) async {
+      final explicit = Border.all(color: const Color(0xFFFF0000));
+      await tester.pumpWidget(
+        _host(
+          GlassSurface(
+            blurSigma: GlassTokens.chromeBlurSigma,
+            border: explicit,
+            borderAlpha: 0.5,
+            child: const SizedBox(width: 50, height: 50),
+          ),
+        ),
+      );
+      final box = _decoratedBoxOf(tester).decoration as BoxDecoration;
+      expect(box.border, explicit);
+    });
+  });
 }

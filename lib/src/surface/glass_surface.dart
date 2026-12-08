@@ -85,7 +85,7 @@ class GlassSurface extends StatelessWidget {
   /// When set and [border] is null, a one-pixel border in the [GlassTheme]
   /// border colour at this alpha. Resolved in [build] so it follows the
   /// active theme.
-  final double? paletteBorderAlpha;
+  final double? borderAlpha;
 
   /// Whether to participate in an enclosing [BackdropGroup] for a shared
   /// rendering pass. Requires a [BackdropGroup] ancestor. No-op when [live] is
@@ -133,7 +133,7 @@ class GlassSurface extends StatelessWidget {
     this.gradient,
     this.borderRadius = BorderRadius.zero,
     this.border,
-    this.paletteBorderAlpha,
+    this.borderAlpha,
     this.grouped = false,
     this.shadows = const <BoxShadow>[],
     this.tint,
@@ -221,7 +221,7 @@ class GlassSurface extends StatelessWidget {
     }
     final base = _baseColor(context);
     final liquidOpacity = liquidTintOpacity;
-    final alpha = paletteBorderAlpha;
+    final alpha = borderAlpha;
     final resolvedBorder =
         border ??
         (alpha == null
