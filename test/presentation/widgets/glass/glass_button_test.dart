@@ -315,10 +315,12 @@ void main() {
     });
   });
 
-  testWidgets('disabled, the glass keeps its clear base tint', (tester) async {
+  testWidgets('enabled or disabled, the glass frosts with no adaptive tint', (
+    tester,
+  ) async {
     await tester.pumpWidget(_host(() {}));
     final enabled = tester.widget<GlassSurface>(find.byType(GlassSurface));
-    expect(enabled.liquidAdaptiveMax, GlassTokens.controlAdaptiveMax);
+    expect(enabled.liquidAdaptiveMax, isNull);
     await tester.pumpWidget(_host(null));
     final disabled = tester.widget<GlassSurface>(find.byType(GlassSurface));
     expect(disabled.liquidTintOpacity, GlassTokens.controlTintOpacity);

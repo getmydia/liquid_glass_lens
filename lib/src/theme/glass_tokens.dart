@@ -77,8 +77,15 @@ abstract final class GlassTokens {
   // shader raises it to over a bright one. The luma is the brightest nearby,
   // so it is the worst case under a glyph.
   static const double chromeTintOpacity = 0.3;
-  static const double modalTintOpacity = 0.05;
-  static const double controlTintOpacity = 0.04;
+
+  /// Modal glass on Liquid Glass adds no tint: the panel profile's frost is
+  /// the fill, as on iOS.
+  static const double modalTintOpacity = 0.0;
+
+  /// Control glass on Liquid Glass adds no tint: the lens profile's frost
+  /// is the fill, as on iOS. White labels hold 4.5:1 over dark and mid-dark
+  /// backdrops, not over bright ones; see `liquid_glass_legibility_test.dart`.
+  static const double controlTintOpacity = 0.0;
   static const double chromeAdaptiveMax = 0.9;
   static const double modalAdaptiveMax = 0.85;
   static const double controlAdaptiveMax = 0.65;

@@ -1,14 +1,28 @@
 ## Unreleased
 
-- Glass buttons, chips and badges glow softly at the edge, as iOS draws
-  them: the lens profile's rim is lit along a diagonal (upper left, with a
-  reflection on the lower right) and fades inward with a Gaussian falloff,
-  a thin luminous edge rather than a faint band along the top and bottom.
-  A tight second shadow gives the faint dark contour the iPhone shows.
-  Dialogs, sheets, menus, thumbs and the OSD keep their rim.
-- `LiquidGlassProfile.rimDiagonal` and `rimFalloff` (optional, default 0)
-  select the diagonal light and the Gaussian falloff. The shader takes two
-  more uniforms after `uLumaPull`.
+Kit glass is retuned against pixel measurements of the iPhone capture in
+`tool/compare_native` (each control and panel diffed against the backdrop).
+
+- Buttons, chips, badges, dialogs, sheets, popovers and menus frost the
+  backdrop the way iOS does: its luminance is pulled toward a light grey
+  and its colour kept, so dark content lifts and bright content dims,
+  instead of a dark adaptive tint that turned controls into smoked slabs.
+  The blur is lighter (sigma 0.75 on controls, 2.5 on panels).
+- The edge is a thin line at the top and bottom with a smooth glow that
+  fades inward over a few points, and a dark hairline on the left and
+  right, in place of a wide band. Panels cast a much lighter shadow.
+- White labels on kit glass hold 4.5:1 over backdrops up to luma 0.35
+  (controls) and 0.4 (panels): an app's own dark background. Over brighter
+  content they follow iOS rather than WCAG. `GlassTokens.controlTintOpacity`
+  and `modalTintOpacity` are 0, and control and modal glass no longer
+  adapt. The frosted fallback, the thumbs and the OSD are unchanged.
+- `LiquidGlassProfile` takes `frostTarget`, `frostMix`, `frostChroma`,
+  `rimFalloff`, `sideShade` and `innerGlowWidth` (all optional; their
+  defaults draw as before). The shader takes six more uniforms after
+  `uLumaPull`.
+- The lab's `kit_phone` scene draws its backdrop text in the same font as
+  the backdrop the iPhone draws over, so `compare-controls.png` compares
+  like with like.
 
 ## 0.1.3
 

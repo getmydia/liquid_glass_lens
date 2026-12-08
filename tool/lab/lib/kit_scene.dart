@@ -59,13 +59,13 @@ class _KitColumn extends StatelessWidget {
     final dark = LabTheme.build(liquid: liquid);
     final theme = labLight ? _light(dark) : dark;
     assert(theme.extension<GlassStyle>()?.liquid == liquid);
-    return Theme(
+    final column = Theme(
       data: theme,
       child: Material(
         type: MaterialType.transparency,
         child: Stack(
           children: [
-            _band,
+            if (!phone) _band,
             if (!phone)
               Positioned(
                 top: 16,
@@ -176,6 +176,10 @@ class _KitColumn extends StatelessWidget {
         ),
       ),
     );
+    // On the phone the band sits outside the theme, as in the backdrop-only
+    // scene the iPhone draws over: inside Material its text took the theme's
+    // font, so the text behind the kit was not the text behind SwiftUI's.
+    return phone ? Stack(children: [_band, column]) : column;
   }
 
   Widget _dialog() => GlassDialog(

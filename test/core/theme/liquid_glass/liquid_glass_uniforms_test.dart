@@ -59,8 +59,12 @@ void main() {
       p.lumaTarget,
       p.lumaMix,
       p.lumaPull,
-      p.rimDiagonal,
       p.rimFalloff,
+      p.sideShade,
+      p.frostTarget,
+      p.frostMix,
+      p.frostChroma,
+      p.innerGlowWidth,
     ]);
   });
 
@@ -75,7 +79,7 @@ void main() {
       glow: 0.3,
     );
     final floats = u.toFloats(const Size(100, 40));
-    expect(floats, hasLength(33));
+    expect(floats, hasLength(37));
     expect(floats.sublist(16, 25), [
       p.innerGlow,
       0.7,
@@ -183,7 +187,7 @@ void main() {
       profile: p,
     );
     final f = u.toFloats(const Size(100, 40));
-    expect(f, hasLength(33));
+    expect(f, hasLength(37));
     expect(p.distortion, greaterThan(0));
     expect(p.interactive, isFalse);
     expect(f[4], greaterThan(0)); // uRefraction
@@ -195,34 +199,39 @@ void main() {
     expect(f[24], p.bottomLight);
   });
 
-  test('the lens is clear glass with a soft rim glow, as iOS draws it', () {
-    const p = LiquidGlassProfile.lens;
-    // A light blur and no colour boost: backdrop text stays readable
-    // through a disabled button, as on an iPhone.
-    expect(p.blurSigma, 1.5);
-    expect(p.saturation, 1.05);
-    // Lit along a diagonal with a Gaussian falloff, as iOS lights its glass
-    // controls: a thin edge that fades softly inward. Lit sides and a
-    // hairline on every edge drew a white outline iOS does not have.
-    expect(p.rimDiagonal, 1);
-    expect(p.rimFalloff, 1);
-    expect(p.sideLight, 0);
-    expect(p.rimHairline, 0);
-    expect(p.rimWidth, 1.25);
-    expect(p.specular, lessThanOrEqualTo(0.5));
-    expect(p.volumeSide, 0);
-    expect(p.volumeEnds, 0);
-  });
+  test(
+    'the kit frosts and lights its edges as the iPhone capture measures',
+    () {
+      for (final p in [LiquidGlassProfile.lens, LiquidGlassProfile.panel]) {
+        // Frost, not darkening: the backdrop's luminance is pulled toward a
+        // grey and its chroma kept, so dark content lifts and bright dims.
+        expect(p.frostMix, greaterThan(0));
+        expect(p.lumaMix, 0);
+        // A thin line at the top and bottom edges, an inner glow that fades
+        // from them, and unlit sides with a dark hairline: no outline.
+        expect(p.rimFalloff, 1);
+        expect(p.rimWidth, lessThan(1));
+        expect(p.sideLight, 0);
+        expect(p.rimHairline, 0);
+        expect(p.sideShade, greaterThan(0));
+        expect(p.innerGlow, greaterThan(0));
+      }
+      // Controls keep the backdrop almost sharp; panels blur it a little.
+      expect(LiquidGlassProfile.lens.blurSigma, lessThan(1));
+      expect(LiquidGlassProfile.panel.blurSigma, lessThan(3));
+    },
+  );
 
-  test('only the lens lights its rim along a diagonal', () {
+  test('the thumbs and the OSD keep their own rim and no frost', () {
     for (final p in [
-      LiquidGlassProfile.panel,
       LiquidGlassProfile.clear,
       LiquidGlassProfile.osdPill,
       LiquidGlassProfile.osdPanel,
     ]) {
-      expect(p.rimDiagonal, 0);
       expect(p.rimFalloff, 0);
+      expect(p.sideShade, 0);
+      expect(p.frostMix, 0);
+      expect(p.innerGlowWidth, 0);
     }
   });
 

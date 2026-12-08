@@ -133,13 +133,12 @@ void main() {
       expect(filterOf(tester).profile, same(LiquidGlassProfile.lens));
     });
 
-    testWidgets('modal and control use their adaptive roles', (tester) async {
+    testWidgets('modal and control frost instead of adapting', (tester) async {
       await tester.pumpWidget(_host(_modal()));
       var f = filterOf(tester);
       expect(f.tint.a, closeTo(GlassTokens.modalTintOpacity, 0.002));
-      expect(f.adaptiveTintMax, GlassTokens.modalAdaptiveMax);
-      expect(f.adaptiveLumaLow, GlassTokens.modalAdaptiveLumaLow);
-      expect(f.adaptiveLumaHigh, GlassTokens.modalAdaptiveLumaHigh);
+      expect(f.adaptiveTintMax, isNull);
+      expect(f.profile, same(LiquidGlassProfile.panel));
 
       await tester.pumpWidget(
         _host(
@@ -151,9 +150,8 @@ void main() {
       );
       f = filterOf(tester);
       expect(f.tint.a, closeTo(GlassTokens.controlTintOpacity, 0.002));
-      expect(f.adaptiveTintMax, GlassTokens.controlAdaptiveMax);
-      expect(f.adaptiveLumaLow, GlassTokens.controlAdaptiveLumaLow);
-      expect(f.adaptiveLumaHigh, GlassTokens.controlAdaptiveLumaHigh);
+      expect(f.adaptiveTintMax, isNull);
+      expect(f.profile, same(LiquidGlassProfile.lens));
     });
 
     testWidgets('prominent white control never adapts', (tester) async {

@@ -8,8 +8,8 @@
 // Effects: refraction with dispersion in a narrow band at the rim, a
 // luminosity wash (hue kept, dark luminance lifted toward a target), adaptive
 // tint (the tint alpha rises with the brightest backdrop luma near each
-// pixel), a specular rim lit from above and below or along a diagonal, with
-// a choice of falloff, side rims and a
+// pixel), an optional frost (luminance pulled toward a grey, chroma kept), a
+// specular rim lit from above and below with side rims or a dark side line, and a
 // hairline on every edge, an inner glow along the top and bottom, volume
 // shading (lighter toward the sides, darker toward the ends), and a press
 // glow centred on the pointer.
@@ -53,8 +53,12 @@ uniform float uVolumeEnds;  // interior darkening toward the top and bottom
 uniform float uLumaTarget;  // luminance the backdrop is pulled toward
 uniform float uLumaMix;     // how far (0 keeps the backdrop's luminance)
 uniform float uLumaPull;    // share of uLumaMix that also pulls bright down
-uniform float uRimDiagonal; // 0 lights top and bottom, 1 lights along a diagonal
-uniform float uRimFalloff;  // 0 squared smoothstep, 1 Gaussian (softer, wider)
+uniform float uRimFalloff;  // 0 squared smoothstep, 1 Gaussian
+uniform float uSideShade;   // dark hairline on the left and right edges
+uniform float uFrostTarget; // luma the frost pulls toward
+uniform float uFrostMix;    // how far (0 is no frost)
+uniform float uFrostChroma; // chroma kept by the frost
+uniform float uGlowWidth;   // inner glow e-fold, physical px (0: the edge band)
 
 uniform sampler2D uTexture;
 
@@ -125,6 +129,14 @@ void main() {
   // the OSD panel, 0.1.0's two-way wash). At uLumaTarget the washed colour equals
   // the colour, so the cut is continuous. Near black scaling has no hue to
   // keep, so it blends to a neutral grey instead.
+  // Frost (the lens): iOS control glass compresses the backdrop's luminance
+  // toward a light grey and keeps most of its chroma, a milky layer rather
+  // than a blur. Two-way: dark content lifts, bright content dims.
+  float fl = dot(color, vec3(0.2126, 0.7152, 0.0722));
+  vec3 frosted = vec3(mix(fl, uFrostTarget, uFrostMix)) +
+                 uFrostChroma * (color - vec3(fl));
+  color = mix(color, clamp(frosted, 0.0, 1.0), step(1e-4, uFrostMix));
+
   float l = dot(color, vec3(0.2126, 0.7152, 0.0722));
   vec3 washed = mix(vec3(uLumaTarget),
                     color * (uLumaTarget / max(l, 1e-3)),
@@ -147,23 +159,18 @@ void main() {
   float bottom = uBottomLight * pow(max(n.y, 0.0), 2.0);
   float rimStep = 1.0 - smoothstep(0.0, uRimWidth * 1.5, inside);
   rimStep *= rimStep;
-  // Gaussian falloff: brightest at the edge, still a third at uRimWidth and
-  // gone by twice that, with no visible inner boundary.
+  // Gaussian falloff: a thin line at the edge with no inner boundary.
   float rimGauss = exp(-pow(inside / max(uRimWidth, 1.0), 2.0));
   float rim = mix(rimStep, rimGauss, uRimFalloff);
   float side = uSideLight * pow(abs(n.x), 2.0);
-  // Diagonal light, as iOS draws its controls: a key light from the upper
-  // left and its reflection, uBottomLight as strong, on the lower right. The
-  // capsule's rounded ends catch it too, and the corners across the diagonal
-  // stay dark, so the glow never reads as an outline.
-  vec2 key = normalize(vec2(-0.7, -1.0));
-  float k = dot(n, key);
-  float diagonal = pow(max(k, 0.0), 1.5) + uBottomLight * pow(max(-k, 0.0), 1.5);
-  float lit = mix(top + bottom, diagonal, uRimDiagonal);
-  color += vec3(uSpecular * (uHairline + lit + side) * rim);
+  color += vec3(uSpecular * (uHairline + top + bottom + side) * rim);
+  // iOS darkens the left and right edges of a control in a hairline instead
+  // of lighting them.
+  color -= vec3(uSideShade * pow(abs(n.x), 3.0) * rimGauss);
 
   // Thickness: a soft glow across the edge band along the top and bottom.
-  color += vec3(uInnerGlow * lens * (top + bottom));
+  float glow = uGlowWidth > 0.0 ? exp(-max(inside, 0.0) / uGlowWidth) : lens;
+  color += vec3(uInnerGlow * glow * (top + bottom));
 
   // Volume: lighter toward the sides, darker toward the ends, so a capsule
   // reads as rounded rather than flat. `ends` uses the straight distance to

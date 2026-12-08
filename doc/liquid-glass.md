@@ -12,10 +12,9 @@ notes now live.
 With the style on, the floating control layer uses the shader. Its numbers
 come from `LiquidGlassProfile` (see "Kit mapping"): the shader blurs and
 saturates the backdrop, bends it in an edge band that scales with the corner
-radius, tints it adaptively (nearly clear over dark content, stronger over
-bright content), adds a soft glow along the edges that fades inward (no drawn
-outline; on controls it is lit along a diagonal, on panels at the top and
-bottom) and volume shading inside, and blooms a press glow under the
+radius, frosts it (luminance pulled toward a grey, colour kept), adds a thin line
+and a soft glow along the top and bottom edges that fades inward (no drawn
+outline) and volume shading inside, and blooms a press glow under the
 pointer. Glass casts the profile's drop shadow for depth. It is tuned to the
 iOS 27 look against a capture of SwiftUI's own glass controls on an iPhone
 (`tool/compare_native`, shown in `doc/images/compare-controls.png`). With the style off, apps keep their own Material controls and
@@ -106,52 +105,43 @@ The lens blurs less than the kit (sigma 1.5, not 3): on the iPhone capture,
 backdrop text stays readable through a disabled button and the capsule adds
 no colour, so saturation is 1.05, the brightness lift 0.04, the bend 0.45 and dispersion 0.
 At saturation 1.3 and distortion 1.25 a disabled button over a blue stripe
-glowed cyan, and an earlier blur of 20 read as frosted plastic. iOS draws no
-outline. Zoomed in on the capture, a control's edge is a thin lit line that
-fades softly inward, brightest at the upper left and, almost as bright, the
-lower right, dark across the other diagonal, with a faint dark contour just
-outside. The lens matches it with `rimDiagonal` 1 (a key light from the
-upper left, `bottomLight` 0.8 for its reflection on the lower right, so a
-capsule's rounded ends catch light too) and `rimFalloff` 1 (a Gaussian of
-width `rimWidth` 1.25 at `specular` 0.45, still a third as bright 1.25 pt in
-and gone by 2.5 pt, with no inner boundary), plus a tight second shadow
-(black at 12%, blur 1.5) for the contour. 0.1.3's top-and-bottom glow,
-falling off squared over 1.5 x `rimWidth` 3 at `specular` 0.25, left the
-capsule's ends unlit and the edge barely visible; a wider Gaussian of 2.5 pt
-at 0.4 read as a milky haze; and a crisp 1 pt rim at `specular` 0.5 with a
-0.2 hairline read as a light border drawn around every button. `innerGlow`
-stays 0.04. There is no volume shading. The panel's blur (4) and saturation (1.1) were tuned the same way,
-sampling the iPhone capture with the lab's `kit_phone` scene, which puts the
-dialog and menu over the same stripes as the phone: a stripe behind them
-keeps its hue, its edges stay soft bands rather than a glow, and the text
-behind is a smudge whose letter shapes still show. Sigma 7 and 12 erased
-that text and spread the stripes into glows, and saturation 1.5 deepened
-them, none of which the capture shows. The panel's
-rim is the same soft glow, wider and fainter (`rimWidth` 5, `specular` 0.22,
-`rimHairline` 0, `sideLight` 0.1, `bottomLight` 0.5, `innerGlow` 0.04), with
-the edge distortion at 0.35, so a dialog's edge reads calm. Increase
-Contrast still draws a visible rim, from `GlassSurface`, on purpose. The kit
-is a starting point to tune by eye against the iPhone capture and the previous
-render (`tool/glass-diff.sh`), not a target to copy.
+glowed cyan, and an earlier blur of 20 read as frosted plastic.
+
+The kit's lens and panel are fitted to pixel measurements of the iPhone
+capture: each control and panel minus the backdrop it sits on, profiled
+inward from its edges and fitted per channel across the stripes. iOS glass
+is a frost, not a blur or a tint. A button pulls the backdrop's luminance
+toward a light grey (about 0.58, by 0.45) and keeps 86% of its chroma, with a
+blur under half a point: pink lifts by about 20 luma, a bright stripe dims,
+and text behind stays sharp but faded. `frostTarget`, `frostMix` and
+`frostChroma` do this in the shader, so control glass takes no tint and does
+not adapt. The edge is a line under a point wide at the top and bottom (a
+Gaussian `rimFalloff` 1 of `rimWidth` 0.6), a glow about 14 luma brighter
+than the fill that fades over three or four points (`innerGlow` over the
+edge band), unlit sides with a dark hairline (`sideShade`), and no outline
+outside. Panels measure the same way with a slightly stronger blur (2.5), a
+darker frost (toward 0.38, by 0.35, chroma 1.1), a longer glow
+(`innerGlowWidth` 3.5) and a light shadow. Measured against the capture, the
+fitted lens matches the native fill within a few luma levels and the edge
+profile within about 5. An earlier pass lit the rim along a diagonal by eye;
+the measurements show no diagonal at all. There is no volume shading.
+Increase Contrast still draws a visible rim, from `GlassSurface`, on purpose.
+Re-fit against the capture and the previous render (`tool/glass-diff.sh`)
+rather than by eye: the eye reads a glow's shape wrongly at this scale.
 
 `blurSigma` is the kit's blur radius halved: a Gaussian sigma is about half
 the radius a design tool shows. The edge band is `depth` times the corner
 radius, capped at half the short side (`LiquidGlassUniforms.edgeBandFor`).
 
-The panel's `lumaTarget` and `lumaMix` stand in for the luminosity wash: a luminosity
-blend keeps the backdrop's hue and takes the fill's luminance, so the shader
-lifts backdrop luminance below `lumaTarget` toward it by `lumaMix` and leaves
-the hue alone. Luminance above the target is untouched: an earlier two-way
-wash also pulled bright colours down, which with the adaptive tint on top
-turned every stripe behind a dialog a muddy dark. The kit's normal-blend part of the wash is the surface tint, which
-stays per role. The target (0.24) and share (0.55) are read from the iPhone
-capture, where an alert over black is a grey near 0.14 and coloured stripes
-behind it keep their hue; the kit's darker grey 25 wash plus our role tint
-read as a smoked slab. Near black the wash lifts the backdrop toward the
-target, never above it, and every colour a panel draws keeps its ratio
-against that grey before the tint is even applied (the legibility test checks
-it). The lens's `brightness` lift (0.04) is our tuned value, not
-the kit's grey wash.
+The panel's frost stands in for the luminosity wash and the role tint
+together. The earlier one-way wash (`lumaTarget` 0.24, `lumaMix` 0.55) with an
+adaptive tint on top kept stripes dark behind a dialog; the capture shows them
+dimmed but bright (a stripe at luma 160 reads 139 through an alert), so the
+frost is two-way. `lumaTarget`, `lumaMix` and `lumaPull` stay for the OSD
+panel, which keeps 0.1.0's wash. White labels hold 4.5:1 on kit glass over
+backdrops up to luma 0.35 (controls) and 0.4 (panels), which covers an app's
+own dark background; over brighter content they follow iOS, not WCAG
+(`liquid_glass_legibility_test.dart` pins both limits).
 
 The kit's lighting is off. Its rim is drawn with stacked shadows that show
 through the translucent fill, and the shader's rim terms decode them:
@@ -384,8 +374,12 @@ Each is the latest ramp its sweep allows. A surface that passes
 | Role | Base | Adaptive max |
 | --- | --- | --- |
 | Chrome | `chromeTintOpacity` 0.3 | `chromeAdaptiveMax` 0.9 |
-| Modal | `modalTintOpacity` 0.05 | `modalAdaptiveMax` 0.85 |
-| Control | `controlTintOpacity` 0.04 | `controlAdaptiveMax` 0.65 |
+| Modal | `modalTintOpacity` 0 | none on Liquid Glass (the panel frost) |
+| Control | `controlTintOpacity` 0 | none on Liquid Glass (the lens frost) |
+
+Modal and control glass on Liquid Glass take no adaptive tint: their
+profile's frost is the fill. `modalAdaptiveMax` and `controlAdaptiveMax`
+remain the frosted fallback's fill and the OSD's adaptive maxima.
 
 The base tints are as low as the sweeps below allow, so glass over dark
 content is nearly clear, as Apple's is; the adaptive maximum is what keeps

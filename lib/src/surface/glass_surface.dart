@@ -179,9 +179,10 @@ class GlassSurface extends StatelessWidget {
          liquidTintOpacity: prominentColor != null
              ? GlassTokens.prominentTintOpacity
              : GlassTokens.controlTintOpacity,
-         liquidAdaptiveMax: prominentColor != null
-             ? null
-             : GlassTokens.controlAdaptiveMax,
+         // Control glass frosts instead of darkening: the lens profile pulls
+         // the backdrop toward a light grey, as iOS does, so the tint stays
+         // at its base over any backdrop.
+         liquidAdaptiveMax: null,
          liquidAdaptiveLumaLow: GlassTokens.controlAdaptiveLumaLow,
          liquidAdaptiveLumaHigh: GlassTokens.controlAdaptiveLumaHigh,
          borderRadius: borderRadius,
