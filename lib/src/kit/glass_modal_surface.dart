@@ -21,7 +21,7 @@ GlassSurface glassModalSurface({
   tint: GlassTint.surface,
   tintOpacity: GlassTokens.modalFillOpacity,
   liquidTintOpacity: GlassTokens.modalTintOpacity,
-  liquidAdaptiveMax: GlassTokens.modalAdaptiveMax,
+  // The panel profile's frost is the fill, as on iOS: no adaptive darkening.
   liquidAdaptiveLumaLow: GlassTokens.modalAdaptiveLumaLow,
   liquidAdaptiveLumaHigh: GlassTokens.modalAdaptiveLumaHigh,
   liquidProfile: LiquidGlassProfile.panel,

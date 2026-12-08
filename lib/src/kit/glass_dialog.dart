@@ -225,7 +225,7 @@ class _GlassDialogState extends State<GlassDialog> {
                           _glassInset,
                           title == null ? _glassInset : 0,
                           _glassInset,
-                          _glassGap,
+                          actions.isEmpty ? _glassGap : _glassGap - _hitMargin,
                         ),
                         child: DefaultTextStyle.merge(
                           style: (textTheme.bodyMedium ?? const TextStyle())
@@ -243,13 +243,14 @@ class _GlassDialogState extends State<GlassDialog> {
                     ),
                   if (actions.isNotEmpty)
                     Padding(
-                      // The actions' own touch targets add a few points
-                      // below the visible button.
+                      // Each action's 44 pt touch target adds [_hitMargin]
+                      // above and below the visible glass, so the gaps give
+                      // it back and the glass sits where iOS puts it.
                       padding: const EdgeInsets.fromLTRB(
                         _glassInset,
                         0,
                         _glassInset,
-                        _glassInset - 4,
+                        _glassInset - _hitMargin,
                       ),
                       child: _actionBar(actions),
                     ),
@@ -269,6 +270,10 @@ class _GlassDialogState extends State<GlassDialog> {
   /// content and actions, as in an iOS alert.
   static const double _glassInset = 20;
   static const double _glassGap = 12;
+
+  /// The margin a glass button's touch target adds above and below it.
+  static const double _hitMargin =
+      (LiquidGeometry.minHitTarget - LiquidGeometry.buttonMedium) / 2;
 
   /// Card edge to actions; title and content add [textInset] to it.
   static const double _cardInset = 10;

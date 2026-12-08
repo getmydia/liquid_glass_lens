@@ -101,6 +101,12 @@ class LiquidGlassUniforms {
       p.lumaTarget,
       p.lumaMix,
       p.lumaPull,
+      p.rimFalloff,
+      p.sideShade,
+      p.frostTarget,
+      p.frostMix,
+      p.frostChroma,
+      p.innerGlowWidth * dpr,
     ];
   }
 

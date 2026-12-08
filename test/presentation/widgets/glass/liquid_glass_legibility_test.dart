@@ -49,6 +49,18 @@ Color _grey(double v, double lift) => Color.from(
 Color _overGrey(Color base, double alpha, double v, double lift) =>
     Color.alphaBlend(base.withValues(alpha: alpha), _grey(v, lift));
 
+/// A grey backdrop of luma [v] under [p]'s frost: the luminance pulled
+/// toward frostTarget by frostMix (a grey has no chroma to keep).
+Color _frosted(LiquidGlassProfile p, double v) =>
+    _grey(v + p.frostMix * (p.frostTarget - v), 0);
+
+/// The brightest backdrop luma kit glass keeps white labels at 4.5:1 over.
+/// Kit glass frosts like iOS rather than darkening, so over a brighter
+/// backdrop labels follow iOS, not WCAG; apps mostly show it over their own
+/// dark, solid background, which this covers.
+const _controlLegibleUpTo = 0.35;
+const _modalLegibleUpTo = 0.4;
+
 /// The OSD glyph colours a surface role draws, from the legibility contract
 /// in `osd_contrast.dart`.
 ///
@@ -142,19 +154,6 @@ void main() {
         });
       });
 
-      test('control: icons clear 3:1', () {
-        final alpha = liquidAdaptiveAlpha(
-          base: GlassTokens.controlTintOpacity,
-          max: GlassTokens.controlAdaptiveMax,
-          backdropLuma: 1.0,
-        );
-        final bg = _over(tint.surface, alpha);
-        expect(
-          contrastRatio(palette.textPrimary, bg),
-          greaterThanOrEqualTo(3.0),
-        );
-      });
-
       test(
         'control: frosted fallback keeps white labels at 4.5:1 over white',
         () {
@@ -208,20 +207,14 @@ void main() {
         });
       });
 
-      test('control: icons clear 3:1 at every grey', () {
-        for (final v in greys) {
-          final alpha = liquidAdaptiveAlpha(
-            base: GlassTokens.controlTintOpacity,
-            max: GlassTokens.controlAdaptiveMax,
-            backdropLuma: v,
-            lo: GlassTokens.controlAdaptiveLumaLow,
-            hi: GlassTokens.controlAdaptiveLumaHigh,
-          );
-          final bg = _overGrey(
-            tint.surface,
-            alpha,
-            v,
-            LiquidGlassProfile.lens.brightness,
+      test('control: white labels clear 4.5:1 and icons 3:1 over every '
+          'backdrop up to luma $_controlLegibleUpTo', () {
+        for (final v in greys.where((v) => v <= _controlLegibleUpTo)) {
+          final bg = _frosted(LiquidGlassProfile.lens, v);
+          expect(
+            contrastRatio(Colors.white, bg),
+            greaterThanOrEqualTo(4.5),
+            reason: 'label at grey $v',
           );
           expect(
             contrastRatio(palette.textPrimary, bg),
@@ -230,32 +223,6 @@ void main() {
           );
         }
       });
-
-      test(
-        'control: white labels (Play, glass buttons) clear 4.5:1 at every grey',
-        () {
-          for (final v in greys) {
-            final alpha = liquidAdaptiveAlpha(
-              base: GlassTokens.controlTintOpacity,
-              max: GlassTokens.controlAdaptiveMax,
-              backdropLuma: v,
-              lo: GlassTokens.controlAdaptiveLumaLow,
-              hi: GlassTokens.controlAdaptiveLumaHigh,
-            );
-            final bg = _overGrey(
-              tint.surface,
-              alpha,
-              v,
-              LiquidGlassProfile.lens.brightness,
-            );
-            expect(
-              contrastRatio(Colors.white, bg),
-              greaterThanOrEqualTo(4.5),
-              reason: 'label at grey $v',
-            );
-          }
-        },
-      );
     });
   }
 
@@ -271,26 +238,13 @@ void main() {
   // vibrant secondary), not from a dark wash over the whole panel.
   for (final preset in ThemePreset.values) {
     final palette = preset.palette(systemAccent: Palettes.macosDefaultAccent);
-    final tint = AmbientTintColors.neutralFor(palette);
     final vibrant = palette.textPrimary.withValues(
       alpha: GlassTokens.glassSecondaryAlpha,
     );
-    test('${preset.name} modal: text 4.5:1 and vibrant secondary 3:1 at '
-        'every grey', () {
-      for (final v in greys) {
-        final alpha = liquidAdaptiveAlpha(
-          base: GlassTokens.modalTintOpacity,
-          max: GlassTokens.modalAdaptiveMax,
-          backdropLuma: v,
-          lo: GlassTokens.modalAdaptiveLumaLow,
-          hi: GlassTokens.modalAdaptiveLumaHigh,
-        );
-        final bg = _overGrey(
-          tint.surface,
-          alpha,
-          v,
-          LiquidGlassProfile.panel.brightness,
-        );
+    test('${preset.name} modal: text 4.5:1 and vibrant secondary 3:1 over '
+        'every backdrop up to luma $_modalLegibleUpTo', () {
+      for (final v in greys.where((v) => v <= _modalLegibleUpTo)) {
+        final bg = _frosted(LiquidGlassProfile.panel, v);
         expect(
           contrastRatio(palette.textPrimary, bg),
           greaterThanOrEqualTo(4.5),
@@ -305,11 +259,10 @@ void main() {
     });
   }
 
-  test('the panel wash lifts near-black no further than text allows', () {
-    // Near black the wash lifts the backdrop toward lumaTarget, which the
-    // grey sweeps do not model. Every colour drawn on a panel must clear its
-    // ratio against that grey with no tint at all.
-    final lifted = _grey(LiquidGlassProfile.panel.lumaTarget, 0);
+  test('the panel frost lifts black no further than text allows', () {
+    // Over black the frost lifts the backdrop to frostMix x frostTarget.
+    // Every colour drawn on a panel must clear its ratio against that grey.
+    final lifted = _frosted(LiquidGlassProfile.panel, 0);
     for (final preset in ThemePreset.values) {
       final palette = preset.palette(systemAccent: Palettes.macosDefaultAccent);
       expect(

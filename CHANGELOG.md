@@ -1,3 +1,36 @@
+## Unreleased
+
+Kit glass is retuned against pixel measurements of the iPhone capture in
+`tool/compare_native` (each control and panel diffed against the backdrop).
+
+- Buttons, chips, badges, dialogs, sheets, popovers and menus frost the
+  backdrop the way iOS does: its luminance is pulled toward a light grey
+  and its colour kept, so dark content lifts and bright content dims,
+  instead of a dark adaptive tint that turned controls into smoked slabs.
+  The blur is lighter (sigma 0.75 on controls, 2.5 on panels).
+- The edge is a thin line at the top and bottom with a smooth glow that
+  fades inward over a few points, and a dark hairline on the left and
+  right, in place of a wide band. Panels cast a much lighter shadow.
+- White labels on kit glass hold 4.5:1 over backdrops up to luma 0.35
+  (controls) and 0.4 (panels): an app's own dark background. Over brighter
+  content they follow iOS rather than WCAG. `GlassTokens.controlTintOpacity`
+  and `modalTintOpacity` are 0, and control and modal glass no longer
+  adapt. The frosted fallback, the thumbs and the OSD are unchanged.
+- Prominent glass (a prominent button, a selected chip) frosts its colour
+  toward a light grey in proportion to its saturation, as iOS draws
+  `glassProminent`: system blue reads (68, 152, 245), as on the iPhone,
+  and white stays white.
+- A dialog's action row gives back the 5 pt its buttons' 44 pt touch
+  targets add above and below the 34 pt glass, so the buttons sit where
+  iOS puts them and the dialog is no taller than the native alert.
+- `LiquidGlassProfile` takes `frostTarget`, `frostMix`, `frostChroma`,
+  `rimFalloff`, `sideShade` and `innerGlowWidth` (all optional; their
+  defaults draw as before). The shader takes six more uniforms after
+  `uLumaPull`.
+- The lab's `kit_phone` scene draws its backdrop text in the same font as
+  the backdrop the iPhone draws over, so `compare-controls.png` compares
+  like with like.
+
 ## 0.1.3
 
 - `GlassTheme.modalContentBuilder` wraps the app content on modal glass (the

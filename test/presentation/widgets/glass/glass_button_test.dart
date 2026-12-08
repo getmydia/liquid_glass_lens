@@ -300,12 +300,22 @@ void main() {
       final surface = tester.widget<GlassSurface>(find.byType(GlassSurface));
       expect(
         surface.fillColor,
-        accent.withValues(alpha: GlassTokens.prominentTintOpacity),
+        glassProminentFill(accent)
+            .withValues(alpha: GlassTokens.prominentTintOpacity),
       );
       expect(
         tester.widget<Text>(find.text('Remove')).style!.color,
         Colors.white,
       );
+    });
+
+    test('the prominent fill frosts a colour as iOS does and keeps white', () {
+      // SwiftUI's glassProminent in system blue measures (67, 147, 247).
+      final blue = glassProminentFill(const Color(0xFF0A84FF));
+      expect((blue.r * 255).round(), closeTo(67, 4));
+      expect((blue.g * 255).round(), closeTo(147, 6));
+      expect((blue.b * 255).round(), closeTo(247, 4));
+      expect(glassProminentFill(Colors.white), Colors.white);
     });
 
     testWidgets('frosted is a FilledButton', (tester) async {
@@ -315,10 +325,12 @@ void main() {
     });
   });
 
-  testWidgets('disabled, the glass keeps its clear base tint', (tester) async {
+  testWidgets('enabled or disabled, the glass frosts with no adaptive tint', (
+    tester,
+  ) async {
     await tester.pumpWidget(_host(() {}));
     final enabled = tester.widget<GlassSurface>(find.byType(GlassSurface));
-    expect(enabled.liquidAdaptiveMax, GlassTokens.controlAdaptiveMax);
+    expect(enabled.liquidAdaptiveMax, isNull);
     await tester.pumpWidget(_host(null));
     final disabled = tester.widget<GlassSurface>(find.byType(GlassSurface));
     expect(disabled.liquidTintOpacity, GlassTokens.controlTintOpacity);
