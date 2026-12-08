@@ -1,4 +1,4 @@
-## Unreleased
+## 0.2.0
 
 Kit glass is retuned against pixel measurements of the iPhone capture in
 `tool/compare_native` (each control and panel diffed against the backdrop).
