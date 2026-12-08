@@ -1,18 +1,21 @@
-// Renders one glass panel over the lab's artwork backdrop, through one of
-// several Flutter glass libraries, and writes it to a PNG. Driven by
+// Renders a set of glass controls over the lab kit's busy band, through
+// one of several Flutter glass libraries, and writes it to a PNG. Driven by
 // tool/screenshots.sh; not part of the package.
 //
 //   COMPARE_PANEL=<baseline|liquid_glass_lens|liquid_glass_renderer|
 //                  flutter_liquid_glass|liquid_glass_kit|glassmorphism|
 //                  showcase_blur|showcase_lens>
 //   LAB_SNAPSHOT=<path.png>
-//   COMPARE_CAPTION=<text>   the caption under the panel
+//   COMPARE_CAPTION=<text>   the caption under the controls
 //   COMPARE_NOTE=<text>      an optional second caption line
 //
-// Every panel is the same 320x200 rounded rectangle (radius 28) with the same
-// white label, at the same place over the same backdrop. Each library draws
-// it through its main glass widget at its documented defaults; only the size
-// and the corner radius are set.
+// Every library draws the same controls at the same place over the same
+// backdrop: a Play and a Shuffle button over three icon buttons (previous,
+// pause, next). Each uses its own button widgets at their documented
+// defaults. liquid_glass_renderer and glassmorphism ship no buttons, so
+// theirs are their glass shape (a LiquidGlass, a GlassmorphicContainer) at
+// button size holding the same icon and label, and the baseline is a
+// BackdropFilter blur in the same shapes.
 //
 // The two showcase panels are a pair of their own: a 360x220 panel (radius
 // 40) over diagonal stripes, once as a BackdropFilter blur and once through
@@ -27,7 +30,7 @@ import 'package:flutter_gpu/gpu.dart' as gpu;
 import 'package:flutter_liquid_glass/liquid_glass.dart' as fl;
 import 'package:glassmorphism/glassmorphism.dart';
 import 'package:liquid_glass_kit/liquid_glass_kit.dart' as kit;
-import 'package:liquid_glass_lab/artwork_scene.dart';
+import 'package:liquid_glass_lab/kit_scene.dart';
 import 'package:liquid_glass_lab/lab_glass.dart';
 import 'package:liquid_glass_lens/liquid_glass_lens.dart';
 import 'package:liquid_glass_renderer/liquid_glass_renderer.dart' as lgr;
@@ -59,20 +62,10 @@ final String _note = _env(
 /// Height of the caption bar under the backdrop window.
 const double _captionHeight = 48;
 
-const double _width = 320;
-const double _height = 200;
-const double _radius = 28;
-
-/// The capture: a 400x280 window onto the backdrop, where the invented text
-/// lines run through the panel and the first coloured band crosses its lower
-/// third.
-const Size _capture = Size(400, 280);
-
-/// Where the capture window sits on the backdrop, and the backdrop's size
-/// (the lab window's logical size under Xvfb, so the artwork matches the lab
-/// scenes).
-const Offset _window = Offset(400, 340);
-const Size _backdrop = Size(1692, 1378);
+/// The capture: a 360x150 window filled with the lab kit's busy band
+/// (saturated vertical bands under black and white text lines), the
+/// backdrop the kit's own controls and compare-controls.png sit on.
+const Size _capture = Size(360, 150);
 
 /// The showcase pair: a larger capture over stripes, the panel centred.
 final bool _showcase = _panel.startsWith('showcase_');
@@ -181,20 +174,8 @@ class _CompareAppState extends State<_CompareApp> {
                   child: ClipRect(
                     child: Stack(
                       children: [
-                        Positioned(
-                          left: -_window.dx,
-                          top: -_window.dy,
-                          width: _backdrop.width,
-                          height: _backdrop.height,
-                          child: const ArtworkBackdrop(),
-                        ),
-                        Positioned(
-                          left: (_capture.width - _width) / 2,
-                          top: (_capture.height - _height) / 2,
-                          width: _width,
-                          height: _height,
-                          child: _glass(_panel),
-                        ),
+                        const Positioned.fill(child: BusyBand()),
+                        Positioned.fill(child: _controls(_panel)),
                       ],
                     ),
                   ),
@@ -224,16 +205,19 @@ class _CaptionBar extends StatelessWidget {
       children: [
         Text(
           caption,
-          style: const TextStyle(
+          style: TextStyle(
             color: Colors.white,
-            fontSize: 15,
+            fontSize: _showcase ? 15 : 14,
             fontWeight: FontWeight.w600,
           ),
         ),
         if (_note.isNotEmpty)
           Text(
             _note,
-            style: const TextStyle(color: Color(0xFFB0B0B8), fontSize: 11),
+            style: TextStyle(
+              color: const Color(0xFFB0B0B8),
+              fontSize: _showcase ? 11 : 10,
+            ),
           ),
       ],
     ),
@@ -251,63 +235,182 @@ const Widget _label = Center(
   ),
 );
 
-Widget _glass(String panel) => switch (panel) {
-  // Flutter's own frosted glass: a sigma 20 blur, nothing else.
-  'baseline' => ClipRRect(
-    borderRadius: BorderRadius.circular(_radius),
-    child: BackdropFilter(
-      filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-      child: _label,
+/// The controls every library draws: two labelled buttons over a row of
+/// three icon buttons.
+const List<(String, IconData)> _buttons = [
+  ('Play', Icons.play_arrow_rounded),
+  ('Shuffle', Icons.shuffle_rounded),
+];
+const List<IconData> _icons = [
+  Icons.skip_previous_rounded,
+  Icons.pause_rounded,
+  Icons.skip_next_rounded,
+];
+
+/// Button height and icon button diameter: the other libraries' default,
+/// which this package's buttons and the libraries with no button widget are
+/// set to.
+const double _buttonHeight = 48;
+const double _buttonWidth = 132;
+
+void _noop() {}
+
+/// A button's icon and label, for the libraries whose button takes a child.
+Widget _buttonContent(String label, IconData icon) => Row(
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    Icon(icon, size: 20, color: Colors.white),
+    const SizedBox(width: 8),
+    Text(
+      label,
+      style: const TextStyle(
+        color: Colors.white,
+        fontSize: 15,
+        fontWeight: FontWeight.w600,
+      ),
+    ),
+  ],
+);
+
+Widget _icon(IconData icon) => Icon(icon, size: 24, color: Colors.white);
+
+const _glassmorphismFill = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [Color(0x1AFFFFFF), Color(0x0DFFFFFF)],
+  stops: [0.1, 1],
+);
+const _glassmorphismBorder = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  colors: [Color(0x80FFFFFF), Color(0x80FFFFFF)],
+);
+
+/// A BackdropFilter blur in [shape], Flutter's own glass with nothing else.
+Widget _blurred(ShapeBorder shape, Widget child) => ClipPath(
+  clipper: ShapeBorderClipper(shape: shape),
+  child: BackdropFilter(
+    filter: ui.ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+    child: child,
+  ),
+);
+
+/// [panel]'s labelled button.
+Widget _button(String panel, String label, IconData icon) => switch (panel) {
+  'baseline' => _blurred(
+    const StadiumBorder(),
+    SizedBox(
+      width: _buttonWidth,
+      height: _buttonHeight,
+      child: Center(child: _buttonContent(label, icon)),
     ),
   ),
-  // This package, at the control role.
-  'liquid_glass_lens' => GlassSurface.control(
-    borderRadius: BorderRadius.circular(_radius),
-    child: _label,
+  // This package's button. Its default is SwiftUI's size, smaller than the
+  // other libraries' 48, so it is set to theirs.
+  'liquid_glass_lens' => GlassButton(
+    label: label,
+    icon: icon,
+    height: _buttonHeight,
+    onPressed: _noop,
   ),
-  // README quick start: a LiquidGlass shape with its own layer and default
-  // settings.
-  'liquid_glass_renderer' => const lgr.LiquidGlass.withOwnLayer(
-    shape: lgr.LiquidRoundedSuperellipse(borderRadius: _radius),
-    child: _label,
-  ),
-  // README "Simple Usage": LiquidGlassContainer with the default config, the
-  // radius set through the config.
-  'flutter_liquid_glass' => const fl.LiquidGlassContainer(
-    config: fl.LiquidGlassConfig(
-      borderRadius: BorderRadius.all(Radius.circular(_radius)),
+  // No button widget: a LiquidGlass shape with its own layer at the default
+  // settings, holding the label.
+  'liquid_glass_renderer' => lgr.LiquidGlass.withOwnLayer(
+    shape: const lgr.LiquidRoundedSuperellipse(borderRadius: _buttonHeight / 2),
+    child: SizedBox(
+      width: _buttonWidth,
+      height: _buttonHeight,
+      child: Center(child: _buttonContent(label, icon)),
     ),
-    child: _label,
   ),
-  // README "Glass Container": no theme extension, so the package's light
-  // defaults apply.
-  'liquid_glass_kit' => const kit.LiquidGlassContainer(
-    borderRadius: _radius,
-    child: _label,
+  // README "Buttons": LiquidGlassButton with text and an icon, default config.
+  'flutter_liquid_glass' => fl.LiquidGlassButton(
+    text: label,
+    icon: icon,
+    onPressed: _noop,
   ),
-  // README "Fixed size": every parameter is required, so the README's
-  // example values.
+  // README "Glass Button": no theme extension, so the light defaults apply.
+  'liquid_glass_kit' => kit.LiquidGlassButton(
+    onPressed: _noop,
+    child: _buttonContent(label, icon),
+  ),
+  // No button widget: a GlassmorphicContainer at the README's example values.
   'glassmorphism' => GlassmorphicContainer(
-    width: _width,
-    height: _height,
-    borderRadius: _radius,
+    width: _buttonWidth,
+    height: _buttonHeight,
+    borderRadius: _buttonHeight / 2,
     blur: 20,
     border: 2,
-    linearGradient: const LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0x1AFFFFFF), Color(0x0DFFFFFF)],
-      stops: [0.1, 1],
-    ),
-    borderGradient: const LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0x80FFFFFF), Color(0x80FFFFFF)],
-    ),
-    child: _label,
+    linearGradient: _glassmorphismFill,
+    borderGradient: _glassmorphismBorder,
+    child: Center(child: _buttonContent(label, icon)),
   ),
   _ => throw ArgumentError('unknown COMPARE_PANEL "$panel"'),
 };
+
+/// [panel]'s icon button.
+Widget _iconButton(String panel, IconData icon) => switch (panel) {
+  'baseline' => _blurred(
+    const CircleBorder(),
+    SizedBox.square(dimension: _buttonHeight, child: _icon(icon)),
+  ),
+  'liquid_glass_lens' => GlassIconButton(
+    icon: Icon(icon, size: 24),
+    diameter: _buttonHeight,
+    onPressed: _noop,
+  ),
+  'liquid_glass_renderer' => lgr.LiquidGlass.withOwnLayer(
+    shape: const lgr.LiquidOval(),
+    child: SizedBox.square(dimension: _buttonHeight, child: _icon(icon)),
+  ),
+  'flutter_liquid_glass' => fl.LiquidGlassButton.icon(
+    icon: icon,
+    onPressed: _noop,
+  ),
+  'liquid_glass_kit' => kit.LiquidGlassIconButton(
+    onPressed: _noop,
+    icon: _icon(icon),
+  ),
+  'glassmorphism' => GlassmorphicContainer(
+    width: _buttonHeight,
+    height: _buttonHeight,
+    borderRadius: _buttonHeight / 2,
+    blur: 20,
+    border: 2,
+    linearGradient: _glassmorphismFill,
+    borderGradient: _glassmorphismBorder,
+    child: _icon(icon),
+  ),
+  _ => throw ArgumentError('unknown COMPARE_PANEL "$panel"'),
+};
+
+/// [panel]'s controls, centred in the capture.
+Widget _controls(String panel) {
+  List<Widget> spaced(Iterable<Widget> children) => [
+    for (final (i, child) in children.indexed) ...[
+      if (i > 0) const SizedBox(width: 12),
+      child,
+    ],
+  ];
+  return Center(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: spaced([
+            for (final (l, i) in _buttons) _button(panel, l, i),
+          ]),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: spaced([for (final i in _icons) _iconButton(panel, i)]),
+        ),
+      ],
+    ),
+  );
+}
 
 /// The showcase capture: stripes, and the panel for [_panel] centred on them.
 Widget _showcaseWindow() => SizedBox.fromSize(

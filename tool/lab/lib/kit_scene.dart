@@ -283,14 +283,14 @@ const _band = Positioned(
   left: 0,
   right: 0,
   height: 190,
-  child: _BusyBand(),
+  child: BusyBand(),
 );
 
 /// High-contrast content behind the small controls: saturated vertical bands
 /// crossed by black and white text lines, so a change in refraction or blur
 /// moves many pixels. Static, invented words only.
-class _BusyBand extends StatelessWidget {
-  const _BusyBand();
+class BusyBand extends StatelessWidget {
+  const BusyBand({super.key});
 
   static const _colors = [
     Color(0xFFC8446E),

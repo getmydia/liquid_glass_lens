@@ -40,10 +40,12 @@ The rows:
 - **Tested platforms**: the platforms the library says it is tested on, and
   the tests it ships.
 
-How each panel in `compare-sheet.png` was drawn is in
-[`tool/compare/lib/main.dart`](../tool/compare/lib/main.dart): one 320x200
-rounded rectangle (radius 28) per library, through its main glass widget at
-its documented defaults.
+How each tile in `compare-sheet.png` was drawn is in
+[`tool/compare/lib/main.dart`](../tool/compare/lib/main.dart): the same
+controls per library (a Play and a Shuffle button over three icon buttons,
+48 px tall), through its own button widgets at their documented defaults.
+`liquid_glass_renderer` and `glassmorphism` have no buttons, so theirs are
+their glass shape at button size holding the same icon and label.
 `compare-showcase.png` is drawn by the same app: a 360x220 panel (radius 40)
 over diagonal stripes, once as a Flutter `BackdropFilter` blur and once
 through `LiquidGlassFilter` with the lens profile at a light blur, both at
