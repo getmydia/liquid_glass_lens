@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  test:
+    name: Analyze, test, publish dry run
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+          cache: true
+
+      - name: Get dependencies
+        run: |
+          flutter pub get
+          (cd example && flutter pub get)
+          (cd tool/lab && flutter pub get)
+
+      # pana (pub.dev's score) docks points for unformatted package code.
+      - name: Format
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Analyze
+        run: |
+          flutter analyze
+          (cd example && flutter analyze)
+          (cd tool/lab && flutter analyze)
+
+      - name: Test
+        run: flutter test
+
+      # `dart pub publish` refuses a Flutter package; the flutter wrapper runs
+      # the same validation. Any warning fails the step.
+      - name: Publish dry run
+        run: flutter pub publish --dry-run
+
+  screenshots:
+    name: README images are current
+    runs-on: ubuntu-latest
+    steps:
+      # Full history: the scripts read git, and nix evaluates the repository
+      # as a git flake.
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - uses: cachix/install-nix-action@v31
+
+      # The render environment (flake.nix) pins Flutter, Mesa (llvmpipe),
+      # Xvfb, ImageMagick and the fonts to one nixpkgs revision, and
+      # tool/screenshots.sh enters it on its own. That is what lets the
+      # committed images match here pixel for pixel: the same command passes
+      # locally on any x86_64 Linux machine with nix.
+      - name: Build the render environment
+        run: nix develop .#render -c true
+
+      - name: Check doc/images
+        env:
+          SCREENSHOTS_CHECK_DIR: ${{ runner.temp }}/screenshots
+        run: tool/screenshots.sh --check
+
+      - name: Upload the rendered images
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/screenshots
+          if-no-files-found: ignore

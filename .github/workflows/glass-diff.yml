@@ -1,0 +1,156 @@
+name: Glass diff
+
+# Renders the lab (tool/lab) at the PR's base and head with tool/glass-diff.sh
+# and keeps one PR comment, marked `<!-- glass-diff -->`, up to date with the
+# per-scene pixel counts and the before/after images.
+#
+# Images: GitHub renders no image from an artifact link inline, so the
+# side-by-side PNGs are committed to an orphan branch `pr-assets/<N>` (one
+# commit, force-pushed on every run, deleted when the PR closes) and embedded
+# by commit URL. A PR from a fork gets a read-only token, so it can neither
+# push that branch nor comment: it gets the summary in the run's job summary
+# and the artifact instead. A failed build or render fails the job.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  contents: write # push pr-assets/<N>
+  pull-requests: write # the sticky comment
+
+concurrency:
+  group: glass-diff-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  PR: ${{ github.event.pull_request.number }}
+  BASE_SHA: ${{ github.event.pull_request.base.sha }}
+  HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+  SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+
+jobs:
+  glass-diff:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - uses: cachix/install-nix-action@v31
+
+      - name: Build the render environment
+        run: nix develop .#render -c true
+
+      # tool/glass-diff.sh enters the pinned render environment (flake.nix)
+      # on its own; both sides render in it.
+      - name: Render base and head
+        id: render
+        run: |
+          mkdir -p build
+          tool/glass-diff.sh --base "$BASE_SHA" | tee build/glass-diff.log
+
+      - name: Upload the images
+        id: upload
+        if: always() && steps.render.outcome != 'skipped'
+        uses: actions/upload-artifact@v7
+        with:
+          name: glass-diff
+          path: |
+            build/glass-diff/
+            build/glass-diff.log
+          if-no-files-found: ignore
+
+      - name: Push the side images to pr-assets/${{ env.PR }}
+        id: assets
+        if: steps.render.outcome == 'success' && env.SAME_REPO == 'true'
+        env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          # A one-commit orphan tree holding only the PNGs, built with a
+          # scratch index so the checkout is untouched, pushed with the
+          # credential actions/checkout left in place.
+          GIT_INDEX_FILE="$(mktemp -u)"
+          export GIT_INDEX_FILE
+          shopt -s nullglob
+          for f in build/glass-diff/*-side.png; do
+            blob="$(git hash-object -w "$f")"
+            git update-index --add --cacheinfo "100644,$blob,$(basename "$f")"
+          done
+          tree="$(git write-tree)"
+          commit="$(git commit-tree "$tree" -m "glass-diff images for #$PR at $HEAD_SHA")"
+          git push --force origin "$commit:refs/heads/pr-assets/$PR"
+          echo "commit=$commit" >>"$GITHUB_OUTPUT"
+
+      - name: Write the comment
+        if: always() && steps.render.outcome != 'skipped'
+        env:
+          RENDER: ${{ steps.render.outcome }}
+          ASSETS: ${{ steps.assets.outputs.commit }}
+          ARTIFACT_URL: ${{ steps.upload.outputs.artifact-url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          body=build/glass-diff-comment.md
+          {
+            echo '<!-- glass-diff -->'
+            echo '### Glass diff'
+            echo
+            echo "Lab scenes at base \`${BASE_SHA:0:7}\` and at head \`${HEAD_SHA:0:7}\` merged into it, rendered by \`tool/glass-diff.sh\` in the pinned environment ([run]($RUN_URL))."
+            echo
+            if [ "$RENDER" != success ]; then
+              echo "**The render failed.** See the [run log]($RUN_URL)."
+            else
+              echo '```'
+              grep -E '^  [a-z]+: ' build/glass-diff.log | sed 's/^  //'
+              echo '```'
+              if [ -n "$ASSETS" ]; then
+                shopt -s nullglob
+                for f in build/glass-diff/*-side.png; do
+                  name="$(basename "$f")"
+                  echo
+                  echo "#### ${name%-side.png}"
+                  echo
+                  echo "![${name%-side.png}: before and after]($REPO_URL/blob/$ASSETS/$name?raw=true)"
+                done
+              fi
+            fi
+            if [ -n "$ARTIFACT_URL" ]; then
+              echo
+              echo "Before, after and diff images: [glass-diff artifact]($ARTIFACT_URL)."
+            fi
+          } >"$body"
+          cat "$body" >>"$GITHUB_STEP_SUMMARY"
+
+      - name: Post or update the comment
+        if: always() && steps.render.outcome != 'skipped' && env.SAME_REPO == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          body=build/glass-diff-comment.md
+          id="$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- glass-diff -->"))) | .id' |
+            head -n 1)"
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F "body=@$body" >/dev/null
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F "body=@$body" >/dev/null
+          fi
+
+  cleanup:
+    if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete pr-assets/${{ env.PR }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/pr-assets/$PR" ||
+            echo "no pr-assets/$PR branch"

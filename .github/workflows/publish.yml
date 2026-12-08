@@ -1,0 +1,51 @@
+name: Publish to pub.dev
+
+# Automated publishing with a GitHub OIDC token, no stored secret. On pub.dev,
+# the package's Admin tab, "Automated publishing": enable publishing from
+# GitHub Actions for getmydia/liquid_glass_lens with the tag pattern
+# `v{{version}}`. A tag such as v0.1.0 then publishes version 0.1.0, which
+# must be the `version` in pubspec.yaml.
+#
+# Not dart-lang/setup-dart's reusable publish workflow: it installs only the
+# Dart SDK, and `dart pub publish` refuses a package that depends on Flutter.
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+  id-token: write # the OIDC token pub.dev verifies
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    # To require a GitHub deployment environment as well, create it, enable
+    # it on pub.dev's Admin tab and uncomment:
+    # environment: pub.dev
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+
+      # Fetches the OIDC token and registers it as the pub.dev credential,
+      # which every Dart SDK on the runner reads, the one inside Flutter
+      # above included. After Flutter, so the short-lived token is fresh.
+      - uses: dart-lang/setup-dart@v1
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Check the tag matches the pubspec version
+        run: |
+          version="$(sed -n 's/^version: *//p' pubspec.yaml)"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match pubspec version $version"
+            exit 1
+          fi
+
+      - name: Publish
+        run: flutter pub publish --force
