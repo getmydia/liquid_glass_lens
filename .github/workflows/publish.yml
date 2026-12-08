@@ -20,6 +20,7 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     # To require a GitHub deployment environment as well, create it, enable
     # it on pub.dev's Admin tab and uncomment:
     # environment: pub.dev

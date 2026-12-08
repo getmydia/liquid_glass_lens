@@ -14,9 +14,8 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, closed]
 
-permissions:
-  contents: write # push pr-assets/<N>
-  pull-requests: write # the sticky comment
+# Each job asks for what it needs.
+permissions: {}
 
 concurrency:
   group: glass-diff-${{ github.event.pull_request.number }}
@@ -36,12 +35,20 @@ jobs:
   glass-diff:
     if: github.event.action != 'closed'
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write # push pr-assets/<N>
+      pull-requests: write # the sticky comment
     steps:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - uses: cachix/install-nix-action@v31
+
+      # Keeps the render environment's store paths in the Actions cache.
+      - uses: DeterminateSystems/magic-nix-cache-action@main
 
       - name: Build the render environment
         run: nix develop .#render -c true
@@ -69,14 +76,15 @@ jobs:
         id: assets
         if: steps.render.outcome == 'success' && env.SAME_REPO == 'true'
         env:
+          GH_TOKEN: ${{ github.token }}
           GIT_AUTHOR_NAME: github-actions[bot]
           GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
           GIT_COMMITTER_NAME: github-actions[bot]
           GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
         run: |
           # A one-commit orphan tree holding only the PNGs, built with a
-          # scratch index so the checkout is untouched, pushed with the
-          # credential actions/checkout left in place.
+          # scratch index so the checkout is untouched. The checkout keeps
+          # no credential, so the push passes the token itself.
           GIT_INDEX_FILE="$(mktemp -u)"
           export GIT_INDEX_FILE
           shopt -s nullglob
@@ -86,7 +94,10 @@ jobs:
           done
           tree="$(git write-tree)"
           commit="$(git commit-tree "$tree" -m "glass-diff images for #$PR at $HEAD_SHA")"
-          git push --force origin "$commit:refs/heads/pr-assets/$PR"
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" \
+            push --force "https://github.com/$GITHUB_REPOSITORY.git" \
+            "$commit:refs/heads/pr-assets/$PR"
           echo "commit=$commit" >>"$GITHUB_OUTPUT"
 
       - name: Write the comment
@@ -104,6 +115,10 @@ jobs:
             echo '### Glass diff'
             echo
             echo "Lab scenes at base \`${BASE_SHA:0:7}\` and at head \`${HEAD_SHA:0:7}\` merged into it, rendered by \`tool/glass-diff.sh\` in the pinned environment ([run]($RUN_URL))."
+            echo
+            grep -E '^glass-diff: before = ' build/glass-diff.log | sed 's/^glass-diff: /Labs: /' || true
+            grep -E "^glass-diff: the working tree's lab does not build" build/glass-diff.log |
+              sed 's/^glass-diff: /Note: /' || true
             echo
             if [ "$RENDER" != success ]; then
               echo "**The render failed.** See the [run log]($RUN_URL)."
@@ -147,6 +162,9 @@ jobs:
   cleanup:
     if: github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # delete pr-assets/<N>
     steps:
       - name: Delete pr-assets/${{ env.PR }}
         env:

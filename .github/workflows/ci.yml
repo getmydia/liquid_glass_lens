@@ -20,6 +20,7 @@ jobs:
   test:
     name: Analyze, test, publish dry run
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
 
@@ -56,14 +57,19 @@ jobs:
   screenshots:
     name: README images are current
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       # Full history: the scripts read git, and nix evaluates the repository
       # as a git flake.
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - uses: cachix/install-nix-action@v31
+
+      # Keeps the render environment's store paths in the Actions cache.
+      - uses: DeterminateSystems/magic-nix-cache-action@main
 
       # The render environment (flake.nix) pins Flutter, Mesa (llvmpipe),
       # Xvfb, ImageMagick and the fonts to one nixpkgs revision, and
