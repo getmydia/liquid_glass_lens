@@ -1,17 +1,14 @@
-# Keep the archive to the package: the lab, build output and test fixtures
-# are repository tooling.
+# Keep the archive to the package. Repository tooling stays out: the lab,
+# the comparison app (whose imports of other glass libraries would also fail
+# the package's dependency check) and the render scripts under tool/, the
+# pinned render environment, CI, build output and tests. README links to
+# them resolve against the repository; doc/ (the images) ships.
 build/
 .dart_tool/
-tool/lab/build/
-tool/lab/.dart_tool/
-tool/lab/linux/
+tool/
 example/build/
 example/.dart_tool/
 test/
-# The comparison app pulls in other glass libraries; it is repository
-# tooling and its imports would fail the package's dependency check.
-tool/compare/
-# The pinned render environment and CI are repository tooling too.
 flake.nix
 flake.lock
 .github/

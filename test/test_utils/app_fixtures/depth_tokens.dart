@@ -7,8 +7,8 @@ import 'package:material_ui/material_ui.dart';
 /// Host app Depth / Material Tokens
 ///
 /// The single source of truth for the player's liquid-glass depth model
-/// (plan R1/R2). Every converted surface — sidebar, bars, video controls,
-/// posters, ambient backdrop — derives its tones, blur, shadow, rim, and motion
+/// (plan R1/R2). Every converted surface (sidebar, bars, video controls,
+/// posters, ambient backdrop) derives its tones, blur, shadow, rim, and motion
 /// from the `static const` values here instead of one-off literals. A later
 /// surface picks up the look simply by reading the same module.
 ///
@@ -38,7 +38,7 @@ abstract final class DepthTokens {
   /// Modal / sheet glass blur.
   static const double blurModal = 8.0;
 
-  /// Chrome glass blur — sidebar, top bars, video controls.
+  /// Chrome glass blur: sidebar, top bars, video controls.
   static const double blurChrome = 10.0;
 
   /// Ambient backdrop pre-blur (applied once to the artwork image layer, never
@@ -53,7 +53,7 @@ abstract final class DepthTokens {
   // 0x26) so the whole `BoxShadow` stays `const`.
   // ---------------------------------------------------------------------------
 
-  /// Always-on resting shadow for posters — depth at rest, not only on hover
+  /// Always-on resting shadow for posters: depth at rest, not only on hover
   /// (R7). Replaces the inline `media_card`/`media_poster` resting shadows.
   static const List<BoxShadow> posterResting = <BoxShadow>[
     BoxShadow(
@@ -63,7 +63,7 @@ abstract final class DepthTokens {
     ),
   ];
 
-  /// Hover shadow for posters — a barely-there deepening over [posterResting]
+  /// Hover shadow for posters: a barely-there deepening over [posterResting]
   /// at the same offset, so the poster firms up slightly without lifting or
   /// "floating" (R11). The poster does not translate on hover.
   static const List<BoxShadow> posterHover = <BoxShadow>[
@@ -93,7 +93,7 @@ abstract final class DepthTokens {
   // modern read. A light (white) low-alpha hairline, kept `const`.
   // ---------------------------------------------------------------------------
 
-  /// Light rim color — a faint white edge highlight for glass chrome.
+  /// Light rim color: a faint white edge highlight for glass chrome.
   static const Color rimColor = Color(0x14FFFFFF); // white @ ~0.08
 
   /// Rim / hairline width.
@@ -107,7 +107,7 @@ abstract final class DepthTokens {
   // this token the grid used 8 and the rails used 12, and a new surface picked
   // whichever it happened to copy. The movie and show detail screens still
   // render their poster artwork at a hand-rolled radius 12 with their own
-  // BoxShadows — they have not been converted to PosterFrame yet.
+  // BoxShadows: they have not been converted to PosterFrame yet.
   // ---------------------------------------------------------------------------
 
   /// Corner radius for every poster surface that composes [PosterFrame]. Read
@@ -130,7 +130,7 @@ abstract final class DepthTokens {
   /// Modal / sheet glass fill opacity.
   static const double modalFillOpacity = 0.6;
 
-  /// Minimum glass fill opacity for any chrome surface — the R10 legibility
+  /// Minimum glass fill opacity for any chrome surface: the R10 legibility
   /// floor. Chrome fills at or above this keep text legible over worst-case
   /// bright artwork behind the live blur.
   static const double glassLegibilityFloor = 0.6;

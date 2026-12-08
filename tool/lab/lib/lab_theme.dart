@@ -1,26 +1,26 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:liquid_glass_lens/liquid_glass_lens.dart';
 
-// The ThemeData the kit scene renders under: Mydia's `AppTheme.build` for
-// the Projection Booth preset at 3c5740959, carried here so the scene keeps
-// rendering the same pixels after the kit stopped reading Mydia's theme.
+// The ThemeData the kit scene renders under: the host app's `AppTheme.build`
+// for the Projection Booth preset at 3c5740959, carried here so the scene
+// keeps rendering the same pixels after the kit stopped reading that theme.
 // The kit itself reads only the [GlassStyle] and the default [GlassTheme]
 // this installs; the rest (fonts, text styles, Material button, list tile
 // and dialog themes) styles the Material widgets the scene puts inside the
 // popover and dialog, and the Frosted fallbacks the kit builds from Material
 // buttons and chips.
 
-/// The app's typeface, bundled under this family name in Mydia.
+/// The app's typeface, bundled under this family name in the host app.
 const String kAppFontFamily = 'Inter';
 
 /// The lab runs on a desktop: never the television tier.
 const bool _directionalPrimary = false;
 
-/// Mydia `AppColors.error` and `AppColors.onError`.
+/// The host app's `AppColors.error` and `AppColors.onError`.
 const Color _error = Color(0xFFF04D4D);
 const Color _onError = Color(0xFFFFFFFF);
 
-/// Mydia `Palettes.projectionBooth`.
+/// The host app's `Palettes.projectionBooth`.
 class _Palette {
   const _Palette();
   Color get background => const Color(0xFF0C0B0A);
@@ -42,7 +42,7 @@ class _Palette {
 
 const _projectionBooth = _Palette();
 
-/// Mydia `SurfaceRoles.fromPalette`.
+/// The host app's `SurfaceRoles.fromPalette`.
 class _Roles {
   const _Roles();
   Color get hairline => const Color(0x14FFFFFF);
@@ -56,7 +56,7 @@ class _Roles {
 
 const _roles = _Roles();
 
-/// Mydia's theme, for the kit scene.
+/// The host app's theme, for the kit scene.
 class LabTheme {
   // Design system constants
   static const String displayFamily = 'Outfit';

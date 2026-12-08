@@ -4,8 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:liquid_glass_lens/liquid_glass_lens.dart';
 
-/// Mydia `DepthTokens.osdFillOpacity` and `DepthTokens.osdTitleScrimOpacity`
-/// at 3c5740959, the two OSD tokens the scrim reads.
+/// The host app's `DepthTokens.osdFillOpacity` and
+/// `DepthTokens.osdTitleScrimOpacity` at 3c5740959, the two OSD tokens the
+/// scrim reads.
 abstract final class _Osd {
   static const double fillOpacity = 0.85;
   static const double titleScrimOpacity = 0.66;
@@ -35,7 +36,7 @@ class ChromeScrim extends StatelessWidget {
 
   /// Height the title block takes above the solid region (0 when there is no
   /// title). The ease is stretched so the scrim at the block's top edge is
-  /// still Mydia's `DepthTokens.osdTitleScrimOpacity`.
+  /// still the host app's `DepthTokens.osdTitleScrimOpacity`.
   final double titleHeight;
 
   /// Longest fade above the solid region.
@@ -57,8 +58,8 @@ class ChromeScrim extends StatelessWidget {
       math.min(maxFadeExtent, height * fadeHeightFraction);
 
   /// The share of the ease already travelled where the scrim has dropped from
-  /// the plateau to Mydia's `DepthTokens.osdTitleScrimOpacity`: the `t` at which
-  /// `1 - easeInOut(t)` equals the token over the fill.
+  /// the plateau to the host app's `DepthTokens.osdTitleScrimOpacity`: the `t`
+  /// at which `1 - easeInOut(t)` equals the token over the fill.
   static final double titleEaseFraction = _solveTitleEaseFraction();
 
   static double _solveTitleEaseFraction() {
@@ -80,7 +81,7 @@ class ChromeScrim extends StatelessWidget {
   /// scrim [height] tall with a [titleHeight] title block above the plateau.
   /// The title block sits inside the fade, so the ease starts after it and is
   /// stretched until the block's top edge is no lighter than
-  /// Mydia's `DepthTokens.osdTitleScrimOpacity`.
+  /// the host app's `DepthTokens.osdTitleScrimOpacity`.
   static double extentAbovePlateau({
     required double height,
     required double titleHeight,
