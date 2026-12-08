@@ -9,7 +9,7 @@ topics:
   - ui
   - liquid-glass
   - widgets
-version: 0.1.0-dev
+version: 0.1.0
 
 screenshots:
   - description: A glass card, a lens and glass controls refracting a striped backdrop.
