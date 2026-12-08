@@ -190,3 +190,7 @@ made.
 ## Origin
 
 Extracted from [Mydia](https://github.com/getmydia/mydia), a self-hosted media manager.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
