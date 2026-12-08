@@ -1,3 +1,19 @@
+## 0.1.2
+
+- Video player chrome keeps 0.1.0's glass. 0.1.1's clearer lens and panel
+  reached OSD surfaces (`GlassSurface` with an `osdRole`) too, and their
+  status tones and translucent whites lost contrast over mid-grey video. OSD
+  pills and panels now take the new `LiquidGlassProfile.osdPill` and
+  `osdPanel`, 0.1.0's values, in place of the kit's `lens` and `panel`, and
+  read their adaptive luma on 0.1.0's 12 pt grid
+  (`GlassTokens.osdAdaptiveRadius`). Buttons, chips, dialogs, sheets and
+  popovers keep the 0.1.1 look.
+- `LiquidGlassProfile.lumaPull` (optional, default 0) sets how much of the
+  luminosity wash also pulls bright backdrop down: 0 lifts only, as the
+  kit's panel does; 1 is 0.1.0's two-way wash, which `osdPanel` uses.
+- `LiquidGlassFilter` and `LiquidGlassUniforms` take an optional
+  `adaptiveRadius`.
+
 ## 0.1.1
 
 The Liquid Glass kit retuned against a capture of SwiftUI's own glass

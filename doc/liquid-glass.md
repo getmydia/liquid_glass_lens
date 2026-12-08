@@ -274,8 +274,15 @@ do not choose; they build the same widgets and the surface picks the recipe.
 | `dry` | iOS or macOS native video surface, or no shader on iOS and macOS | `DryLiquidGlass`: no backdrop pass |
 
 `resolveOsdGlassMode` holds the rule and its tests pin it. `OsdRole.pill`
-takes the lens profile, `osdPillTintOpacity` and the surface's adaptive max;
-`OsdRole.panel` takes the panel profile and `osdPanelTintOpacity`.
+takes `LiquidGlassProfile.osdPill`, `osdPillTintOpacity` and the surface's
+adaptive max; `OsdRole.panel` takes `LiquidGlassProfile.osdPanel` and
+`osdPanelTintOpacity`. A surface built with the kit's `lens` or `panel` is
+given the OSD profile for its role; any other profile is kept. The OSD
+profiles are 0.1.0's lens and panel (blur 20 and 15, panel wash two-way
+toward 0.1 at 0.3, `lumaPull` 1), and OSD glass reads its adaptive luma on
+0.1.0's 12 pt grid (`osdAdaptiveRadius`) with the shared ramp. So retuning the
+kit's controls and panels toward iOS never moves the OSD, whose translucent
+whites and status tones over moving video are rated separately.
 
 On macOS (`AppKitView`) and iOS (`UiKitView`) a video player may draw to a
 native platform view that the shader cannot sample. That is the only reason
