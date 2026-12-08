@@ -13,8 +13,8 @@ With the style on, the floating control layer uses the shader. Its numbers
 come from `LiquidGlassProfile` (see "Kit mapping"): the shader blurs and
 saturates the backdrop, bends it in an edge band that scales with the corner
 radius, tints it adaptively (nearly clear over dark content, stronger over
-bright content), adds a specular rim on every edge with a little light across
-the top and bottom and volume shading inside, and blooms a press glow under the
+bright content), adds a soft glow along the top and bottom edges that fades inward
+(no drawn outline) and volume shading inside, and blooms a press glow under the
 pointer. Glass casts the profile's drop shadow for depth. It is tuned to the
 iOS 27 look against a capture of SwiftUI's own glass controls on an iPhone
 (`tool/compare_native`, shown in `doc/images/compare-controls.png`). With the style off, apps keep their own Material controls and
@@ -67,7 +67,7 @@ The **clear** profile is for slider and segmented thumbs: no blur, a faint
 bend.
 
 Panels refract. The edge band is the depth times the corner radius, so a
-panel with a 28pt radius has a wide band, and the distortion (0.5) spreads
+panel with a 28pt radius has a wide band, and the distortion (0.35) spreads
 over it: the bend is soft and wide where the lens's is
 tight. Panels do not fringe colour (dispersion is 0 everywhere, as in the kit)
 and have no inner glow.
@@ -97,25 +97,32 @@ Our values:
 
 | Profile | `blurSigma` | `depth` | `distortion` | `saturation` | `brightness` | `lumaTarget` / `lumaMix` | `shadow` |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `lens` | 1.5 | 0.4 | 0.6 | 1.05 | 0.04 | 0 / 0 | 0 8 15, black 4% |
-| `panel` | 4 | 0.9 | 0.5 | 1.1 | 0 | 0.24 / 0.55 | 0 18 48, black 45% |
+| `lens` | 1.5 | 0.4 | 0.45 | 1.05 | 0.04 | 0 / 0 | 0 8 15, black 4% |
+| `panel` | 4 | 0.9 | 0.35 | 1.1 | 0 | 0.24 / 0.55 | 0 18 48, black 45% |
 | `clear` | 0 | 0.4 | 0.08 | 1.0 | 0.02 | 0 / 0 | 0 2 8, black 15% (ours) |
 
 The lens blurs less than the kit (sigma 1.5, not 3): on the iPhone capture,
 backdrop text stays readable through a disabled button and the capsule adds
-no colour, so saturation is 1.05, the brightness lift 0.04 and the bend 0.6.
+no colour, so saturation is 1.05, the brightness lift 0.04, the bend 0.45 and dispersion 0.
 At saturation 1.3 and distortion 1.25 a disabled button over a blue stripe
-glowed cyan, and an earlier blur of 20 read as frosted plastic. Its side and volume light drew a white
-outline around every button, so the rim stays lit at the top and bottom only
-(`sideLight` 0, `rimHairline` 0.2, `specular` 0.5, a 1 pt rim) with no volume
-shading. The panel's blur (4) and saturation (1.1) were tuned the same way,
+glowed cyan, and an earlier blur of 20 read as frosted plastic. iOS draws no outline: its edge is implied by the bend and by a
+diffuse glow along the top and bottom that fades inward. The shader's rim
+light is brightest at the edge and falls off, squared, over 1.5 times
+`rimWidth`, so a wide `rimWidth` with a low `specular` is that glow, and
+`rimHairline` 0 with `sideLight` 0 leaves the sides unlit. The lens uses
+`rimWidth` 3, `specular` 0.25 and `innerGlow` 0.04; a crisp 1 pt rim at
+`specular` 0.5 with a 0.2 hairline read as a light border drawn around every
+button. There is no volume shading. The panel's blur (4) and saturation (1.1) were tuned the same way,
 sampling the iPhone capture with the lab's `kit_phone` scene, which puts the
 dialog and menu over the same stripes as the phone: a stripe behind them
 keeps its hue, its edges stay soft bands rather than a glow, and the text
 behind is a smudge whose letter shapes still show. Sigma 7 and 12 erased
 that text and spread the stripes into glows, and saturation 1.5 deepened
-them, none of which the capture shows. The rim hairline is 0.25 and the edge distortion 0.5, so the rim reads
-as a thin light line with the backdrop bending under it, not a grey border. The kit
+them, none of which the capture shows. The panel's
+rim is the same soft glow, wider and fainter (`rimWidth` 5, `specular` 0.22,
+`rimHairline` 0, `sideLight` 0.1, `bottomLight` 0.5, `innerGlow` 0.04), with
+the edge distortion at 0.35, so a dialog's edge reads calm. Increase
+Contrast still draws a visible rim, from `GlassSurface`, on purpose. The kit
 is a starting point to tune by eye against the iPhone capture and the previous
 render (`tool/glass-diff.sh`), not a target to copy.
 
@@ -135,14 +142,15 @@ behind it keep their hue; the kit's darker grey 25 wash plus our role tint
 read as a smoked slab. Near black the wash lifts the backdrop toward the
 target, never above it, and every colour a panel draws keeps its ratio
 against that grey before the tint is even applied (the legibility test checks
-it). The lens's `brightness` lift (0.07) is our tuned value, not
+it). The lens's `brightness` lift (0.04) is our tuned value, not
 the kit's grey wash.
 
 The kit's lighting is off. Its rim is drawn with stacked shadows that show
 through the translucent fill, and the shader's rim terms decode them:
 
 - The hairline ring (spread 0.5, grey 190 on small, spread 0.3, grey 166 on
-  large) is `rimHairline`, a light line on every edge.
+  large) is `rimHairline`, a light line on every edge. Both kit profiles set
+  it to 0: on the iPhone capture no such line shows.
 - The side slivers (x of plus and minus 1.25, spread -0.75) are `sideLight`,
   rim light on the left and right edges relative to the top (panel only; the
   lens sets these to 0).

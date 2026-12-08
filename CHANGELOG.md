@@ -4,15 +4,20 @@ The Liquid Glass kit retuned against a capture of SwiftUI's own glass
 controls on an iPhone (`doc/images/compare-controls.png`). The frosted branch
 (`GlassStyle(liquid: false)`) and `DryLiquidGlass` are unchanged.
 
-- Clearer glass. The lens profile blurs at sigma 1.5 (was 20) with
-  saturation 1.05, a gentler bend and a thinner, softer rim, and the
+- Clearer, calmer glass. The lens profile blurs at sigma 1.5 (was 20) with
+  saturation 1.05, a gentler bend (0.45) and no colour fringe, and the
   control role's base tint is 0.04 (was 0.2). Control glass adapts between
   backdrop luma 0.4 and 0.7 (`GlassTokens.controlAdaptiveLumaLow` and
   `controlAdaptiveLumaHigh`), so a button over dark or mid content shows it
   through, as on iOS, and white labels still keep 4.5:1 over bright
   content.
+- No drawn outline. The shader's rim light now fades inward from the edge
+  instead of drawing a 1 pt line, and the lens and panel profiles light only
+  the top and bottom, as a soft glow (lens `rimWidth` 3, `specular` 0.25;
+  panel `rimWidth` 5, `specular` 0.22; `rimHairline` 0 on both). Increase
+  Contrast keeps its visible rim.
 - Clearer panels. Dialogs, sheets and popovers blur at sigma 4 (was 15)
-  with saturation 1.1, a thinner rim and stronger edge bending. The modal
+  with saturation 1.1 and a gentle edge bend (0.35). The modal
   base tint is 0.05 (was 0.35) and its adaptive tint ramps later, between
   backdrop luma 0.4 and 0.7 (`GlassTokens.modalAdaptiveLumaLow` and
   `modalAdaptiveLumaHigh`, passed through the new
