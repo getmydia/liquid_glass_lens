@@ -4,7 +4,8 @@ name: Publish to pub.dev
 # the package's Admin tab, "Automated publishing": enable publishing from
 # GitHub Actions for getmydia/liquid_glass_lens with the tag pattern
 # `v{{version}}`. A tag such as v0.1.0 then publishes version 0.1.0, which
-# must be the `version` in pubspec.yaml.
+# must be the `version` in pubspec.yaml. The first version is published by
+# hand; the full procedure is in doc/releasing.md.
 #
 # Not dart-lang/setup-dart's reusable publish workflow: it installs only the
 # Dart SDK, and `dart pub publish` refuses a package that depends on Flutter.

@@ -2,7 +2,9 @@
 # the comparison app (whose imports of other glass libraries would also fail
 # the package's dependency check) and the render scripts under tool/, the
 # pinned render environment, CI, build output and tests. README links to
-# them resolve against the repository; doc/ (the images) ships.
+# them resolve against the repository; doc/ (the images) ships, except the
+# maintainer notes. A .pubignore replaces .gitignore at this level, so the
+# local state .gitignore keeps out is listed here too.
 build/
 .dart_tool/
 tool/
@@ -12,3 +14,9 @@ test/
 flake.nix
 flake.lock
 .github/
+.packages
+.flutter-plugins-dependencies
+build.log
+.DS_Store
+.idea/
+doc/releasing.md
