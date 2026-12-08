@@ -81,8 +81,9 @@ finish() {
 #
 # The kit scene's controls sit in its top half; the rest is backdrop.
 kit_crop=1280x660+0+0
-# The liquid half of the kit, below its "liquid: true" header.
-kit_liquid_crop=560x630+0+27
+# The liquid half of the kit, from the top of its backdrop band: the
+# "liquid: true" header above it would be cut off under the caption bar.
+kit_liquid_crop=560x630+0+40
 # The hero's content; the rest of the window is empty ground.
 hero_crop=1280x672+0+0
 
