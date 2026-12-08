@@ -4,14 +4,17 @@ The Liquid Glass kit retuned against a capture of SwiftUI's own glass
 controls on an iPhone (`doc/images/compare-controls.png`). The frosted branch
 (`GlassStyle(liquid: false)`) and `DryLiquidGlass` are unchanged.
 
-- Clearer glass. The lens profile blurs at sigma 3 (was 20) with a thinner,
-  softer rim, and the control role's base tint is 0.04 (was 0.2), so a button
-  over dark or mid content shows it through, as on iOS. The adaptive tint
-  still rises over bright content, so white labels keep 4.5:1.
-- Clearer panels. Dialogs, sheets and popovers blur at sigma 7 (was 15)
+- Clearer glass. The lens profile blurs at sigma 1.5 (was 20) with
+  saturation 1.05, a gentler bend and a thinner, softer rim, and the
+  control role's base tint is 0.04 (was 0.2). Control glass adapts between
+  backdrop luma 0.4 and 0.7 (`GlassTokens.controlAdaptiveLumaLow` and
+  `controlAdaptiveLumaHigh`), so a button over dark or mid content shows it
+  through, as on iOS, and white labels still keep 4.5:1 over bright
+  content.
+- Clearer panels. Dialogs, sheets and popovers blur at sigma 4 (was 15)
   with saturation 1.1, a thinner rim and stronger edge bending. The modal
   base tint is 0.05 (was 0.35) and its adaptive tint ramps later, between
-  backdrop luma 0.25 and 1.0 (`GlassTokens.modalAdaptiveLumaLow` and
+  backdrop luma 0.4 and 0.7 (`GlassTokens.modalAdaptiveLumaLow` and
   `modalAdaptiveLumaHigh`, passed through the new
   `GlassSurface.liquidAdaptiveLumaLow` and `liquidAdaptiveLumaHigh`). The
   luminosity wash now only lifts: black behind a panel becomes a dark grey
@@ -25,11 +28,11 @@ controls on an iPhone (`doc/images/compare-controls.png`). The frosted branch
   Apple's `glassProminent` button, and is a `FilledButton` on Frosted. The
   new `GlassTheme.onAccent` sets its label; unset, it is white on a dark
   accent and `background` on a light one.
-- Glass buttons take SwiftUI's metrics: a 17 pt medium label and 14 pt side
-  padding. A disabled glass button stays clear and fades its label to 40%
+- Glass buttons take SwiftUI's metrics: a 17 pt regular label, a 20 pt icon and
+  14 pt side padding. A disabled glass button stays clear and fades its label to 40%
   unless the theme sets `foregroundDisabled`.
 - A selected chip and a prominent fill are solid (`prominentTintOpacity`
-  1.0, was 0.85). Chip labels are 16 pt medium.
+  1.0, was 0.85). Chip labels are 16 pt regular.
 - `GlassIconButton` draws a 34 pt circle (SwiftUI's circular glass button)
   inside its 44 pt touch target; the margin still taps. The new `diameter`
   parameter restores a 44 pt circle where a toolbar wants one.

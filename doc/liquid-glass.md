@@ -97,21 +97,24 @@ Our values:
 
 | Profile | `blurSigma` | `depth` | `distortion` | `saturation` | `brightness` | `lumaTarget` / `lumaMix` | `shadow` |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `lens` | 3 | 0.4 | 1.25 | 1.3 | 0.07 | 0 / 0 | 0 8 15, black 4% |
-| `panel` | 7 | 0.9 | 0.5 | 1.1 | 0 | 0.24 / 0.55 | 0 18 48, black 45% |
+| `lens` | 1.5 | 0.4 | 0.6 | 1.05 | 0.04 | 0 / 0 | 0 8 15, black 4% |
+| `panel` | 4 | 0.9 | 0.5 | 1.1 | 0 | 0.24 / 0.55 | 0 18 48, black 45% |
 | `clear` | 0 | 0.4 | 0.08 | 1.0 | 0.02 | 0 / 0 | 0 2 8, black 15% (ours) |
 
-The lens takes the kit's light blur (6, sigma 3): on an iPhone, backdrop text
-shows through a glass button softened but recognisable, and an earlier blur of
-20 read as frosted plastic beside it. Its side and volume light drew a white
+The lens blurs less than the kit (sigma 1.5, not 3): on the iPhone capture,
+backdrop text stays readable through a disabled button and the capsule adds
+no colour, so saturation is 1.05, the brightness lift 0.04 and the bend 0.6.
+At saturation 1.3 and distortion 1.25 a disabled button over a blue stripe
+glowed cyan, and an earlier blur of 20 read as frosted plastic. Its side and volume light drew a white
 outline around every button, so the rim stays lit at the top and bottom only
 (`sideLight` 0, `rimHairline` 0.2, `specular` 0.5, a 1 pt rim) with no volume
-shading. The panel's blur (7) and saturation (1.1) were tuned the same way,
-sampling the iPhone capture: a green stripe behind its menu keeps its hue at
-about 0.77 of its brightness, its stripe edges stay soft bands rather than a
-glow, and text behind it is a smudge. A 12 sigma blur spread the stripes into
-wide glows and saturation 1.5 deepened them, neither of which the capture
-shows. The rim hairline is 0.25 and the edge distortion 0.5, so the rim reads
+shading. The panel's blur (4) and saturation (1.1) were tuned the same way,
+sampling the iPhone capture with the lab's `kit_phone` scene, which puts the
+dialog and menu over the same stripes as the phone: a stripe behind them
+keeps its hue, its edges stay soft bands rather than a glow, and the text
+behind is a smudge whose letter shapes still show. Sigma 7 and 12 erased
+that text and spread the stripes into glows, and saturation 1.5 deepened
+them, none of which the capture shows. The rim hairline is 0.25 and the edge distortion 0.5, so the rim reads
 as a thin light line with the backdrop bending under it, not a grey border. The kit
 is a starting point to tune by eye against the iPhone capture and the previous
 render (`tool/glass-diff.sh`), not a target to copy.
@@ -166,7 +169,7 @@ live in `LiquidGeometry`.
 | `GlassDialog` | radius 34 (kit Alerts), 20 inset and 12 gaps (an iOS alert) | unchanged |
 | `GlassPopoverSurface` | radius 32 (kit Menus), one-line `ListTile` rows 48 high | 12 |
 | `GlassSheet` | top radius 34 (kit Sheets) | unchanged |
-| `GlassButton` | label 17 pt medium, 14 pt side padding; `prominent` fills it with `GlassTheme.accent` | `OutlinedButton`, or `FilledButton` when `prominent` |
+| `GlassButton` | label 17 pt regular, a 20 pt icon, 14 pt side padding; `prominent` fills it with `GlassTheme.accent` | `OutlinedButton`, or `FilledButton` when `prominent` |
 | `GlassIconButton` | a 34 circle (SwiftUI's circular glass button; `diameter` for a 44 toolbar circle) in a 44 touch target, both clamped to the row height minus 2 x 4 inset when the parent is shorter | Material `IconButton`: 40 visual, 48 tap target |
 | `GlassSlider` | solid white 37x24 knob that turns to glass while dragged (below); a slider using it is widened by the knob so its track keeps its length | plain Material slider |
 
@@ -346,10 +349,13 @@ reads the brightest luma of the blurred backdrop in a 3x3 grid centred on it,
 patch under a glyph always raises the tint there. The tint alpha then moves
 from the base (dark content) to the maximum (bright content) with a
 smoothstep between `adaptiveLumaLow` (0.15) and
-`adaptiveLumaHigh` (0.9). Modal glass ramps later, between
-`modalAdaptiveLumaLow` (0.25) and `modalAdaptiveLumaHigh` (1.0), passed
-through `GlassSurface.liquidAdaptiveLumaLow` and `liquidAdaptiveLumaHigh`. A
-surface that passes
+`adaptiveLumaHigh` (0.9). Modal and control glass ramp later and more
+steeply, between 0.4 and 0.7 (`modalAdaptiveLumaLow`/`High`,
+`controlAdaptiveLumaLow`/`High`), passed through
+`GlassSurface.liquidAdaptiveLumaLow` and `liquidAdaptiveLumaHigh`: their
+labels need no tint until the backdrop passes about 0.4, and the shared
+ramp's early start darkened a button over any coloured stripe for nothing.
+Each is the latest ramp its sweep allows. A surface that passes
 `adaptiveTintMax` null keeps a fixed tint. The values live in `GlassTokens`.
 
 | Role | Base | Adaptive max |
@@ -396,10 +402,14 @@ tint. The OSD panel shares the panel profile but keeps the shared ramp and
 its own base, because it draws solid status tones and translucent whites
 that the sweep above does not cover.
 
-Over broad bright content the panel still darkens more than an iPhone's
-does: a light green stripe behind a menu keeps about 0.77 of its brightness
-on iOS, where white text over it measures near 3.2:1. The kit holds 4.5:1
-there instead, so the same stripe ends darker.
+Over bright content the glass still darkens more than an iPhone's does, and
+this is the contract, not a tuning gap. On the capture a blue stripe behind
+the alert and a gold stripe behind the badge keep nearly their own colour,
+and white labels over them measure about 2.6:1 and 2.5:1. Holding 4.5:1
+means darkening those colours to roughly half their luminance, so the kit's
+chips, badges and panels read darker there. The shader also takes the
+brightest luma in its 3x3 grid, so white text behind a control raises the
+tint wherever it passes under the label; the phone does not.
 
 ## Running the lab
 
@@ -416,8 +426,12 @@ On Linux, `tool/glass-diff.sh` builds and renders the lab for you (see
 
 `GDK_SCALE=2` gives a 2x device pixel ratio. Add `LAB_GRID=true` for the
 grid, `LAB_SCROLL=<px>` to scroll the backdrop first and
-`LAB_SCENE=<grid|artwork|panel|osd|kit>` to pick a scene. Every `LAB_*` value
-may come from the environment as well as `--dart-define`.
+`LAB_SCENE=<grid|artwork|panel|osd|kit>` to pick a scene. Three more scenes
+stay out of the visual diff: `hero` (the README hero), `kit_backdrop` (the
+kit's backdrop with no controls, what `tool/compare_native` draws over) and
+`kit_phone` (the liquid kit at the iPhone app's positions, with the dialog
+and menu stacked, for `compare-controls.png`). Every `LAB_*` value may come
+from the environment as well as `--dart-define`.
 
 ## Visual diff
 
