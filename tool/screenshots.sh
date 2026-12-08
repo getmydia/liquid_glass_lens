@@ -19,9 +19,11 @@
 #                              default, Reduce Transparency, Increase Contrast
 #   compare-<library>.png      one glass panel per library, same backdrop
 #   compare-sheet.png          every compare panel on one sheet
-#   compare-controls.png       the liquid half of the kit beside Apple's own
+#   compare-controls.png       the liquid kit at the iPhone app's positions
+#                              (LAB_SCENE=kit_phone) beside Apple's own
 #                              glass controls, captured on an iPhone (see
-#                              below)
+#                              below); both are the same 430x620 crop, with
+#                              the dialog and menu stacked over the stripes
 #   compare-showcase.png       a BackdropFilter blur beside this package's
 #                              lens at the same light blur, each with a 3x
 #                              zoom of its top-left corner
@@ -177,8 +179,10 @@ finish "$raw/accessibility.png" "$out/accessibility.png"
 written+=("accessibility.png")
 
 # The native reference: Apple's glass controls (tool/compare_native) beside
-# the liquid half of the kit, both from the top of the backdrop band, where
-# the controls start. The app draws over the kit's left column with no
+# the lab's kit_phone scene, the liquid kit at the app's positions. Both are
+# cropped to the same logical 430x620+0+40, from the top of the backdrop band,
+# so each side has the same width and layout, the dialog and menu stacked
+# over the same stripes. The app draws over the kit's left column with no
 # controls, at full resolution.
 native="tool/compare_native"
 native_out="$root/$native/Resources"
@@ -191,11 +195,11 @@ im "$raw/kit-backdrop.png" -crop "$(geo 640x660+0+0 "$lab_scale")" +repage \
 native_kit="$tree/$native/captures/kit.png"
 if [ -f "$native_kit" ]; then
   # The iPhone capture is 3x and 430 points wide; its scene starts at the
-  # screen's top-left corner, so the same logical crop applies, narrowed to
-  # the phone.
-  controls_crop=600x620+0+40
+  # screen's top-left corner, so the same logical crop applies to both.
+  controls_crop=430x620+0+40
   native_crop=430x620+0+40
-  im "$raw/kit-dark.png" -crop "$(geo "$controls_crop" "$lab_scale")" +repage \
+  render "$tree" kit_phone "$raw/kit-phone.png" LAB_CLEAN=1
+  im "$raw/kit-phone.png" -crop "$(geo "$controls_crop" "$lab_scale")" +repage \
     -resize "${controls_crop%%+*}" "$raw/controls-lens.png"
   caption "$raw/controls-lens.png" "$raw/controls-lens.png" \
     "liquid_glass_lens, Linux (Impeller)"

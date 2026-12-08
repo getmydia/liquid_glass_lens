@@ -12,10 +12,17 @@ import 'lab_theme.dart';
 ///
 /// With [controls] false only the backdrop is drawn: what
 /// tool/compare_native puts Apple's own glass controls on.
+///
+/// With [phone] true only the liquid column is drawn, at the positions of the
+/// iPhone app in tool/compare_native: the dialog stacked at (24, 280) and the
+/// menu at (24, 470), over the same diagonal stripes, so
+/// compare-controls.png sets like against like. The right column is
+/// backdrop only.
 class KitScene extends StatelessWidget {
-  const KitScene({super.key, this.controls = true});
+  const KitScene({super.key, this.controls = true, this.phone = false});
 
   final bool controls;
+  final bool phone;
 
   @override
   Widget build(BuildContext context) {
@@ -27,8 +34,8 @@ class KitScene extends StatelessWidget {
             children: [
               for (final liquid in const [true, false])
                 Expanded(
-                  child: controls
-                      ? _KitColumn(liquid: liquid)
+                  child: controls && (liquid || !phone)
+                      ? _KitColumn(liquid: liquid, phone: phone)
                       : const Stack(children: [_band]),
                 ),
             ],
@@ -40,9 +47,12 @@ class KitScene extends StatelessWidget {
 }
 
 class _KitColumn extends StatelessWidget {
-  const _KitColumn({required this.liquid});
+  const _KitColumn({required this.liquid, this.phone = false});
 
   final bool liquid;
+
+  /// The iPhone app's layout: no caption, dialog and menu stacked.
+  final bool phone;
 
   @override
   Widget build(BuildContext context) {
@@ -56,18 +66,19 @@ class _KitColumn extends StatelessWidget {
         child: Stack(
           children: [
             _band,
-            Positioned(
-              top: 16,
-              left: 24,
-              child: Text(
-                liquid ? 'liquid: true' : 'liquid: false',
-                style: TextStyle(
-                  color: labInk,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
+            if (!phone)
+              Positioned(
+                top: 16,
+                left: 24,
+                child: Text(
+                  liquid ? 'liquid: true' : 'liquid: false',
+                  style: TextStyle(
+                    color: labInk,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-            ),
             Positioned(
               top: 48,
               left: 24,
@@ -136,7 +147,7 @@ class _KitColumn extends StatelessWidget {
               child: GlassSlider(value: 0.4, onChanged: (_) {}),
             ),
             Positioned(
-              top: 400,
+              top: phone ? 470 : 400,
               left: 24,
               width: 200,
               child: GlassPopoverSurface(
@@ -151,40 +162,47 @@ class _KitColumn extends StatelessWidget {
               ),
             ),
             Positioned(
-              top: 400,
-              left: 248,
+              top: phone ? 280 : 400,
+              left: phone ? 24 : 248,
               width: 340,
-              child: GlassDialog(
-                title: const Text('Remove item'),
-                content: const Text('This removes the item from the list.'),
-                // Liquid Glass actions are glass buttons, as in an iOS alert;
-                // the Frosted card restyles the app's own Material buttons.
-                actions: liquid
-                    ? const [
-                        GlassButton(label: 'Cancel', onPressed: _noop),
-                        GlassButton(
-                          label: 'Remove',
-                          prominent: true,
-                          onPressed: _noop,
-                        ),
-                      ]
-                    : [
-                        TextButton(
-                          onPressed: _noop,
-                          child: const Text('Cancel'),
-                        ),
-                        FilledButton(
-                          onPressed: _noop,
-                          child: const Text('Remove'),
-                        ),
-                      ],
-              ),
+              // The iPhone app draws its alert as a 340 pt glass box at this
+              // corner; with no dialog inset and a 340 pt width the kit's
+              // fills the same box.
+              child: phone
+                  ? Builder(builder: (context) => _noInset(context, _dialog()))
+                  : _dialog(),
             ),
           ],
         ),
       ),
     );
   }
+
+  Widget _dialog() => GlassDialog(
+    title: const Text('Remove item'),
+    content: const Text('This removes the item from the list.'),
+    // Liquid Glass actions are glass buttons, as in an iOS alert;
+    // the Frosted card restyles the app's own Material buttons.
+    actions: liquid
+        ? const [
+            GlassButton(label: 'Cancel', onPressed: _noop),
+            GlassButton(label: 'Remove', prominent: true, onPressed: _noop),
+          ]
+        : [
+            TextButton(onPressed: _noop, child: const Text('Cancel')),
+            FilledButton(onPressed: _noop, child: const Text('Remove')),
+          ],
+  );
+
+  static Widget _noInset(BuildContext context, Widget dialog) => Theme(
+    data: Theme.of(context).copyWith(
+      dialogTheme: const DialogThemeData(
+        insetPadding: EdgeInsets.zero,
+        constraints: BoxConstraints.tightFor(width: 340),
+      ),
+    ),
+    child: dialog,
+  );
 
   /// The prominent button: the accent capsule on Liquid Glass, the app's
   /// [FilledButton] on Frosted.

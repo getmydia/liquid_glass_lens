@@ -11,10 +11,12 @@
 //                            plus 600 ms, print the result, then exit.
 //   LAB_GRID=true            start with the grid backdrop.
 //   LAB_SCROLL=<pixels>      initial scroll offset of the backdrop.
-//   LAB_SCENE=<grid|artwork|panel|osd|kit|kit_backdrop|hero>  which scene
-//                            to draw (default grid); hero is the README hero
-//                            frame and kit_backdrop the kit with no controls
-//                            (what tool/compare_native draws over), neither
+//   LAB_SCENE=<grid|artwork|panel|osd|kit|kit_backdrop|kit_phone|hero>
+//                            which scene to draw (default grid); hero is the
+//                            README hero frame, kit_backdrop the kit with no
+//                            controls (what tool/compare_native draws over)
+//                            and kit_phone the liquid kit at the iPhone app's
+//                            positions (compare-controls.png), none of them
 //                            in glass-diff.
 //   LAB_THEME=<dark|light>   light: a daylight backdrop, light glass tints and
 //                            dark labels (default dark). The OSD scene is
@@ -149,6 +151,7 @@ class _LabState extends State<_Lab> {
             'osd' => const OsdScene(),
             'kit' => const KitScene(),
             'kit_backdrop' => const KitScene(controls: false),
+            'kit_phone' => const KitScene(phone: true),
             'hero' => const HeroScene(),
             _ => _gridScene(),
           }),

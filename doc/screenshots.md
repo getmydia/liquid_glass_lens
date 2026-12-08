@@ -52,7 +52,9 @@ means nothing there.
 SwiftUI's own glass controls (the `.glass` and `.glassProminent` button
 styles, `Slider`, and `glassEffect` shapes for the chips, badge, menu and
 alert, which SwiftUI only shows as system presentations) over the kit
-scene's backdrop, each at the kit control's position. iOS composites that
+scene's backdrop. The buttons, chips and slider sit at the kit's positions;
+the alert and menu are stacked at (24, 280) and (24, 470), since a phone has
+no room for them side by side. iOS composites that
 glass on the device, so it cannot be rendered headless or on Linux: it is
 captured on an iPhone and the capture is committed.
 
@@ -77,8 +79,11 @@ folder, and `capture.sh` copies that to
 `tool/compare_native/captures/kit.png`. No pixel is edited afterwards.
 
 `tool/screenshots.sh` treats the capture as an input: it never re-renders it,
-it only crops it to the controls and captions it beside the liquid half of
-the kit, as `doc/images/compare-controls.png`. Because the input PNG is
+it only crops it to the controls and captions it beside the lab's
+`kit_phone` scene, the liquid kit at the app's positions with the dialog and
+menu stacked the same way, as `doc/images/compare-controls.png`. Both sides
+are the same logical 430x620+0+40 crop, so the dialog and menu sit over the
+same stripes on each. Because the input PNG is
 committed, `--check` on Linux stays deterministic. Without a capture the
 image is left out. After a new capture, run `tool/screenshots.sh` on Linux
 and commit the capture and the images together.
