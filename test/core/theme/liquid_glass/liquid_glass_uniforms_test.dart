@@ -192,17 +192,26 @@ void main() {
     expect(f[24], p.bottomLight);
   });
 
-  test('the lens is clear glass with a thin rim, as iOS draws it', () {
+  test('the lens is clear glass with a soft rim glow, as iOS draws it', () {
     const p = LiquidGlassProfile.lens;
     // A light blur and no colour boost: backdrop text stays readable
     // through a disabled button, as on an iPhone.
     expect(p.blurSigma, 1.5);
     expect(p.saturation, 1.05);
-    // Lit at the top and bottom only: lit sides drew a white outline.
+    // Lit at the top and bottom only, as a soft glow: lit sides and a
+    // hairline on every edge drew a white outline iOS does not have.
     expect(p.sideLight, 0);
-    expect(p.rimHairline, 0.2);
+    expect(p.rimHairline, 0);
+    expect(p.rimWidth, 3);
+    expect(p.specular, lessThanOrEqualTo(0.25));
     expect(p.volumeSide, 0);
     expect(p.volumeEnds, 0);
+  });
+
+  test('the panel has no outline either', () {
+    const p = LiquidGlassProfile.panel;
+    expect(p.rimHairline, 0);
+    expect(p.sideLight, lessThanOrEqualTo(0.1));
   });
 
   test('the lens profile is the default', () {

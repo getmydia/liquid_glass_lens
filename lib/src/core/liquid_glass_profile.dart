@@ -36,25 +36,25 @@ class LiquidGlassProfile {
   /// kit's blur (6, sigma 3): on the iPhone capture, backdrop text stays
   /// readable through a disabled button, so the blur is sigma 1.5 with no
   /// colour boost and a gentle bend. It skips the kit's side and volume
-  /// light, which drew a white outline around every button: the rim is lit
-  /// at the top and bottom with a faint hairline elsewhere. Tuned against
-  /// the iPhone capture in `tool/compare_native` (the lab's `kit_phone`
-  /// scene sets the two side by side).
+  /// light and its hairline, which drew a white outline around every button:
+  /// the rim is a soft glow along the top and bottom that fades inward.
+  /// Tuned against the iPhone capture in `tool/compare_native` (the lab's
+  /// `kit_phone` scene sets the two side by side).
   static const LiquidGlassProfile lens = LiquidGlassProfile(
     blurSigma: 1.5,
     depth: 0.4,
-    distortion: 0.6,
-    dispersion: 0.05,
+    distortion: 0.45,
+    dispersion: 0,
     saturation: 1.05,
     brightness: 0.04,
     lumaTarget: 0,
     lumaMix: 0,
-    specular: 0.5,
-    rimWidth: 1.0,
-    rimHairline: 0.2,
+    specular: 0.25,
+    rimWidth: 3.0,
+    rimHairline: 0,
     sideLight: 0,
     bottomLight: 0.6,
-    innerGlow: 0.05,
+    innerGlow: 0.04,
     volumeSide: 0,
     volumeEnds: 0,
     interactive: true,
@@ -68,22 +68,24 @@ class LiquidGlassProfile {
   /// depth 0.9, a grey 25 luminosity wash, shadow 0 18 48 at 45%. The blur,
   /// saturation and wash are read from the iPhone capture instead, where an
   /// alert keeps the colour of what is behind it and lifts black to a grey:
-  /// the kit's darker wash plus our role tint read as a smoked slab.
+  /// the kit's darker wash plus our role tint read as a smoked slab. Its
+  /// rim is a faint glow along the top and bottom with no hairline, as the
+  /// capture shows no drawn border.
   static const LiquidGlassProfile panel = LiquidGlassProfile(
     blurSigma: 4,
     depth: 0.9,
-    distortion: 0.5,
+    distortion: 0.35,
     dispersion: 0,
     saturation: 1.1,
     brightness: 0,
     lumaTarget: 0.24,
     lumaMix: 0.55,
-    specular: 0.5,
-    rimWidth: 1.0,
-    rimHairline: 0.25,
-    sideLight: 0.4,
-    bottomLight: 0.3,
-    innerGlow: 0,
+    specular: 0.22,
+    rimWidth: 5.0,
+    rimHairline: 0,
+    sideLight: 0.1,
+    bottomLight: 0.5,
+    innerGlow: 0.04,
     volumeSide: 0,
     volumeEnds: 0.03,
     interactive: false,

@@ -134,10 +134,14 @@ void main() {
   color = mix(color, uTint.rgb, tintAlpha);
 
   // Specular rim, lit from above and below: n points outward and y grows
-  // downward, so the top edge has n.y < 0. Every edge keeps a hairline.
+  // downward, so the top edge has n.y < 0. The light is brightest at the edge
+  // and fades inward over 1.5 x uRimWidth with a squared falloff: a soft glow
+  // along the top and bottom, as on iOS, not a drawn stroke. uHairline lights
+  // every edge.
   float top = pow(max(-n.y, 0.0), 2.0);
   float bottom = uBottomLight * pow(max(n.y, 0.0), 2.0);
-  float rim = 1.0 - smoothstep(uRimWidth * 0.5, uRimWidth * 1.5, inside);
+  float rim = 1.0 - smoothstep(0.0, uRimWidth * 1.5, inside);
+  rim *= rim;
   float side = uSideLight * pow(abs(n.x), 2.0);
   color += vec3(uSpecular * (uHairline + top + bottom + side) * rim);
 
