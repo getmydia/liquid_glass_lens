@@ -23,6 +23,7 @@ class LiquidGlassUniforms {
     this.adaptiveLumaLow = GlassTokens.adaptiveLumaLow,
     this.adaptiveLumaHigh = GlassTokens.adaptiveLumaHigh,
     this.adaptiveRadius = GlassTokens.adaptiveRadius,
+    this.zoom = 1,
   });
 
   /// `uSize` (floats 0 and 1) is set by the engine for `ImageFilter.shader`.
@@ -58,6 +59,10 @@ class LiquidGlassUniforms {
   /// Spacing of the 3x3 grid the adaptive tint reads its luma from,
   /// logical pixels.
   final double adaptiveRadius;
+
+  /// Magnification of the backdrop seen through the surface, about its
+  /// centre: 1 shows it at its own size.
+  final double zoom;
 
   /// The edge band for [p] on a surface of [size] with corner [radius],
   /// logical pixels: the kit's depth scaled by the corner radius, capped at
@@ -120,7 +125,7 @@ class LiquidGlassUniforms {
       // The lights pass reads the already-mixed body: it keeps none of it
       // through the blend.
       pass == 2 ? 0 : p.sharpWeight,
-      0,
+      zoom,
       0,
     ];
   }
@@ -147,7 +152,8 @@ class LiquidGlassUniforms {
       other.profile == profile &&
       other.adaptiveLumaLow == adaptiveLumaLow &&
       other.adaptiveLumaHigh == adaptiveLumaHigh &&
-      other.adaptiveRadius == adaptiveRadius;
+      other.adaptiveRadius == adaptiveRadius &&
+      other.zoom == zoom;
 
   @override
   int get hashCode => Object.hash(
@@ -162,5 +168,6 @@ class LiquidGlassUniforms {
     adaptiveLumaLow,
     adaptiveLumaHigh,
     adaptiveRadius,
+    zoom,
   );
 }

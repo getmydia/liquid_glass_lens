@@ -45,7 +45,7 @@ uniform vec4 uLight2; // inner glow e-fold (px, 0: the edge band), rim exponent,
 uniform vec4 uBody;   // frost curve, frost chroma over light, dome, bottom shade
 uniform float uBottomShadeWidth; // bottom shade e-fold, physical px
 uniform float uLensExponent;     // lens falloff power across the edge band
-uniform vec4 uWide; // pass (0 single, 1 sharp, 2 wide), sharp weight
+uniform vec4 uWide; // pass (0 single, 1 sharp, 2 wide), sharp weight, zoom
 
 #define uSurface uGeom.xy     // surface size, physical px
 #define uRadius uGeom.z       // corner radius, physical px
@@ -86,6 +86,7 @@ uniform vec4 uWide; // pass (0 single, 1 sharp, 2 wide), sharp weight
 #define uDome uBody.z         // darkening toward the rim, times luma
 #define uPass uWide.x
 #define uSharp uWide.y
+#define uZoom uWide.z     // magnification about the surface's centre
 #define uBottomShade uBody.w  // dark band inside the bottom edge, times luma
 
 uniform sampler2D uTexture;
@@ -152,10 +153,12 @@ void main() {
   } else {
   // n points outward; samples are pulled inward, so they stay in the texture.
   vec2 shift = -n * lens * uRefraction;
+  // Zoom: read nearer the centre, so the backdrop shows uZoom times larger.
+  vec2 seen = origin + halfSize + p / max(uZoom, 1e-3);
   color = vec3(
-      sampleAt(frag + shift * (1.0 + uDispersion)).r,
-      sampleAt(frag + shift).g,
-      sampleAt(frag + shift * (1.0 - uDispersion)).b);
+      sampleAt(seen + shift * (1.0 + uDispersion)).r,
+      sampleAt(seen + shift).g,
+      sampleAt(seen + shift * (1.0 - uDispersion)).b);
 
   float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
   color = clamp(mix(vec3(luma), color, uSaturation) + vec3(uBrightness),

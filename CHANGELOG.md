@@ -24,6 +24,11 @@ matches the macOS capture at 0.9 of a level rms over every pixel of the
   second backdrop pass blends in the backdrop averaged across the glass
   (`sharpWeight`, `wideSigma`). Stripes of greys 30 and 225 read 102/138
   under it; the iPhone reads 101/137, and 0.2 read 59/175.
+- A dragged `GlassSlider` knob is a lens again: it drew only its shadow,
+  since the clear knob handed the glass no child to paint. Held, it now
+  grows to 1.5 times its size and magnifies the track 1.4 times, as iOS
+  26's does (`LiquidGlassFilter.zoom`). Those two figures are estimates:
+  the system composites the native held knob, so no in-app capture sees it.
 - A tighter, lighter shadow cast only outside the glass
   (`shadowUnderGlass: false`), so the glass no longer frosts its own
   shadow.

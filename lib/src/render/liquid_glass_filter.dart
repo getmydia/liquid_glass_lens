@@ -36,6 +36,7 @@ class LiquidGlassFilter extends SingleChildRenderObjectWidget {
     this.adaptiveLumaLow = GlassTokens.adaptiveLumaLow,
     this.adaptiveLumaHigh = GlassTokens.adaptiveLumaHigh,
     this.adaptiveRadius = GlassTokens.adaptiveRadius,
+    this.zoom = 1,
     super.child,
   });
 
@@ -62,6 +63,9 @@ class LiquidGlassFilter extends SingleChildRenderObjectWidget {
   /// pixels. Defaults to [GlassTokens.adaptiveRadius].
   final double adaptiveRadius;
 
+  /// Magnification of the backdrop through the glass, about its centre.
+  final double zoom;
+
   /// Share one backdrop pass with the enclosing `BackdropGroup`. Honoured
   /// only on the frosted path, without the lens.
   final bool grouped;
@@ -86,6 +90,7 @@ class LiquidGlassFilter extends SingleChildRenderObjectWidget {
       adaptiveLumaLow: adaptiveLumaLow,
       adaptiveLumaHigh: adaptiveLumaHigh,
       adaptiveRadius: adaptiveRadius,
+      zoom: zoom,
     );
   }
 

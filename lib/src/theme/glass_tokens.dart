@@ -137,6 +137,14 @@ abstract final class GlassTokens {
   static const double pressStretch = 2.0;
   static const Duration pressDuration = Duration(milliseconds: 180);
 
+  /// A held slider knob grows by [sliderHeldScale] and magnifies what is
+  /// under it by [sliderHeldZoom], as iOS 26's does. Not measured: the
+  /// native held knob is composited by the system, so an app's own snapshot
+  /// never sees it grown.
+  static const double sliderHeldScale = 1.5;
+  static const double sliderHeldZoom = 1.4;
+  static const Duration sliderHeldDuration = Duration(milliseconds: 220);
+
   /// Easing for the press swell: a slight overshoot before it settles.
   static const Curve pressCurve = Curves.easeOutBack;
 

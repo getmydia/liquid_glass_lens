@@ -180,11 +180,31 @@ void main() {
     await gesture.moveBy(const Offset(40, 0));
     await tester.pumpAndSettle();
     expect(values, isNotEmpty);
-    final scale = tester.widget<AnimatedScale>(find.byType(AnimatedScale));
-    expect(scale.scale, GlassTokens.pressScale);
+    // Held, the knob grows in layout and its lens magnifies the track.
+    const rest = Size(
+      LiquidGeometry.sliderKnobWidth,
+      LiquidGeometry.sliderKnobHeight,
+    );
+    expect(
+      tester.getSize(find.byType(LiquidGlassFilter)),
+      rest * GlassTokens.sliderHeldScale,
+    );
+    expect(
+      tester.widget<LiquidGlassFilter>(find.byType(LiquidGlassFilter)).zoom,
+      GlassTokens.sliderHeldZoom,
+    );
+    // Still centred on the track.
+    expect(
+      tester.getCenter(find.byType(LiquidGlassFilter)).dy,
+      tester.getCenter(find.byType(Slider)).dy,
+    );
     await gesture.up();
     await tester.pumpAndSettle();
-    expect(tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale, 1.0);
+    expect(tester.getSize(find.byType(LiquidGlassFilter)), rest);
+    expect(
+      tester.widget<LiquidGlassFilter>(find.byType(LiquidGlassFilter)).zoom,
+      1,
+    );
   });
 
   // The lens paints only with a child. 0.3.0 and earlier handed the dragged
@@ -425,12 +445,23 @@ void main() {
     });
   }
 
-  testWidgets('a disabled knob is half opaque and does not scale', (
+  testWidgets('a disabled knob is half opaque and does not grow', (
     tester,
   ) async {
     await tester.pumpWidget(_host(liquid: true, enabled: false));
     expect(tester.widget<Opacity>(find.byType(Opacity)).opacity, 0.5);
-    expect(tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale, 1.0);
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(Slider)),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSize(find.byType(LiquidGlassFilter)),
+      const Size(
+        LiquidGeometry.sliderKnobWidth,
+        LiquidGeometry.sliderKnobHeight,
+      ),
+    );
+    await gesture.up();
     await tester.pumpWidget(_host(liquid: true));
     expect(tester.widget<Opacity>(find.byType(Opacity)).opacity, 1.0);
   });

@@ -76,7 +76,7 @@ void main() {
       p.lensExponent,
       0, // single pass
       p.sharpWeight,
-      0,
+      1, // zoom
       0,
     ]);
   });
@@ -279,7 +279,7 @@ void main() {
       p.lensExponent,
       0,
       p.sharpWeight,
-      0,
+      1, // zoom
       0,
     ]);
     // Native iPhone glass bends the backdrop 0.68 of the corner radius
@@ -301,6 +301,22 @@ void main() {
     expect(grey(1) * 255, closeTo(182.7, 0.5));
     // Its shadow is cast outside the glass only.
     expect(p.shadowUnderGlass, isFalse);
+  });
+
+  test('zoom is written and compared', () {
+    const a = LiquidGlassUniforms(
+      devicePixelRatio: 2,
+      radius: 12,
+      tint: Color(0x00000000),
+    );
+    const b = LiquidGlassUniforms(
+      devicePixelRatio: 2,
+      radius: 12,
+      tint: Color(0x00000000),
+      zoom: 1.4,
+    );
+    expect(b.toFloats(const Size(37, 24))[48], 1.4);
+    expect(a == b, isFalse);
   });
 
   test('the OSD profiles keep 0.1.0 and its two-way panel wash', () {

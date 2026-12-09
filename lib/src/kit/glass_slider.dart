@@ -168,6 +168,7 @@ class _GlassSliderState extends State<GlassSlider> {
         FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
     // Focus reports from the slider below; this node never takes focus.
     final enabled = widget.onChanged != null;
+    final held = enabled && (_dragging || widget.debugHeld);
     return Focus(
       canRequestFocus: false,
       skipTraversal: true,
@@ -179,6 +180,8 @@ class _GlassSliderState extends State<GlassSlider> {
           final knobPlaced = constraints.hasBoundedWidth;
           return Stack(
             alignment: AlignmentDirectional.centerStart,
+            // The held knob grows past the track's ends.
+            clipBehavior: Clip.none,
             children: [
               _slider(
                 context,
@@ -193,19 +196,25 @@ class _GlassSliderState extends State<GlassSlider> {
                   width: _knobWidth,
                   child: ExcludeSemantics(
                     child: IgnorePointer(
-                      child: Center(
+                      child: OverflowBox(
+                        minWidth: 0,
+                        minHeight: 0,
+                        maxWidth: double.infinity,
+                        maxHeight: double.infinity,
                         child: Opacity(
                           opacity: enabled ? 1.0 : _disabledOpacity,
-                          child: AnimatedScale(
-                            scale: enabled && (_dragging || widget.debugHeld)
-                                ? GlassTokens.pressScale
-                                : 1.0,
-                            duration: GlassTokens.pressDuration,
+                          // Held, the knob grows (in layout, so the lens
+                          // keeps its geometry) and magnifies the track.
+                          child: TweenAnimationBuilder<double>(
+                            tween: Tween(end: held ? 1.0 : 0.0),
+                            duration: GlassTokens.sliderHeldDuration,
                             curve: GlassTokens.pressCurve,
-                            child: _Knob(
+                            builder: (context, t, _) => _Knob(
                               opaque: opaque,
                               ring: ring,
-                              clear: enabled && (_dragging || widget.debugHeld),
+                              clear: held,
+                              scale: 1 + (GlassTokens.sliderHeldScale - 1) * t,
+                              zoom: 1 + (GlassTokens.sliderHeldZoom - 1) * t,
                             ),
                           ),
                         ),
@@ -222,7 +231,19 @@ class _GlassSliderState extends State<GlassSlider> {
 }
 
 class _Knob extends StatelessWidget {
-  const _Knob({required this.opaque, required this.ring, required this.clear});
+  const _Knob({
+    required this.opaque,
+    required this.ring,
+    required this.clear,
+    this.scale = 1,
+    this.zoom = 1,
+  });
+
+  /// Size relative to the resting knob.
+  final double scale;
+
+  /// Magnification of the backdrop through the lens.
+  final double zoom;
 
   /// Reduce Transparency: no lens, a flat white knob.
   final bool opaque;
@@ -235,9 +256,8 @@ class _Knob extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const radius = BorderRadius.all(
-      Radius.circular(_GlassSliderState._knobRadius),
-    );
+    final knobRadius = _GlassSliderState._knobRadius * scale;
+    final radius = BorderRadius.all(Radius.circular(knobRadius));
     final filled = opaque || !clear || LiquidGlassSupport.program == null;
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -254,14 +274,15 @@ class _Knob extends StatelessWidget {
               : null,
         ),
         child: SizedBox(
-          width: _GlassSliderState._knobWidth,
-          height: _GlassSliderState._knobHeight,
+          width: _GlassSliderState._knobWidth * scale,
+          height: _GlassSliderState._knobHeight * scale,
           child: ClipRRect(
             borderRadius: radius,
             child: opaque
                 ? const _KnobFill()
                 : LiquidGlassFilter(
-                    radius: _GlassSliderState._knobRadius,
+                    radius: knobRadius,
+                    zoom: zoom,
                     tint: const Color(0x00FFFFFF),
                     profile: LiquidGlassProfile.clear,
                     // The lens paints only with a child: an empty box keeps
