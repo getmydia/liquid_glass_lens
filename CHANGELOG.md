@@ -1,3 +1,13 @@
+## 0.2.1
+
+- Liquid Glass renders on iOS and macOS again. 0.2.0's six new uniforms
+  took the shader to 33, and impellerc's Metal output binds each uniform to
+  its own buffer slot, past Metal's 31: the pipeline never built, so every
+  glass surface drew nothing and each frame retried it, which made the app
+  lag. The shader now packs its floats four to a `vec4` (11 slots), in the
+  same order, so `LiquidGlassUniforms` and the rendered pixels are
+  unchanged. A test holds the shader to Metal's limit.
+
 ## 0.2.0
 
 Kit glass is retuned against pixel measurements of the iPhone capture in
