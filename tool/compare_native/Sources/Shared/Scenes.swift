@@ -206,3 +206,54 @@ struct BackdropsScene: View {
     }
   }
 }
+
+/// The calibration grid: one glyph-free circular glass button over each of
+/// 54 flat grounds, so the material's transfer from backdrop to glass can be
+/// measured per colour rather than read off a scene. Six columns of 70
+/// points by nine rows of 74, from y 40 (below the macOS title bar); the
+/// button is centred in its cell.
+///
+///   rows 0-3   24 greys: [CalibrationScene.greys]
+///   rows 4-8   30 colours: ten hues 36 degrees apart, each at full
+///              saturation and brightness, at brightness 0.55, and at
+///              saturation 0.5
+///
+/// tool/lab's `calibration` scene draws the same grid with the kit.
+struct CalibrationScene: View {
+  static let greys: [Double] = [
+    0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112,
+    128, 144, 160, 176, 192, 208, 224, 232, 240, 248, 252, 255,
+  ]
+  static let cell = CGSize(width: 70, height: 74)
+  static let top: CGFloat = 40
+
+  static var grounds: [Color] {
+    greys.map { Color(.sRGB, red: $0 / 255, green: $0 / 255, blue: $0 / 255) }
+      + [(1.0, 1.0), (1.0, 0.55), (0.5, 1.0)].flatMap { s, v in
+        (0..<10).map { Color(hue: Double($0) / 10, saturation: s, brightness: v) }
+      }
+  }
+
+  var body: some View {
+    GeometryReader { _ in scene }
+      .background(.black)
+      .clipped()
+      .ignoresSafeArea()
+      .environment(\.colorScheme, .dark)
+  }
+
+  var scene: some View {
+    ZStack(alignment: .topLeading) {
+      ForEach(Array(Self.grounds.enumerated()), id: \.offset) { i, ground in
+        ground
+          .frame(width: Self.cell.width, height: Self.cell.height)
+          .overlay {
+            Button {} label: { Color.clear.frame(width: 40, height: 40) }
+              .buttonStyle(.glass)
+              .buttonBorderShape(.circle)
+          }
+          .at(CGFloat(i % 6) * Self.cell.width, Self.top + CGFloat(i / 6) * Self.cell.height)
+      }
+    }
+  }
+}

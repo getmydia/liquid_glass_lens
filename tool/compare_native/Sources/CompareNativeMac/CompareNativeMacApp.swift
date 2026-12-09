@@ -23,8 +23,10 @@ func loadBackdrop() -> NSImage {
 
 let arguments = ProcessInfo.processInfo.arguments
 
-/// `-backdrops` draws [BackdropsScene] instead of the kit.
+/// `-backdrops` draws [BackdropsScene] and `-calibration`
+/// [CalibrationScene] instead of the kit.
 let backdropsScene = arguments.contains("-backdrops")
+let calibrationScene = arguments.contains("-calibration")
 
 /// Where the window number goes, from `-windowIdFile <path>`.
 let windowIdFile: String? = arguments.firstIndex(of: "-windowIdFile")
@@ -49,7 +51,9 @@ struct CompareNativeMacApp: App {
   var body: some Scene {
     WindowGroup {
       Group {
-        if backdropsScene {
+        if calibrationScene {
+          CalibrationScene()
+        } else if backdropsScene {
           BackdropsScene(backdrop: Image(nsImage: loadBackdrop()))
         } else {
           KitScene(backdrop: Image(nsImage: loadBackdrop()))

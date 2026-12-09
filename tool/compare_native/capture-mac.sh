@@ -8,8 +8,10 @@
 #   tool/compare_native/capture-mac.sh             build, then capture both
 #   tool/compare_native/capture-mac.sh --no-build  reuse the last build
 #
-# Writes captures/mac-kit.png and captures/mac-backdrops.png at the display's
-# scale (2x on a Retina screen), the window only, without its shadow. The
+# Writes captures/mac-kit.png, captures/mac-backdrops.png and
+# captures/mac-calibration.png at the display's scale (2x on a Retina
+# screen), the window only, without its shadow, converted from the display's
+# profile to sRGB so their colours compare with the lab's. The
 # first run asks for Screen Recording permission for the terminal (or the
 # agent) running it: grant it, then run again.
 set -euo pipefail
@@ -31,11 +33,11 @@ if [ "${1:-}" != --no-build ]; then
 fi
 
 mkdir -p captures
-for scene in kit backdrops; do
+for scene in kit backdrops calibration; do
   idfile="$(mktemp)"
   rm -f "$idfile"
   args=(-windowIdFile "$idfile")
-  [ "$scene" = backdrops ] && args+=(-backdrops)
+  [ "$scene" = kit ] || args+=("-$scene")
   pkill -x CompareNativeMac 2>/dev/null || true
   open -n "$app" --args "${args[@]}"
   for _ in $(seq 1 20); do
@@ -49,6 +51,8 @@ for scene in kit backdrops; do
   out="captures/mac-$scene.png"
   # -o: no window shadow; -x: no sound; -l: that window only.
   screencapture -o -x -l "$(cat "$idfile")" "$out"
+  # screencapture tags the PNG with the display's profile; match to sRGB.
+  sips --matchTo "/System/Library/ColorSync/Profiles/sRGB Profile.icc" "$out" >/dev/null
   pkill -x CompareNativeMac 2>/dev/null || true
   rm -f "$idfile"
   echo "capture: wrote $out ($(sips -g pixelWidth "$out" | awk '/pixelWidth/ { print $2 }') px wide)"
