@@ -27,4 +27,18 @@ void main() {
       expect(u.toFloats(const Size(100, 40)).length, total - 2);
     },
   );
+
+  test('the shader fits in Metal\'s buffer argument table', () {
+    // impellerc's Metal output binds every non-sampler uniform to its own
+    // `[[buffer(n)]]`, and Metal allows 31 per function (indices 0 to 30).
+    // Past that the pipeline never builds on iOS or macOS: the glass draws
+    // nothing and every frame retries it. Vulkan and GLES pack the uniforms
+    // into one block, so only an Apple device shows it. 0.2.0 declared 33.
+    final src = File('shaders/liquid_glass.frag').readAsStringSync();
+    final buffers = RegExp(
+      r'^uniform\s+(?!sampler)\w+\s+\w+\s*;',
+      multiLine: true,
+    ).allMatches(src).length;
+    expect(buffers, lessThanOrEqualTo(31));
+  });
 }

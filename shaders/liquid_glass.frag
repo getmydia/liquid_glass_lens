@@ -26,39 +26,52 @@
 
 precision highp float;
 
-uniform vec2 uSize;        // input texture size, physical px (engine)
-uniform vec2 uSurface;     // surface size, physical px
-uniform float uRadius;     // corner radius, physical px
-uniform float uEdge;       // edge band width, physical px
-uniform float uRefraction; // displacement at the rim, physical px
-uniform float uDispersion; // red/blue spread, fraction of uRefraction
-uniform float uSaturation;
-uniform float uBrightness;
-uniform float uSpecular;
-uniform float uRimWidth;   // physical px
-uniform vec2 uLight;       // light position, 0..1 of the surface
-uniform vec4 uTint;        // straight rgba
-uniform float uInnerGlow;   // light across the edge band on top and bottom
-uniform float uAdaptiveMax; // tint alpha over a bright backdrop
-uniform float uLumaLow;     // backdrop luma where adaptation starts
-uniform float uLumaHigh;    // backdrop luma where it reaches uAdaptiveMax
-uniform float uGlow;        // press glow strength
-uniform float uGlowRadius;  // press glow radius, fraction of the short side
-uniform float uAdaptRadius; // physical px
-uniform float uHairline;    // rim light on every edge, fraction of uSpecular
-uniform float uBottomLight; // bottom highlight relative to the top
-uniform float uSideLight;   // rim light on the left and right, relative to top
-uniform float uVolumeSide;  // interior lift toward the left and right
-uniform float uVolumeEnds;  // interior darkening toward the top and bottom
-uniform float uLumaTarget;  // luminance the backdrop is pulled toward
-uniform float uLumaMix;     // how far (0 keeps the backdrop's luminance)
-uniform float uLumaPull;    // share of uLumaMix that also pulls bright down
-uniform float uRimFalloff;  // 0 squared smoothstep, 1 Gaussian
-uniform float uSideShade;   // dark hairline on the left and right edges
-uniform float uFrostTarget; // luma the frost pulls toward
-uniform float uFrostMix;    // how far (0 is no frost)
-uniform float uFrostChroma; // chroma kept by the frost
-uniform float uGlowWidth;   // inner glow e-fold, physical px (0: the edge band)
+// Packed four floats to a vec4, in the order toFloats writes them: Metal
+// gives every uniform its own buffer slot and allows 31, and one float per
+// uniform overran that in 0.2.0, so the pipeline never built on Apple
+// devices. The names below read the packed values back.
+uniform vec2 uSize;  // input texture size, physical px (engine)
+uniform vec4 uGeom;  // surface size (xy), corner radius, edge band width
+uniform vec4 uOptic; // refraction, dispersion, saturation, brightness
+uniform vec4 uRim;   // specular, rim width, light position (zw)
+uniform vec4 uTint;  // straight rgba
+uniform vec4 uAdapt; // inner glow, adaptive max, luma low, luma high
+uniform vec4 uPress; // press glow, glow radius, adapt radius, hairline
+uniform vec4 uShade; // bottom light, side light, volume side, volume ends
+uniform vec4 uWash;  // luma target, luma mix, luma pull, rim falloff
+uniform vec4 uFrost; // side shade, frost target, frost mix, frost chroma
+uniform float uGlowWidth; // inner glow e-fold, physical px (0: the edge band)
+
+#define uSurface uGeom.xy     // surface size, physical px
+#define uRadius uGeom.z       // corner radius, physical px
+#define uEdge uGeom.w         // edge band width, physical px
+#define uRefraction uOptic.x  // displacement at the rim, physical px
+#define uDispersion uOptic.y  // red/blue spread, fraction of uRefraction
+#define uSaturation uOptic.z
+#define uBrightness uOptic.w
+#define uSpecular uRim.x
+#define uRimWidth uRim.y      // physical px
+#define uLight uRim.zw        // light position, 0..1 of the surface
+#define uInnerGlow uAdapt.x   // light across the edge band on top and bottom
+#define uAdaptiveMax uAdapt.y // tint alpha over a bright backdrop
+#define uLumaLow uAdapt.z     // backdrop luma where adaptation starts
+#define uLumaHigh uAdapt.w    // backdrop luma where it reaches uAdaptiveMax
+#define uGlow uPress.x        // press glow strength
+#define uGlowRadius uPress.y  // press glow radius, fraction of the short side
+#define uAdaptRadius uPress.z // physical px
+#define uHairline uPress.w    // rim light on every edge, fraction of uSpecular
+#define uBottomLight uShade.x // bottom highlight relative to the top
+#define uSideLight uShade.y   // rim light on the left and right, relative to top
+#define uVolumeSide uShade.z  // interior lift toward the left and right
+#define uVolumeEnds uShade.w  // interior darkening toward the top and bottom
+#define uLumaTarget uWash.x   // luminance the backdrop is pulled toward
+#define uLumaMix uWash.y      // how far (0 keeps the backdrop's luminance)
+#define uLumaPull uWash.z     // share of uLumaMix that also pulls bright down
+#define uRimFalloff uWash.w   // 0 squared smoothstep, 1 Gaussian
+#define uSideShade uFrost.x   // dark hairline on the left and right edges
+#define uFrostTarget uFrost.y // luma the frost pulls toward
+#define uFrostMix uFrost.z    // how far (0 is no frost)
+#define uFrostChroma uFrost.w // chroma kept by the frost
 
 uniform sampler2D uTexture;
 
