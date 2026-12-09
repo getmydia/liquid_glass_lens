@@ -14,14 +14,15 @@ func loadBackdrop() -> UIImage {
   return image
 }
 
-/// `-backdrops`, `-calibration` or `-lens` on the launch arguments draws
+/// `-backdrops`, `-calibration`, `-lens` or `-blur` on the launch arguments draws
 /// that scene instead of the kit.
 let arguments = ProcessInfo.processInfo.arguments
 let backdropsScene = arguments.contains("-backdrops")
 let calibrationScene = arguments.contains("-calibration")
 let lensScene = arguments.contains("-lens")
+let blurScene = arguments.contains("-blur")
 let sceneName =
-  lensScene ? "lens" : calibrationScene ? "calibration" : backdropsScene ? "backdrops" : "kit"
+  blurScene ? "blur" : lensScene ? "lens" : calibrationScene ? "calibration" : backdropsScene ? "backdrops" : "kit"
 
 /// Where the snapshot goes; capture.sh copies it off the device.
 let snapshotURL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -56,7 +57,9 @@ struct CompareNativeApp: App {
   var body: some Scene {
     WindowGroup {
       Group {
-        if lensScene {
+        if blurScene {
+          BlurScene()
+        } else if lensScene {
           LensScene()
         } else if calibrationScene {
           CalibrationScene()

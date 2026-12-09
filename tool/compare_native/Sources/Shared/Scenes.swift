@@ -258,31 +258,46 @@ struct CalibrationScene: View {
   }
 }
 
-/// Glass over stripes, to measure where the glass samples its backdrop.
-/// Edges keep their positions through any monotone change of brightness,
-/// so the frost and the glass's adaptation to its surroundings cannot bias
-/// them: each edge seen under the glass is a backdrop position, and edges
-/// keep their order, so they are matched by counting out from the centre.
+/// Glass over stripes, to measure where the glass samples its backdrop and
+/// how much of it stays sharp. Native control glass keeps the backdrop's
+/// edges sharp at reduced contrast over a wide average, so edge positions
+/// (immune to any brightness change) give the displacement field.
 ///
-/// Three columns of 140 by 110 points from y 40, each with a control
-/// centred in it:
-///   row 0  circle button, 40-point label
-///   row 1  circle button, 64-point label
-///   row 2  capsule button, 96 by 40 label
-/// Column 0 has vertical bands (edges along x), column 1 horizontal bands
-/// (edges along y), both [LensScene.band] points wide, grey 30 and 225,
-/// with an edge through the cell's centre; column 2 is flat grey 128, for
-/// the edge light alone.
+/// Three columns of 140 by 110 points from y 40, eight rows; each cell is
+/// one [LensScene.Cell]: a control (shape 0: circle with a 40-point label,
+/// 1: circle with a 64-point label, 2: capsule with a 96 by 40 label) over
+/// bands `band` points wide of greys `low` and `high`, vertical (edges along
+/// x) or horizontal, with an edge `phase` points past the cell's centre, or
+/// over flat grey 128 when `band` is 0. Four phases a point apart sample the
+/// displacement every point.
 ///
 /// tool/lab's `lens` scene draws the same grid with the kit.
 struct LensScene: View {
-  static let cell = CGSize(width: 140, height: 110)
-  static let top: CGFloat = 40
-  static let band: CGFloat = 4
-  static let low = Color(.sRGB, white: 30.0 / 255)
-  static let high = Color(.sRGB, white: 225.0 / 255)
+  struct Cell {
+    var shape: Int
+    var vertical = true
+    var band: CGFloat = 4
+    var phase: CGFloat = 0
+    var low = 30.0
+    var high = 225.0
+  }
 
-  /// The label each row's button wraps, and its shape.
+  static let cells: [Cell] = [
+    Cell(shape: 0), Cell(shape: 0, phase: 1), Cell(shape: 0, phase: 2),
+    Cell(shape: 0, phase: 3), Cell(shape: 1), Cell(shape: 1, phase: 1),
+    Cell(shape: 1, phase: 2), Cell(shape: 1, phase: 3), Cell(shape: 2),
+    Cell(shape: 2, phase: 1), Cell(shape: 2, phase: 2), Cell(shape: 2, phase: 3),
+    Cell(shape: 2, vertical: false), Cell(shape: 2, vertical: false, phase: 1),
+    Cell(shape: 2, vertical: false, phase: 2),
+    Cell(shape: 2, vertical: false, phase: 3),
+    Cell(shape: 0, low: 80, high: 175), Cell(shape: 0, band: 8),
+    Cell(shape: 0, band: 0), Cell(shape: 1, band: 0), Cell(shape: 2, band: 0),
+    Cell(shape: 0, band: 2), Cell(shape: 1, low: 80, high: 175), Cell(shape: 2, band: 8),
+  ]
+  static let cellSize = CGSize(width: 140, height: 110)
+  static let top: CGFloat = 40
+
+  /// The label each shape's button wraps, and whether it is a circle.
   static let labels: [(CGSize, Bool)] = [
     (CGSize(width: 40, height: 40), true),
     (CGSize(width: 64, height: 64), true),
@@ -297,40 +312,43 @@ struct LensScene: View {
       .environment(\.colorScheme, .dark)
   }
 
-  /// Bands across the cell; band k covers [centre + k * band, + band) and
-  /// is light for even k.
+  /// Bands across the cell; band k covers [centre + phase + k * band,
+  /// + band) and is light for even k.
   struct Stripes: View {
-    let vertical: Bool
+    let cell: Cell
     var body: some View {
       Canvas { context, size in
-        let length = vertical ? size.width : size.height
-        let mid = length / 2
-        let n = Int((mid / LensScene.band).rounded(.up))
+        let length = cell.vertical ? size.width : size.height
+        let start = length / 2 + cell.phase
+        let n = Int((length / cell.band).rounded(.up)) + 2
+        let low = Color(.sRGB, white: cell.low / 255)
+        let high = Color(.sRGB, white: cell.high / 255)
         for k in -n..<n {
-          let a = mid + CGFloat(k) * LensScene.band
-          let rect = vertical
-            ? CGRect(x: a, y: 0, width: LensScene.band, height: size.height)
-            : CGRect(x: 0, y: a, width: size.width, height: LensScene.band)
-          context.fill(Path(rect), with: .color(k % 2 == 0 ? LensScene.high : LensScene.low))
+          let a = start + CGFloat(k) * cell.band
+          let rect = cell.vertical
+            ? CGRect(x: a, y: 0, width: cell.band, height: size.height)
+            : CGRect(x: 0, y: a, width: size.width, height: cell.band)
+          context.fill(Path(rect), with: .color(k % 2 == 0 ? high : low))
         }
       }
     }
   }
 
-  @ViewBuilder func ground(column: Int) -> some View {
-    switch column {
-    case 0: Stripes(vertical: true)
-    case 1: Stripes(vertical: false)
-    default: Color(.sRGB, white: 128.0 / 255)
+  @ViewBuilder func ground(_ cell: Cell) -> some View {
+    if cell.band > 0 {
+      Stripes(cell: cell)
+    } else {
+      Color(.sRGB, white: 128.0 / 255)
     }
   }
 
   var scene: some View {
     ZStack(alignment: .topLeading) {
-      ForEach(0..<9, id: \.self) { i in
-        let (label, circle) = Self.labels[i / 3]
-        ground(column: i % 3)
-          .frame(width: Self.cell.width, height: Self.cell.height)
+      ForEach(Array(Self.cells.enumerated()), id: \.offset) { i, cell in
+        let (label, circle) = Self.labels[cell.shape]
+        ground(cell)
+          .frame(width: Self.cellSize.width, height: Self.cellSize.height)
+          .clipped()
           .overlay {
             if circle {
               Button {} label: { Color.clear.frame(width: label.width, height: label.height) }
@@ -342,7 +360,45 @@ struct LensScene: View {
                 .buttonBorderShape(.capsule)
             }
           }
-          .at(CGFloat(i % 3) * Self.cell.width, Self.top + CGFloat(i / 3) * Self.cell.height)
+          .at(CGFloat(i % 3) * Self.cellSize.width, Self.top + CGFloat(i / 3) * Self.cellSize.height)
+      }
+    }
+  }
+}
+
+/// The glass's wide average: the screen is grey 30 left of x 215 and grey
+/// 225 right of it, top to bottom, and a circle glass button (40-point
+/// label) sits at a different distance from that step in each row, so its
+/// body traces the profile of the average across the step. Eight rows 110
+/// points apart from y 40; [BlurScene.distances] are the circle centre's
+/// distance from the step, positive on the dark side.
+///
+/// tool/lab's `blur` scene draws the same with the kit.
+struct BlurScene: View {
+  static let step: CGFloat = 215
+  static let distances: [CGFloat] = [188, 120, 80, 56, 40, 32, -40, -120]
+  static let rowHeight: CGFloat = 110
+  static let top: CGFloat = 40
+
+  var body: some View {
+    GeometryReader { _ in scene }
+      .background(.black)
+      .clipped()
+      .ignoresSafeArea()
+      .environment(\.colorScheme, .dark)
+  }
+
+  var scene: some View {
+    ZStack(alignment: .topLeading) {
+      HStack(spacing: 0) {
+        Color(.sRGB, white: 30.0 / 255).frame(width: Self.step)
+        Color(.sRGB, white: 225.0 / 255)
+      }
+      ForEach(Array(Self.distances.enumerated()), id: \.offset) { i, d in
+        Button {} label: { Color.clear.frame(width: 40, height: 40) }
+          .buttonStyle(.glass)
+          .buttonBorderShape(.circle)
+          .position(x: Self.step - d, y: Self.top + (CGFloat(i) + 0.5) * Self.rowHeight)
       }
     }
   }

@@ -8,7 +8,7 @@
 #   DEVELOPMENT_TEAM=<team id> tool/compare_native/capture.sh
 #   tool/compare_native/capture.sh --no-build    reuse the installed app
 #   SCENE=backdrops tool/compare_native/capture.sh   seven backdrops, to backdrops.png
-#   SCENE=calibration or SCENE=lens                   the fit grids (fit/README.md)
+#   SCENE=calibration, lens or blur                  the fit scenes (fit/README.md)
 #
 # DEVICE=<udid or name> picks the iPhone; the default is the first connected
 # physical device devicectl lists. The build signs for the device, so run it
@@ -66,7 +66,8 @@ case "$scene" in
   backdrops) launch_args=(-backdrops) ;;
   calibration) launch_args=(-calibration) ;;
   lens) launch_args=(-lens) ;;
-  *) echo "error: SCENE is kit, backdrops, calibration or lens" >&2; exit 1 ;;
+  blur) launch_args=(-blur) ;;
+  *) echo "error: SCENE is kit, backdrops, calibration, lens or blur" >&2; exit 1 ;;
 esac
 out="$here/captures/$scene.png"
 rm -f "$out"
