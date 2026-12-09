@@ -1,18 +1,20 @@
 # The native reference for the README comparison: Apple's own glass controls
-# (SwiftUI on iOS) over the kit scene's backdrop, captured on an iPhone by
-# capture.sh. Not part of the package. xcodegen turns this into
+# (SwiftUI) over the kit scene's backdrop, captured on an iPhone by capture.sh
+# and on macOS by capture-mac.sh. Not part of the package. xcodegen turns this into
 # CompareNative.xcodeproj (git-ignored); the team comes from DEVELOPMENT_TEAM at
 # build time.
 name: CompareNative
 options:
   deploymentTarget:
     iOS: "26.0"
+    macOS: "26.0"
 targets:
   CompareNative:
     type: application
     platform: iOS
     sources:
-      - path: Sources
+      - path: Sources/CompareNative
+      - path: Sources/Shared
       - path: Resources/kit.png
         buildPhase: resources
     info:
@@ -27,4 +29,24 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.getmydia.liquid-glass-lens.compare-native
         CODE_SIGN_STYLE: Automatic
         TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5"
+  # The same scenes as a macOS app, captured from its window by
+  # capture-mac.sh. Unsigned: it runs only on the Mac that builds it.
+  CompareNativeMac:
+    type: application
+    platform: macOS
+    sources:
+      - path: Sources/CompareNativeMac
+      - path: Sources/Shared
+      - path: Resources/kit.png
+        buildPhase: resources
+    info:
+      path: .build/InfoMac.plist
+      properties:
+        CFBundleDisplayName: CompareNativeMac
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.getmydia.liquid-glass-lens.compare-native-mac
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Manual
         SWIFT_VERSION: "5"

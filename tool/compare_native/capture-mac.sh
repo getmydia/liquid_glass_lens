@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+#
+# Capture the native reference on macOS: SwiftUI's own glass controls in a
+# 430x800-point window (the CompareNativeMac target), one PNG per scene. Runs
+# on a Mac with macOS 26 or later, Xcode 26 and xcodegen; no device and no
+# signing team (the app is ad-hoc signed and runs only here).
+#
+#   tool/compare_native/capture-mac.sh             build, then capture both
+#   tool/compare_native/capture-mac.sh --no-build  reuse the last build
+#
+# Writes captures/mac-kit.png and captures/mac-backdrops.png at the display's
+# scale (2x on a Retina screen), the window only, without its shadow. The
+# first run asks for Screen Recording permission for the terminal (or the
+# agent) running it: grant it, then run again.
+set -euo pipefail
+
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ "$(uname -s)" != Darwin ]; then
+  echo "error: capture-mac.sh runs on macOS only" >&2
+  exit 1
+fi
+cd "$here"
+app=.build/derived/Build/Products/Release/CompareNativeMac.app
+
+if [ "${1:-}" != --no-build ]; then
+  mkdir -p .build
+  xcodegen generate --quiet --spec project.yml
+  xcodebuild -quiet -project CompareNative.xcodeproj \
+    -scheme CompareNativeMac -configuration Release \
+    -destination 'platform=macOS' -derivedDataPath .build/derived build
+fi
+
+mkdir -p captures
+for scene in kit backdrops; do
+  idfile="$(mktemp)"
+  rm -f "$idfile"
+  args=(-windowIdFile "$idfile")
+  [ "$scene" = backdrops ] && args+=(-backdrops)
+  pkill -x CompareNativeMac 2>/dev/null || true
+  open -n "$app" --args "${args[@]}"
+  for _ in $(seq 1 20); do
+    [ -s "$idfile" ] && break
+    sleep 0.5
+  done
+  if [ ! -s "$idfile" ]; then
+    echo "error: CompareNativeMac reported no window for $scene" >&2
+    exit 1
+  fi
+  out="captures/mac-$scene.png"
+  # -o: no window shadow; -x: no sound; -l: that window only.
+  screencapture -o -x -l "$(cat "$idfile")" "$out"
+  pkill -x CompareNativeMac 2>/dev/null || true
+  rm -f "$idfile"
+  echo "capture: wrote $out ($(sips -g pixelWidth "$out" | awk '/pixelWidth/ { print $2 }') px wide)"
+done
