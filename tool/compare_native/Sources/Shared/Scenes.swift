@@ -257,3 +257,90 @@ struct CalibrationScene: View {
     }
   }
 }
+
+/// Glass over linear ramps, to measure where the glass samples its backdrop.
+/// A grey ramp maps backdrop position to a value, so once the frost's
+/// transfer is known (CalibrationScene) each pixel under the glass reads
+/// back the position it sampled: the lens's displacement field.
+///
+/// Three columns of 140 by 110 points from y 40, each with a control
+/// centred in it:
+///   row 0  circle button, 40-point label
+///   row 1  circle button, 64-point label
+///   row 2  capsule button, 96 by 40 label
+/// Column 0 ramps left to right, column 1 top to bottom, both from grey 30
+/// to grey 225 across the control's extent plus [LensScene.margin] on each
+/// side (flat beyond); column 2 is flat grey 128, for the edge light alone.
+///
+/// tool/lab's `lens` scene draws the same grid with the kit.
+struct LensScene: View {
+  static let cell = CGSize(width: 140, height: 110)
+  static let top: CGFloat = 40
+  static let margin: CGFloat = 6
+  static let low = 30.0 / 255
+  static let high = 225.0 / 255
+
+  /// The label each row's button wraps, and its shape.
+  static let labels: [(CGSize, Bool)] = [
+    (CGSize(width: 40, height: 40), true),
+    (CGSize(width: 64, height: 64), true),
+    (CGSize(width: 96, height: 40), false),
+  ]
+
+  var body: some View {
+    GeometryReader { _ in scene }
+      .background(.black)
+      .clipped()
+      .ignoresSafeArea()
+      .environment(\.colorScheme, .dark)
+  }
+
+  /// The ramp's half span in points: half the label plus the button's
+  /// padding is not known here, so the ramp covers the label plus 16 points
+  /// of padding per side and [margin].
+  static func halfSpan(_ label: CGFloat) -> CGFloat { label / 2 + 16 + margin }
+
+  func ground(column: Int, label: CGSize) -> some View {
+    let lo = Color(.sRGB, white: Self.low)
+    let hi = Color(.sRGB, white: Self.high)
+    let w = Self.cell.width, h = Self.cell.height
+    switch column {
+    case 0:
+      let s = Self.halfSpan(label.width)
+      return AnyView(LinearGradient(
+        colors: [lo, hi],
+        startPoint: UnitPoint(x: (w / 2 - s) / w, y: 0.5),
+        endPoint: UnitPoint(x: (w / 2 + s) / w, y: 0.5)))
+    case 1:
+      let s = Self.halfSpan(label.height)
+      return AnyView(LinearGradient(
+        colors: [lo, hi],
+        startPoint: UnitPoint(x: 0.5, y: (h / 2 - s) / h),
+        endPoint: UnitPoint(x: 0.5, y: (h / 2 + s) / h)))
+    default:
+      return AnyView(Color(.sRGB, white: 128.0 / 255))
+    }
+  }
+
+  var scene: some View {
+    ZStack(alignment: .topLeading) {
+      ForEach(0..<9, id: \.self) { i in
+        let (label, circle) = Self.labels[i / 3]
+        ground(column: i % 3, label: label)
+          .frame(width: Self.cell.width, height: Self.cell.height)
+          .overlay {
+            if circle {
+              Button {} label: { Color.clear.frame(width: label.width, height: label.height) }
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
+            } else {
+              Button {} label: { Color.clear.frame(width: label.width, height: label.height) }
+                .buttonStyle(.glass)
+                .buttonBorderShape(.capsule)
+            }
+          }
+          .at(CGFloat(i % 3) * Self.cell.width, Self.top + CGFloat(i / 3) * Self.cell.height)
+      }
+    }
+  }
+}

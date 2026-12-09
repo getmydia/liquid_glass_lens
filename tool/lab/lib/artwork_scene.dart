@@ -192,20 +192,14 @@ class ArtworkScene extends StatelessWidget {
           left: 24,
           width: 44,
           height: 44,
-          child: _control(
-            22,
-            child: Icon(Icons.arrow_back, color: labInk),
-          ),
+          child: _control(22, child: Icon(Icons.arrow_back, color: labInk)),
         ),
         Positioned(
           top: 24,
           right: 24,
           width: 44,
           height: 44,
-          child: _control(
-            22,
-            child: Icon(Icons.cast, color: labInk),
-          ),
+          child: _control(22, child: Icon(Icons.cast, color: labInk)),
         ),
         Positioned(
           top: 300,
@@ -217,10 +211,7 @@ class ArtworkScene extends StatelessWidget {
             child: Center(
               child: Text(
                 'Next Up · S1 E3',
-                style: TextStyle(
-                  color: labInk,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: TextStyle(color: labInk, fontWeight: FontWeight.w600),
               ),
             ),
           ),

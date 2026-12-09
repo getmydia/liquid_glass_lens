@@ -33,7 +33,7 @@ if [ "${1:-}" != --no-build ]; then
 fi
 
 mkdir -p captures
-for scene in kit backdrops calibration; do
+for scene in kit backdrops calibration lens; do
   idfile="$(mktemp)"
   rm -f "$idfile"
   args=(-windowIdFile "$idfile")

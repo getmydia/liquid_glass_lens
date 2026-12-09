@@ -14,13 +14,18 @@ func loadBackdrop() -> UIImage {
   return image
 }
 
-/// `-backdrops` on the launch arguments draws [BackdropsScene] instead of
-/// the kit.
-let backdropsScene = ProcessInfo.processInfo.arguments.contains("-backdrops")
+/// `-backdrops`, `-calibration` or `-lens` on the launch arguments draws
+/// that scene instead of the kit.
+let arguments = ProcessInfo.processInfo.arguments
+let backdropsScene = arguments.contains("-backdrops")
+let calibrationScene = arguments.contains("-calibration")
+let lensScene = arguments.contains("-lens")
+let sceneName =
+  lensScene ? "lens" : calibrationScene ? "calibration" : backdropsScene ? "backdrops" : "kit"
 
 /// Where the snapshot goes; capture.sh copies it off the device.
 let snapshotURL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-  .appendingPathComponent(backdropsScene ? "backdrops.png" : "kit.png")
+  .appendingPathComponent("\(sceneName).png")
 
 /// Snapshots the key window at the screen's scale into Documents/kit.png.
 @MainActor func snapshot() {
@@ -51,7 +56,11 @@ struct CompareNativeApp: App {
   var body: some Scene {
     WindowGroup {
       Group {
-        if backdropsScene {
+        if lensScene {
+          LensScene()
+        } else if calibrationScene {
+          CalibrationScene()
+        } else if backdropsScene {
           BackdropsScene(backdrop: Image(uiImage: loadBackdrop()))
         } else {
           KitScene(backdrop: Image(uiImage: loadBackdrop()))
