@@ -71,7 +71,7 @@ esac
 out="$here/captures/$scene.png"
 rm -f "$out"
 xcrun devicectl device process launch --device "$device" \
-  --terminate-existing "$bundle" "${launch_args[@]}" >/dev/null
+  --terminate-existing "$bundle" -- "${launch_args[@]}" >/dev/null
 # The app writes its snapshot two seconds after launch.
 for _ in 1 2 3 4 5 6 7 8 9 10; do
   sleep 2
