@@ -126,68 +126,88 @@ struct KitScene: View {
   }
 }
 
-/// Glass controls over a flat near-black backdrop, the case the kit scene
-/// lacks: an app's own dark background (#0C0B0A here) behind a detail page's
-/// actions, where nothing behind the glass can bend or tint it and only the
-/// material itself shows. In points:
+/// The same row of glass controls over seven backdrops, one 120-point band
+/// each, so the material can be read across what an app puts behind it: the
+/// kit scene shows bright stripes and text only. Top to bottom:
 ///
-///   (24, 48)    a large glass button with a play icon, and a regular one
-///   (24, 128)   five 56-point circular glass icon buttons, 16 apart
-///   (24, 208)   three glass chips (glassEffect in a capsule)
-///   (24, 272)   the same row of buttons over #1C1B1A, a lifted surface
+///   #0C0B0A          an app's own dark background (Mydia's detail page)
+///   #1C1B1A          a lifted dark surface
+///   #5A5A5A          mid grey
+///   #F2F2F2          near white
+///   hue gradient     saturated colour, red through blue
+///   dark to light    a vertical ramp, as over a poster's fade
+///   kit backdrop     the kit scene's stripes and text
 ///
-/// SwiftUI's own controls at their defaults; the chips are text in a
+/// Each band's row, from (24, 34) in the band: a large glass button with a
+/// play icon, two 56-point circular glass icon buttons and a glass chip.
+/// SwiftUI's own controls at their defaults; the chip is text in a
 /// `glassEffect(in:)` capsule, as in [KitScene].
-struct DarkScene: View {
-  static let ground = Color(red: 12 / 255, green: 11 / 255, blue: 10 / 255)
-  static let lifted = Color(red: 28 / 255, green: 27 / 255, blue: 26 / 255)
+struct BackdropsScene: View {
+  let backdrop: UIImage
+  static let band: CGFloat = 120
 
   var body: some View {
     GeometryReader { _ in scene }
-      .background(Self.ground)
+      .background(.black)
+      .clipped()
       .ignoresSafeArea()
       .environment(\.colorScheme, .dark)
       .statusBarHidden()
       .persistentSystemOverlays(.hidden)
   }
 
-  func iconRow() -> some View {
-    HStack(spacing: 16) {
-      ForEach(["checkmark.circle", "heart", "arrow.down", "play.rectangle", "info.circle"], id: \.self) {
-        name in
+  static func grey(_ v: Double) -> Color {
+    Color(red: v / 255, green: v / 255, blue: v / 255)
+  }
+
+  var row: some View {
+    HStack(spacing: 12) {
+      Button {} label: { Label("Resume", systemImage: "play.fill") }
+        .buttonStyle(.glass)
+        .controlSize(.large)
+      ForEach(["heart", "info.circle"], id: \.self) { name in
         Button {} label: {
           Image(systemName: name).font(.system(size: 22)).frame(width: 40, height: 40)
         }
         .buttonStyle(.glass)
         .buttonBorderShape(.circle)
       }
+      Text("1080p")
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .glassEffect(in: .capsule)
     }
+  }
+
+  func band(_ i: Int, @ViewBuilder _ ground: () -> some View) -> some View {
+    ground()
+      .frame(width: 430, height: Self.band)
+      .clipped()
+      .overlay(alignment: .topLeading) { row.at(24, 34) }
+      .at(0, CGFloat(i) * Self.band)
   }
 
   var scene: some View {
     ZStack(alignment: .topLeading) {
-      HStack(spacing: 12) {
-        Button {} label: { Label("Resume", systemImage: "play.fill") }
-          .buttonStyle(.glass)
-          .controlSize(.large)
-        Button("Next Up") {}
-          .buttonStyle(.glass)
+      band(0) { Color(red: 12 / 255, green: 11 / 255, blue: 10 / 255) }
+      band(1) { Color(red: 28 / 255, green: 27 / 255, blue: 26 / 255) }
+      band(2) { Self.grey(90) }
+      band(3) { Self.grey(242) }
+      band(4) {
+        LinearGradient(
+          colors: [.red, .orange, .yellow, .green, .blue], startPoint: .leading,
+          endPoint: .trailing)
       }
-      .at(24, 48)
-      iconRow().at(24, 128)
-      HStack(spacing: 8) {
-        ForEach(["24m", "1080p", "Drama"], id: \.self) { label in
-          Text(label)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
-            .glassEffect(in: .capsule)
-        }
+      band(5) {
+        LinearGradient(
+          colors: [Self.grey(12), Self.grey(200)], startPoint: .bottom, endPoint: .top)
       }
-      .at(24, 208)
-      Self.lifted
-        .frame(width: 430, height: 120)
-        .overlay(alignment: .topLeading) { iconRow().at(24, 32) }
-        .at(0, 272)
+      band(6) {
+        Image(uiImage: backdrop)
+          .resizable()
+          .frame(width: 640, height: 660)
+          .offset(y: -40)
+      }
     }
   }
 }
@@ -201,12 +221,13 @@ func loadBackdrop() -> UIImage {
   return image
 }
 
-/// `-dark` on the launch arguments draws [DarkScene] instead of the kit.
-let darkScene = ProcessInfo.processInfo.arguments.contains("-dark")
+/// `-backdrops` on the launch arguments draws [BackdropsScene] instead of
+/// the kit.
+let backdropsScene = ProcessInfo.processInfo.arguments.contains("-backdrops")
 
 /// Where the snapshot goes; capture.sh copies it off the device.
 let snapshotURL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-  .appendingPathComponent(darkScene ? "dark.png" : "kit.png")
+  .appendingPathComponent(backdropsScene ? "backdrops.png" : "kit.png")
 
 /// Snapshots the key window at the screen's scale into Documents/kit.png.
 @MainActor func snapshot() {
@@ -237,7 +258,11 @@ struct CompareNativeApp: App {
   var body: some Scene {
     WindowGroup {
       Group {
-        if darkScene { DarkScene() } else { KitScene(backdrop: loadBackdrop()) }
+        if backdropsScene {
+          BackdropsScene(backdrop: loadBackdrop())
+        } else {
+          KitScene(backdrop: loadBackdrop())
+        }
       }
         .task {
           // A snapshot left from an earlier launch must not be copied as
