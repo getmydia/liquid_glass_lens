@@ -258,27 +258,29 @@ struct CalibrationScene: View {
   }
 }
 
-/// Glass over linear ramps, to measure where the glass samples its backdrop.
-/// A grey ramp maps backdrop position to a value, so once the frost's
-/// transfer is known (CalibrationScene) each pixel under the glass reads
-/// back the position it sampled: the lens's displacement field.
+/// Glass over stripes, to measure where the glass samples its backdrop.
+/// Edges keep their positions through any monotone change of brightness,
+/// so the frost and the glass's adaptation to its surroundings cannot bias
+/// them: each edge seen under the glass is a backdrop position, and edges
+/// keep their order, so they are matched by counting out from the centre.
 ///
 /// Three columns of 140 by 110 points from y 40, each with a control
 /// centred in it:
 ///   row 0  circle button, 40-point label
 ///   row 1  circle button, 64-point label
 ///   row 2  capsule button, 96 by 40 label
-/// Column 0 ramps left to right, column 1 top to bottom, both from grey 30
-/// to grey 225 across the control's extent plus [LensScene.margin] on each
-/// side (flat beyond); column 2 is flat grey 128, for the edge light alone.
+/// Column 0 has vertical bands (edges along x), column 1 horizontal bands
+/// (edges along y), both [LensScene.band] points wide, grey 30 and 225,
+/// with an edge through the cell's centre; column 2 is flat grey 128, for
+/// the edge light alone.
 ///
 /// tool/lab's `lens` scene draws the same grid with the kit.
 struct LensScene: View {
   static let cell = CGSize(width: 140, height: 110)
   static let top: CGFloat = 40
-  static let margin: CGFloat = 6
-  static let low = 30.0 / 255
-  static let high = 225.0 / 255
+  static let band: CGFloat = 4
+  static let low = Color(.sRGB, white: 30.0 / 255)
+  static let high = Color(.sRGB, white: 225.0 / 255)
 
   /// The label each row's button wraps, and its shape.
   static let labels: [(CGSize, Bool)] = [
@@ -295,30 +297,31 @@ struct LensScene: View {
       .environment(\.colorScheme, .dark)
   }
 
-  /// The ramp's half span in points: half the label plus the button's
-  /// padding is not known here, so the ramp covers the label plus 16 points
-  /// of padding per side and [margin].
-  static func halfSpan(_ label: CGFloat) -> CGFloat { label / 2 + 16 + margin }
+  /// Bands across the cell; band k covers [centre + k * band, + band) and
+  /// is light for even k.
+  struct Stripes: View {
+    let vertical: Bool
+    var body: some View {
+      Canvas { context, size in
+        let length = vertical ? size.width : size.height
+        let mid = length / 2
+        let n = Int((mid / LensScene.band).rounded(.up))
+        for k in -n..<n {
+          let a = mid + CGFloat(k) * LensScene.band
+          let rect = vertical
+            ? CGRect(x: a, y: 0, width: LensScene.band, height: size.height)
+            : CGRect(x: 0, y: a, width: size.width, height: LensScene.band)
+          context.fill(Path(rect), with: .color(k % 2 == 0 ? LensScene.high : LensScene.low))
+        }
+      }
+    }
+  }
 
-  func ground(column: Int, label: CGSize) -> some View {
-    let lo = Color(.sRGB, white: Self.low)
-    let hi = Color(.sRGB, white: Self.high)
-    let w = Self.cell.width, h = Self.cell.height
+  @ViewBuilder func ground(column: Int) -> some View {
     switch column {
-    case 0:
-      let s = Self.halfSpan(label.width)
-      return AnyView(LinearGradient(
-        colors: [lo, hi],
-        startPoint: UnitPoint(x: (w / 2 - s) / w, y: 0.5),
-        endPoint: UnitPoint(x: (w / 2 + s) / w, y: 0.5)))
-    case 1:
-      let s = Self.halfSpan(label.height)
-      return AnyView(LinearGradient(
-        colors: [lo, hi],
-        startPoint: UnitPoint(x: 0.5, y: (h / 2 - s) / h),
-        endPoint: UnitPoint(x: 0.5, y: (h / 2 + s) / h)))
-    default:
-      return AnyView(Color(.sRGB, white: 128.0 / 255))
+    case 0: Stripes(vertical: true)
+    case 1: Stripes(vertical: false)
+    default: Color(.sRGB, white: 128.0 / 255)
     }
   }
 
@@ -326,7 +329,7 @@ struct LensScene: View {
     ZStack(alignment: .topLeading) {
       ForEach(0..<9, id: \.self) { i in
         let (label, circle) = Self.labels[i / 3]
-        ground(column: i % 3, label: label)
+        ground(column: i % 3)
           .frame(width: Self.cell.width, height: Self.cell.height)
           .overlay {
             if circle {
