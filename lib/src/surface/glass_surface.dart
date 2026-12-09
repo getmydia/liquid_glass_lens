@@ -1,4 +1,7 @@
+import 'dart:math' as math;
 import 'dart:ui';
+
+import 'package:flutter/foundation.dart' show listEquals;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -269,6 +272,7 @@ class GlassSurface extends StatelessWidget {
               ? _scrollEdge(context, base, access)
               : _liquid(context, base, liquidOpacity, access),
           cast,
+          outsideOnly: shadows.isEmpty && !liquidProfile.shadowUnderGlass,
         );
       }
     }
@@ -444,8 +448,18 @@ class GlassSurface extends StatelessWidget {
     );
   }
 
-  Widget _withShadow(Widget surface, List<BoxShadow> shadows) {
+  Widget _withShadow(
+    Widget surface,
+    List<BoxShadow> shadows, {
+    bool outsideOnly = false,
+  }) {
     if (shadows.isEmpty) return surface;
+    if (outsideOnly) {
+      return CustomPaint(
+        painter: _OutsideShadowPainter(borderRadius, shadows),
+        child: surface,
+      );
+    }
     return DecoratedBox(
       decoration: BoxDecoration(borderRadius: borderRadius, boxShadow: shadows),
       child: surface,
@@ -484,4 +498,45 @@ class GlassSurface extends StatelessWidget {
       child: child,
     );
   }
+}
+
+/// [shadows] painted as a [BoxDecoration] would, with the surface's shape
+/// clipped out, so the glass on top does not sample its own shadow.
+class _OutsideShadowPainter extends CustomPainter {
+  const _OutsideShadowPainter(this.borderRadius, this.shadows);
+
+  final BorderRadius borderRadius;
+  final List<BoxShadow> shadows;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final shape = borderRadius.toRRect(Offset.zero & size);
+    var reach = 0.0;
+    for (final s in shadows) {
+      reach = math.max(
+        reach,
+        s.blurRadius * 2 + s.spreadRadius.abs() + s.offset.distance,
+      );
+    }
+    canvas
+      ..save()
+      ..clipPath(
+        Path.combine(
+          PathOperation.difference,
+          Path()..addRect((Offset.zero & size).inflate(reach + 1)),
+          Path()..addRRect(shape),
+        ),
+      );
+    for (final s in shadows) {
+      canvas.drawRRect(
+        shape.shift(s.offset).inflate(s.spreadRadius),
+        s.toPaint(),
+      );
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_OutsideShadowPainter old) =>
+      old.borderRadius != borderRadius || !listEquals(old.shadows, shadows);
 }

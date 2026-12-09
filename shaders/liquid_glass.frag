@@ -40,7 +40,10 @@ uniform vec4 uPress; // press glow, glow radius, adapt radius, hairline
 uniform vec4 uShade; // bottom light, side light, volume side, volume ends
 uniform vec4 uWash;  // luma target, luma mix, luma pull, rim falloff
 uniform vec4 uFrost; // side shade, frost target, frost mix, frost chroma
-uniform float uGlowWidth; // inner glow e-fold, physical px (0: the edge band)
+uniform vec4 uLight2; // inner glow e-fold (px, 0: the edge band), rim exponent,
+                      // light dim top, light dim bottom
+uniform vec4 uBody;   // frost curve, frost chroma over light, dome, bottom shade
+uniform float uBottomShadeWidth; // bottom shade e-fold, physical px
 
 #define uSurface uGeom.xy     // surface size, physical px
 #define uRadius uGeom.z       // corner radius, physical px
@@ -71,7 +74,15 @@ uniform float uGlowWidth; // inner glow e-fold, physical px (0: the edge band)
 #define uSideShade uFrost.x   // dark hairline on the left and right edges
 #define uFrostTarget uFrost.y // luma the frost pulls toward
 #define uFrostMix uFrost.z    // how far (0 is no frost)
-#define uFrostChroma uFrost.w // chroma kept by the frost
+#define uFrostChroma uFrost.w // chroma kept by the frost over black
+#define uGlowWidth uLight2.x  // inner glow e-fold, physical px (0: the edge band)
+#define uRimExponent uLight2.y // top and bottom light: (-n.y) to this power
+#define uDimTop uLight2.z     // top light lost over light content, per unit luma
+#define uDimBottom uLight2.w  // bottom light lost over light content
+#define uFrostCurve uBody.x   // bow of the frost's luminance curve
+#define uFrostChromaLight uBody.y // chroma kept by the frost over white
+#define uDome uBody.z         // darkening toward the rim, times luma
+#define uBottomShade uBody.w  // dark band inside the bottom edge, times luma
 
 uniform sampler2D uTexture;
 
@@ -145,9 +156,13 @@ void main() {
   // Frost (the lens): iOS control glass compresses the backdrop's luminance
   // toward a light grey and keeps most of its chroma, a milky layer rather
   // than a blur. Two-way: dark content lifts, bright content dims.
+  // Measured on macOS glass over 54 flat grounds: the luminance curve bows
+  // up by uFrostCurve (zero at black and white), and the chroma gain falls
+  // from uFrostChroma over black to uFrostChromaLight over white.
   float fl = dot(color, vec3(0.2126, 0.7152, 0.0722));
-  vec3 frosted = vec3(mix(fl, uFrostTarget, uFrostMix)) +
-                 uFrostChroma * (color - vec3(fl));
+  vec3 frosted = vec3(mix(fl, uFrostTarget, uFrostMix) +
+                      uFrostCurve * fl * (1.0 - fl)) +
+                 mix(uFrostChroma, uFrostChromaLight, fl) * (color - vec3(fl));
   color = mix(color, clamp(frosted, 0.0, 1.0), step(1e-4, uFrostMix));
 
   float l = dot(color, vec3(0.2126, 0.7152, 0.0722));
@@ -168,8 +183,13 @@ void main() {
   // and fades inward over 1.5 x uRimWidth with a squared falloff: a soft glow
   // along the top and bottom, as on iOS, not a drawn stroke. uHairline lights
   // every edge.
-  float top = pow(max(-n.y, 0.0), 2.0);
-  float bottom = uBottomLight * pow(max(n.y, 0.0), 2.0);
+  // Over light content the light is weaker: uDimTop and uDimBottom take a
+  // share of it per unit of the body's luma.
+  float bodyLuma = dot(color, vec3(0.2126, 0.7152, 0.0722));
+  float topW = pow(max(-n.y, 0.0), uRimExponent);
+  float bottomW = pow(max(n.y, 0.0), uRimExponent);
+  float top = topW * (1.0 - uDimTop * bodyLuma);
+  float bottom = uBottomLight * bottomW * (1.0 - uDimBottom * bodyLuma);
   float rimStep = 1.0 - smoothstep(0.0, uRimWidth * 1.5, inside);
   rimStep *= rimStep;
   // Gaussian falloff: a thin line at the edge with no inner boundary.
@@ -192,6 +212,14 @@ void main() {
   float sideness = smoothstep(0.4, 1.0, abs(p.x) / max(halfSize.x, 1.0));
   float ends = 1.0 - smoothstep(0.0, max(uEdge, 1.0), halfSize.y - abs(p.y));
   color += vec3(uVolumeSide * sideness);
+  // Dome: over light content the glass darkens toward its rim, by the square
+  // of the distance from the centre line of the short side.
+  float rimward = 1.0 - clamp(inside / max(min(halfSize.x, halfSize.y), 1.0),
+                              0.0, 1.0);
+  color -= vec3(uDome * bodyLuma * rimward * rimward);
+  // A dark band inside the bottom edge over light content.
+  color -= vec3(uBottomShade * bodyLuma * bottomW *
+                exp(-max(inside, 0.0) / max(uBottomShadeWidth, 1e-3)));
   color -= vec3(uVolumeEnds * ends);
 
   vec2 lightPos = (uLight - vec2(0.5)) * uSurface;

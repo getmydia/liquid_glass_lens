@@ -50,9 +50,10 @@ Color _overGrey(Color base, double alpha, double v, double lift) =>
     Color.alphaBlend(base.withValues(alpha: alpha), _grey(v, lift));
 
 /// A grey backdrop of luma [v] under [p]'s frost: the luminance pulled
-/// toward frostTarget by frostMix (a grey has no chroma to keep).
+/// toward frostTarget by frostMix and bowed by frostCurve, as the shader
+/// does (a grey has no chroma to keep).
 Color _frosted(LiquidGlassProfile p, double v) =>
-    _grey(v + p.frostMix * (p.frostTarget - v), 0);
+    _grey(v + p.frostMix * (p.frostTarget - v) + p.frostCurve * v * (1 - v), 0);
 
 /// The brightest backdrop luma kit glass keeps white labels at 4.5:1 over.
 /// Kit glass frosts like iOS rather than darkening, so over a brighter

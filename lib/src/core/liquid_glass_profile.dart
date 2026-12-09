@@ -37,16 +37,27 @@ class LiquidGlassProfile {
     this.frostMix = 0,
     this.frostChroma = 1,
     this.innerGlowWidth = 0,
+    this.frostCurve = 0,
+    this.frostChromaLight,
+    this.rimExponent = 2,
+    this.lightDimTop = 0,
+    this.lightDimBottom = 0,
+    this.dome = 0,
+    this.bottomShade = 0,
+    this.bottomShadeWidth = 1,
+    this.shadowUnderGlass = true,
   });
 
-  /// Small UI in the kit: buttons, chips, badges and pills. Fitted to pixel
-  /// measurements of SwiftUI's glass buttons on an iPhone: a frost (the
-  /// backdrop's luminance pulled toward 0.58 by 0.45, 86% of its chroma
-  /// kept) over a blur under a point, a thin line at the top and bottom with
-  /// a glow that fades inward over a few points, and a dark hairline on the
-  /// sides. No tint: the frost is the fill.
-  /// Tuned against the iPhone capture in `tool/compare_native` (the lab's
-  /// `kit_phone` scene sets the two side by side).
+  /// Small UI in the kit: buttons, chips, badges and pills. Fitted by least
+  /// squares to SwiftUI's `.glass` buttons on macOS 26 over 54 flat grounds
+  /// (`tool/compare_native`'s calibration scene: 24 greys and 30 colours),
+  /// 0.8 of a level rms over 84,000 pixels of the greys. The fill is the
+  /// frost alone: luminance 32 over black, 183 over white, on a curve that
+  /// bows up, and chroma boosted over dark content and kept over light. A
+  /// line of light about half a point wide on the top and bottom with a glow
+  /// that fades over two points, both weaker over light content, a slight
+  /// darkening toward the rim and inside the bottom edge over light content,
+  /// and a tight shadow cast only outside the glass. No tint.
   static const LiquidGlassProfile lens = LiquidGlassProfile(
     blurSigma: 0.75,
     depth: 0.4,
@@ -56,23 +67,37 @@ class LiquidGlassProfile {
     brightness: 0,
     lumaTarget: 0,
     lumaMix: 0,
-    specular: 0.08,
-    rimWidth: 0.6,
+    specular: 0.411,
+    rimWidth: 0.542,
     rimHairline: 0,
     sideLight: 0,
-    bottomLight: 1.1,
-    innerGlow: 0.08,
+    bottomLight: 1.286,
+    innerGlow: 0.0563,
+    innerGlowWidth: 1.832,
     volumeSide: 0,
     volumeEnds: 0,
     interactive: true,
     rimFalloff: 1,
-    sideShade: 0.3,
-    frostTarget: 0.58,
-    frostMix: 0.45,
-    frostChroma: 0.86,
+    rimExponent: 2.754,
+    lightDimTop: 0.152,
+    lightDimBottom: 0.522,
+    dome: 0.0186,
+    bottomShade: 0.0483,
+    bottomShadeWidth: 2.541,
+    sideShade: -0.0501,
+    frostTarget: 0.3056,
+    frostMix: 0.4061,
+    frostCurve: 0.3569,
+    frostChroma: 1.198,
+    frostChromaLight: 0.877,
     shadow: [
-      BoxShadow(color: Color(0x0A000000), blurRadius: 15, offset: Offset(0, 8)),
+      BoxShadow(
+        color: Color.from(alpha: 0.014, red: 0, green: 0, blue: 0),
+        blurRadius: 3.9,
+        offset: Offset(0, 6),
+      ),
     ],
+    shadowUnderGlass: false,
   );
 
   /// Large UI in the kit: dialogs, sheets, popovers, menus, cards and
@@ -246,16 +271,44 @@ class LiquidGlassProfile {
   final double rimFalloff;
 
   /// A dark hairline on the left and right edges, of width [rimWidth], as
-  /// iOS draws the ends of its glass controls (0, the default, draws none).
+  /// iOS draws the ends of its glass controls (0, the default, draws none;
+  /// negative lights them).
   final double sideShade;
 
   /// Frost: the backdrop's luminance is pulled toward [frostTarget] by
-  /// [frostMix] and its chroma scaled by [frostChroma]. A milky layer
-  /// rather than a blur: dark content lifts, bright content dims, and
-  /// colour mostly survives. [frostMix] 0 (the default) skips it.
+  /// [frostMix], bowed up by [frostCurve] (`curve * l * (1 - l)`, zero at
+  /// black and white), and its chroma scaled by [frostChroma] over black,
+  /// moving to [frostChromaLight] over white. A milky layer rather than a
+  /// blur: dark content lifts, bright content dims, and colour mostly
+  /// survives. [frostMix] 0 (the default) skips it.
   final double frostTarget;
   final double frostMix;
   final double frostChroma;
+  final double frostCurve;
+
+  /// Chroma kept by the frost over white; null (the default) is
+  /// [frostChroma] at every luminance.
+  final double? frostChromaLight;
+
+  /// The top and bottom light falls off around the shape as `(-n.y)` to
+  /// this power, n the outward normal (2, the default).
+  final double rimExponent;
+
+  /// Share of the top and of the bottom light (rim and inner glow) lost per
+  /// unit of the body's luma: native glass lights its edges less over light
+  /// content (0, the default, keeps it constant).
+  final double lightDimTop;
+  final double lightDimBottom;
+
+  /// Darkening toward the rim over light content: `dome * luma * d^2`, d
+  /// running from 0 on the short side's centre line to 1 at the rim.
+  final double dome;
+
+  /// A dark band inside the bottom edge over light content, times the
+  /// body's luma, fading inward with an e-fold of [bottomShadeWidth] logical
+  /// pixels.
+  final double bottomShade;
+  final double bottomShadeWidth;
 
   /// The [innerGlow]'s falloff inward: an exponential with this e-fold, in
   /// logical pixels. 0 (the default) fades it cubically across the edge band
@@ -273,4 +326,10 @@ class LiquidGlassProfile {
 
   /// Drop shadow under the surface.
   final List<BoxShadow> shadow;
+
+  /// Whether [shadow] is also painted under the glass, where the glass
+  /// samples it: true (the default) darkens the backdrop it frosts by the
+  /// shadow's alpha. The [lens] was measured without it, so it paints its
+  /// shadow only outside the shape.
+  final bool shadowUnderGlass;
 }

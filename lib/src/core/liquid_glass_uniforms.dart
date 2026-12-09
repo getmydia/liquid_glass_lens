@@ -107,6 +107,14 @@ class LiquidGlassUniforms {
       p.frostMix,
       p.frostChroma,
       p.innerGlowWidth * dpr,
+      p.rimExponent,
+      p.lightDimTop,
+      p.lightDimBottom,
+      p.frostCurve,
+      p.frostChromaLight ?? p.frostChroma,
+      p.dome,
+      p.bottomShade,
+      p.bottomShadeWidth * dpr,
     ];
   }
 

@@ -1,3 +1,27 @@
+## 0.3.0
+
+Control glass (`LiquidGlassProfile.lens`: buttons, chips, badges, pills) is
+fitted by least squares to SwiftUI's glass buttons over 54 flat grounds,
+measured, not tuned by eye (`tool/compare_native/fit`). The lab render
+matches the macOS capture at 0.9 of a level rms over every pixel of the
+24 grey grounds, and a real iPhone capture within 2.4 levels.
+
+- The fill is darker over dark content and lighter over light content than
+  0.2: black maps to 32 (was 67) and white to 183 (was 207), on a curve
+  that bows up (`frostCurve`). Colour is boosted over dark content and kept
+  over light (`frostChromaLight`).
+- A sharper line of light on the top and bottom edges with a shorter glow
+  (`rimExponent`), weaker over light content (`lightDimTop`,
+  `lightDimBottom`), a slight darkening toward the rim (`dome`) and inside
+  the bottom edge (`bottomShade`, `bottomShadeWidth`) over light content,
+  and faintly lit sides instead of a dark hairline.
+- A tighter, lighter shadow cast only outside the glass
+  (`shadowUnderGlass: false`), so the glass no longer frosts its own
+  shadow.
+- New `LiquidGlassProfile` fields default to 0.2's behaviour; the other
+  profiles are unchanged. `LiquidGlassUniforms.toFloats` writes 8 more
+  floats; the shader uses 13 of Metal's 31 buffer slots.
+
 ## 0.2.1
 
 - Liquid Glass renders on iOS and macOS again. 0.2.0's six new uniforms
