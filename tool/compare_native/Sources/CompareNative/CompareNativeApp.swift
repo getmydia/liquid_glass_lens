@@ -126,6 +126,72 @@ struct KitScene: View {
   }
 }
 
+/// Glass controls over a flat near-black backdrop, the case the kit scene
+/// lacks: an app's own dark background (#0C0B0A here) behind a detail page's
+/// actions, where nothing behind the glass can bend or tint it and only the
+/// material itself shows. In points:
+///
+///   (24, 48)    a large glass button with a play icon, and a regular one
+///   (24, 128)   five 56-point circular glass icon buttons, 16 apart
+///   (24, 208)   three glass chips (glassEffect in a capsule)
+///   (24, 272)   the same row of buttons over #1C1B1A, a lifted surface
+///
+/// SwiftUI's own controls at their defaults; the chips are text in a
+/// `glassEffect(in:)` capsule, as in [KitScene].
+struct DarkScene: View {
+  static let ground = Color(red: 12 / 255, green: 11 / 255, blue: 10 / 255)
+  static let lifted = Color(red: 28 / 255, green: 27 / 255, blue: 26 / 255)
+
+  var body: some View {
+    GeometryReader { _ in scene }
+      .background(Self.ground)
+      .ignoresSafeArea()
+      .environment(\.colorScheme, .dark)
+      .statusBarHidden()
+      .persistentSystemOverlays(.hidden)
+  }
+
+  func iconRow() -> some View {
+    HStack(spacing: 16) {
+      ForEach(["checkmark.circle", "heart", "arrow.down", "play.rectangle", "info.circle"], id: \.self) {
+        name in
+        Button {} label: {
+          Image(systemName: name).font(.system(size: 22)).frame(width: 40, height: 40)
+        }
+        .buttonStyle(.glass)
+        .buttonBorderShape(.circle)
+      }
+    }
+  }
+
+  var scene: some View {
+    ZStack(alignment: .topLeading) {
+      HStack(spacing: 12) {
+        Button {} label: { Label("Resume", systemImage: "play.fill") }
+          .buttonStyle(.glass)
+          .controlSize(.large)
+        Button("Next Up") {}
+          .buttonStyle(.glass)
+      }
+      .at(24, 48)
+      iconRow().at(24, 128)
+      HStack(spacing: 8) {
+        ForEach(["24m", "1080p", "Drama"], id: \.self) { label in
+          Text(label)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .glassEffect(in: .capsule)
+        }
+      }
+      .at(24, 208)
+      Self.lifted
+        .frame(width: 430, height: 120)
+        .overlay(alignment: .topLeading) { iconRow().at(24, 32) }
+        .at(0, 272)
+    }
+  }
+}
+
 /// The backdrop from the app bundle, as the 2x image it is.
 func loadBackdrop() -> UIImage {
   guard let url = Bundle.main.url(forResource: "kit", withExtension: "png"),
@@ -135,9 +201,12 @@ func loadBackdrop() -> UIImage {
   return image
 }
 
+/// `-dark` on the launch arguments draws [DarkScene] instead of the kit.
+let darkScene = ProcessInfo.processInfo.arguments.contains("-dark")
+
 /// Where the snapshot goes; capture.sh copies it off the device.
 let snapshotURL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-  .appendingPathComponent("kit.png")
+  .appendingPathComponent(darkScene ? "dark.png" : "kit.png")
 
 /// Snapshots the key window at the screen's scale into Documents/kit.png.
 @MainActor func snapshot() {
@@ -167,7 +236,9 @@ let snapshotURL = FileManager.default.urls(for: .documentDirectory, in: .userDom
 struct CompareNativeApp: App {
   var body: some Scene {
     WindowGroup {
-      KitScene(backdrop: loadBackdrop())
+      Group {
+        if darkScene { DarkScene() } else { KitScene(backdrop: loadBackdrop()) }
+      }
         .task {
           // A snapshot left from an earlier launch must not be copied as
           // this one.

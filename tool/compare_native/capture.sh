@@ -7,6 +7,7 @@
 #
 #   DEVELOPMENT_TEAM=<team id> tool/compare_native/capture.sh
 #   tool/compare_native/capture.sh --no-build    reuse the installed app
+#   SCENE=dark tool/compare_native/capture.sh   the dark scene, to dark.png
 #
 # DEVICE=<udid or name> picks the iPhone; the default is the first connected
 # physical device devicectl lists. The build signs for the device, so run it
@@ -58,16 +59,22 @@ if [ "${1:-}" != --no-build ]; then
 fi
 
 mkdir -p captures
-out="$here/captures/kit.png"
+scene="${SCENE:-kit}"
+case "$scene" in
+  kit) launch_args=() ;;
+  dark) launch_args=(-dark) ;;
+  *) echo "error: SCENE is kit or dark" >&2; exit 1 ;;
+esac
+out="$here/captures/$scene.png"
 rm -f "$out"
 xcrun devicectl device process launch --device "$device" \
-  --terminate-existing "$bundle" >/dev/null
+  --terminate-existing "$bundle" "${launch_args[@]}" >/dev/null
 # The app writes its snapshot two seconds after launch.
 for _ in 1 2 3 4 5 6 7 8 9 10; do
   sleep 2
   xcrun devicectl device copy from --device "$device" \
     --domain-type appDataContainer --domain-identifier "$bundle" \
-    --source Documents/kit.png --destination "$out" >/dev/null 2>&1 && break
+    --source "Documents/$scene.png" --destination "$out" >/dev/null 2>&1 && break
 done
 if [ ! -s "$out" ]; then
   echo "error: no capture; is the iPhone unlocked?" >&2
@@ -75,7 +82,7 @@ if [ ! -s "$out" ]; then
 fi
 width="$(sips -g pixelWidth "$out" | awk '/pixelWidth/ { print $2 }')"
 if [ "$width" -lt 1290 ]; then
-  echo "error: kit.png is $width px wide; screenshots.sh needs 430 points at 3x" >&2
+  echo "error: $scene.png is $width px wide; screenshots.sh needs 430 points at 3x" >&2
   exit 1
 fi
-echo "capture: wrote captures/kit.png ($width px wide) from $device"
+echo "capture: wrote captures/$scene.png ($width px wide) from $device"
