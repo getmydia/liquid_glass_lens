@@ -403,3 +403,77 @@ struct BlurScene: View {
     }
   }
 }
+
+/// System sliders at their resting value 0.5 over four grounds, to measure
+/// the knob at rest and while a finger holds it (the clear, magnifying
+/// lens): a 4-point checkerboard of greys 30 and 225, vertical 2-point
+/// stripes of the same greys, flat grey 128, and black. Each slider is 300
+/// points wide, centred, its track's centre at y = 100 + 140 * row, on a
+/// ground 120 points tall. `onHold(row)` fires when a drag starts on that
+/// row's slider.
+///
+/// tool/lab's `slider` scene draws the same grid with the kit's GlassSlider.
+struct SliderScene: View {
+  var onHold: (Int) -> Void = { _ in }
+  @State private var values: [Double] = [0.5, 0.5, 0.5, 0.5]
+
+  static let rows = 4
+  static let top: CGFloat = 40
+  static let pitch: CGFloat = 140
+  static let groundHeight: CGFloat = 120
+  static let width: CGFloat = 300
+
+  var body: some View {
+    GeometryReader { _ in scene }
+      .background(.black)
+      .clipped()
+      .ignoresSafeArea()
+      .environment(\.colorScheme, .dark)
+  }
+
+  struct Ground: View {
+    let row: Int
+    var body: some View {
+      let low = Color(.sRGB, white: 30.0 / 255)
+      let high = Color(.sRGB, white: 225.0 / 255)
+      switch row {
+      case 0:
+        Canvas { context, size in
+          let n = Int(size.width / 4) + 1, m = Int(size.height / 4) + 1
+          for i in 0..<n {
+            for j in 0..<m {
+              let rect = CGRect(x: CGFloat(i) * 4, y: CGFloat(j) * 4, width: 4, height: 4)
+              context.fill(Path(rect), with: .color((i + j) % 2 == 0 ? high : low))
+            }
+          }
+        }
+      case 1:
+        Canvas { context, size in
+          for i in 0..<(Int(size.width / 2) + 1) {
+            let rect = CGRect(x: CGFloat(i) * 2, y: 0, width: 2, height: size.height)
+            context.fill(Path(rect), with: .color(i % 2 == 0 ? high : low))
+          }
+        }
+      case 2:
+        Color(.sRGB, white: 128.0 / 255)
+      default:
+        Color.black
+      }
+    }
+  }
+
+  var scene: some View {
+    ZStack(alignment: .topLeading) {
+      ForEach(0..<Self.rows, id: \.self) { row in
+        Ground(row: row)
+          .frame(width: 430, height: Self.groundHeight)
+          .at(0, Self.top + CGFloat(row) * Self.pitch)
+        Slider(value: $values[row]) { editing in
+          if editing { onHold(row) }
+        }
+        .frame(width: Self.width, height: Self.groundHeight)
+        .at((430 - Self.width) / 2, Self.top + CGFloat(row) * Self.pitch)
+      }
+    }
+  }
+}

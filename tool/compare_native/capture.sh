@@ -67,7 +67,8 @@ case "$scene" in
   calibration) launch_args=(-calibration) ;;
   lens) launch_args=(-lens) ;;
   blur) launch_args=(-blur) ;;
-  *) echo "error: SCENE is kit, backdrops, calibration, lens or blur" >&2; exit 1 ;;
+  slider) launch_args=(-slider) ;;
+  *) echo "error: SCENE is kit, backdrops, calibration, lens, blur or slider" >&2; exit 1 ;;
 esac
 out="$here/captures/$scene.png"
 rm -f "$out"
@@ -90,3 +91,21 @@ if [ "$width" -lt 1290 ]; then
   exit 1
 fi
 echo "capture: wrote captures/$scene.png ($width px wide) from $device"
+
+# The slider scene also needs a finger: hold each slider's knob still for two
+# seconds, top to bottom, and the app snapshots each hold.
+if [ "$scene" = slider ]; then
+  for row in 0 1 2 3; do
+    held="$here/captures/slider-held-$row.png"
+    rm -f "$held"
+    echo "capture: press and HOLD the knob of slider $((row + 1)) of 4 (from the top) for two seconds"
+    for _ in $(seq 60); do
+      sleep 2
+      xcrun devicectl device copy from --device "$device" \
+        --domain-type appDataContainer --domain-identifier "$bundle" \
+        --source "Documents/slider-held-$row.png" --destination "$held" >/dev/null 2>&1 && break
+    done
+    [ -s "$held" ] || { echo "error: no capture of slider $((row + 1)) held" >&2; exit 1; }
+    echo "capture: wrote captures/slider-held-$row.png"
+  done
+fi

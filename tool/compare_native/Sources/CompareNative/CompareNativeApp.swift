@@ -21,15 +21,16 @@ let backdropsScene = arguments.contains("-backdrops")
 let calibrationScene = arguments.contains("-calibration")
 let lensScene = arguments.contains("-lens")
 let blurScene = arguments.contains("-blur")
+let sliderScene = arguments.contains("-slider")
 let sceneName =
-  blurScene ? "blur" : lensScene ? "lens" : calibrationScene ? "calibration" : backdropsScene ? "backdrops" : "kit"
+  sliderScene ? "slider" : blurScene ? "blur" : lensScene ? "lens" : calibrationScene ? "calibration" : backdropsScene ? "backdrops" : "kit"
 
 /// Where the snapshot goes; capture.sh copies it off the device.
 let snapshotURL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
   .appendingPathComponent("\(sceneName).png")
 
-/// Snapshots the key window at the screen's scale into Documents/kit.png.
-@MainActor func snapshot() {
+/// Snapshots the key window at the screen's scale into Documents/<name>.png.
+@MainActor func snapshot(_ name: String = sceneName) {
   guard
     let window = UIApplication.shared.connectedScenes
       .compactMap({ $0 as? UIWindowScene }).first?.keyWindow
@@ -43,7 +44,7 @@ let snapshotURL = FileManager.default.urls(for: .documentDirectory, in: .userDom
   let image = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
     window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
   }
-  let url = snapshotURL
+  let url = snapshotURL.deletingLastPathComponent().appendingPathComponent("\(name).png")
   do {
     try image.pngData()?.write(to: url, options: .atomic)
     print("CompareNative wrote \(url.path) at scale \(format.scale)")
@@ -57,7 +58,16 @@ struct CompareNativeApp: App {
   var body: some Scene {
     WindowGroup {
       Group {
-        if blurScene {
+        if sliderScene {
+          // One second into a hold, the lens has grown and settled; the
+          // finger must stay on the knob until the snapshot is written.
+          SliderScene { row in
+            Task { @MainActor in
+              try? await Task.sleep(for: .seconds(1))
+              snapshot("slider-held-\(row)")
+            }
+          }
+        } else if blurScene {
           BlurScene()
         } else if lensScene {
           LensScene()
@@ -75,6 +85,11 @@ struct CompareNativeApp: App {
           // A snapshot left from an earlier launch must not be copied as
           // this one.
           try? FileManager.default.removeItem(at: snapshotURL)
+          for row in 0..<SliderScene.rows {
+            try? FileManager.default.removeItem(
+              at: snapshotURL.deletingLastPathComponent()
+                .appendingPathComponent("slider-held-\(row).png"))
+          }
           // Long enough for the glass to settle after launch.
           try? await Task.sleep(for: .seconds(2))
           snapshot()

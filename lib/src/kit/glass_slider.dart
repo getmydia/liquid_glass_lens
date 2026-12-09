@@ -260,7 +260,9 @@ class _Knob extends StatelessWidget {
                     radius: _GlassSliderState._knobRadius,
                     tint: const Color(0x00FFFFFF),
                     profile: LiquidGlassProfile.clear,
-                    child: filled ? const _KnobFill() : null,
+                    // The lens paints only with a child: an empty box keeps
+                    // it while the white fill is gone.
+                    child: filled ? const _KnobFill() : const SizedBox.expand(),
                   ),
           ),
         ),
