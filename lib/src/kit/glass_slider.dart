@@ -33,6 +33,7 @@ class GlassSlider extends StatefulWidget {
     this.activeColor,
     this.inactiveColor,
     @visibleForTesting this.debugThumbShape,
+    @visibleForTesting this.debugHeld = false,
   });
 
   final double value;
@@ -49,6 +50,9 @@ class GlassSlider extends StatefulWidget {
   /// Replaces the hidden thumb on Liquid Glass so a test can record where
   /// Material places its own thumb. Production leaves it null.
   final SliderComponentShape? debugThumbShape;
+
+  /// Draws the knob as if a finger held it, for tool/lab's slider scene.
+  final bool debugHeld;
 
   @override
   State<GlassSlider> createState() => _GlassSliderState();
@@ -193,7 +197,7 @@ class _GlassSliderState extends State<GlassSlider> {
                         child: Opacity(
                           opacity: enabled ? 1.0 : _disabledOpacity,
                           child: AnimatedScale(
-                            scale: enabled && _dragging
+                            scale: enabled && (_dragging || widget.debugHeld)
                                 ? GlassTokens.pressScale
                                 : 1.0,
                             duration: GlassTokens.pressDuration,
@@ -201,7 +205,7 @@ class _GlassSliderState extends State<GlassSlider> {
                             child: _Knob(
                               opaque: opaque,
                               ring: ring,
-                              clear: enabled && _dragging,
+                              clear: enabled && (_dragging || widget.debugHeld),
                             ),
                           ),
                         ),
