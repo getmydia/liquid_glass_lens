@@ -15,12 +15,22 @@ matches the macOS capture at 0.9 of a level rms over every pixel of the
   `lightDimBottom`), a slight darkening toward the rim (`dome`) and inside
   the bottom edge (`bottomShade`, `bottomShadeWidth`) over light content,
   and faintly lit sides instead of a dark hairline.
+- The rim bends the backdrop as an iPhone's does, measured from striped
+  grounds at four phases a point apart: inward by 0.68 of the corner
+  radius at the edge, easing as `(1 - t)^2.55` across 0.543 of it
+  (`depth`, `distortion`, the new `lensExponent`), so the bend grows with
+  the control. 0.2 bent 0.18 of the radius over 0.4 of it.
+- The glass keeps 30.5% of the backdrop's detail, as native glass does: a
+  second backdrop pass blends in the backdrop averaged across the glass
+  (`sharpWeight`, `wideSigma`). Stripes of greys 30 and 225 read 102/138
+  under it; the iPhone reads 101/137, and 0.2 read 59/175.
 - A tighter, lighter shadow cast only outside the glass
   (`shadowUnderGlass: false`), so the glass no longer frosts its own
   shadow.
 - New `LiquidGlassProfile` fields default to 0.2's behaviour; the other
-  profiles are unchanged. `LiquidGlassUniforms.toFloats` writes 8 more
-  floats; the shader uses 13 of Metal's 31 buffer slots.
+  profiles are unchanged and stay single-pass. `LiquidGlassUniforms.toFloats`
+  writes 13 more floats and takes the pass; the shader uses 15 of Metal's
+  31 buffer slots. Control glass costs three backdrop passes instead of two.
 
 ## 0.2.1
 

@@ -45,6 +45,9 @@ class LiquidGlassProfile {
     this.dome = 0,
     this.bottomShade = 0,
     this.bottomShadeWidth = 1,
+    this.lensExponent = 3,
+    this.sharpWeight = 1,
+    this.wideSigma = 0,
     this.shadowUnderGlass = true,
   });
 
@@ -57,11 +60,16 @@ class LiquidGlassProfile {
   /// line of light about half a point wide on the top and bottom with a glow
   /// that fades over two points, both weaker over light content, a slight
   /// darkening toward the rim and inside the bottom edge over light content,
+  /// the rim's bend measured on an iPhone, 30.5% of the backdrop's detail
+  /// kept and the rest averaged across the glass,
   /// and a tight shadow cast only outside the glass. No tint.
   static const LiquidGlassProfile lens = LiquidGlassProfile(
     blurSigma: 0.75,
-    depth: 0.4,
-    distortion: 0.45,
+    depth: 0.543,
+    distortion: 1.252,
+    lensExponent: 2.55,
+    sharpWeight: 0.305,
+    wideSigma: 40,
     dispersion: 0,
     saturation: 1.0,
     brightness: 0,
@@ -309,6 +317,20 @@ class LiquidGlassProfile {
   /// pixels.
   final double bottomShade;
   final double bottomShadeWidth;
+
+  /// How the refraction falls off across the edge band: the bend is
+  /// `(1 - t)^lensExponent` of its full amount, t running from 0 at the rim
+  /// to 1 at the band's inner edge.
+  final double lensExponent;
+
+  /// The share of the bent backdrop's detail the glass keeps. Below 1 the
+  /// rest is the backdrop averaged wide, Gaussian [wideSigma] logical pixels,
+  /// in a second backdrop pass. 1 (the default) is a single pass.
+  final double sharpWeight;
+  final double wideSigma;
+
+  /// Whether [sharpWeight] calls for the second, wide pass.
+  bool get twoPass => sharpWeight < 1 && wideSigma > 0;
 
   /// The [innerGlow]'s falloff inward: an exponential with this e-fold, in
   /// logical pixels. 0 (the default) fades it cubically across the edge band

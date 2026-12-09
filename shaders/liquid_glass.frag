@@ -44,6 +44,8 @@ uniform vec4 uLight2; // inner glow e-fold (px, 0: the edge band), rim exponent,
                       // light dim top, light dim bottom
 uniform vec4 uBody;   // frost curve, frost chroma over light, dome, bottom shade
 uniform float uBottomShadeWidth; // bottom shade e-fold, physical px
+uniform float uLensExponent;     // lens falloff power across the edge band
+uniform vec4 uWide; // pass (0 single, 1 sharp, 2 wide), sharp weight
 
 #define uSurface uGeom.xy     // surface size, physical px
 #define uRadius uGeom.z       // corner radius, physical px
@@ -82,6 +84,8 @@ uniform float uBottomShadeWidth; // bottom shade e-fold, physical px
 #define uFrostCurve uBody.x   // bow of the frost's luminance curve
 #define uFrostChromaLight uBody.y // chroma kept by the frost over white
 #define uDome uBody.z         // darkening toward the rim, times luma
+#define uPass uWide.x
+#define uSharp uWide.y
 #define uBottomShade uBody.w  // dark band inside the bottom edge, times luma
 
 uniform sampler2D uTexture;
@@ -131,14 +135,24 @@ void main() {
   float inside = -sdRoundRect(p, halfSize, r);
   vec2 n = sdNormal(p, halfSize, r);
 
-  // Lens: 1 at the rim, easing cubically to 0 across the edge band, so the
-  // bend stays in the last few points of the edge.
+  // Lens: 1 at the rim, easing to 0 across the edge band as
+  // (1 - t)^uLensExponent, so the bend stays near the edge.
   float t = clamp(inside / max(uEdge, 1.0), 0.0, 1.0);
-  float lens = (1.0 - t) * (1.0 - t) * (1.0 - t);
+  float lens = pow(1.0 - t, uLensExponent);
 
+  // Two-pass glass (uSharp < 1): pass 1 writes the bent, frosted backdrop;
+  // pass 2 reads it blurred wide (the engine's blur, composed before this
+  // shader), keeps uSharp of pass 1 through the blend (alpha 1 - beta), and
+  // adds the lights on top. beta tracks pass 1's surviving share.
+  float beta = 0.0;
+  vec3 color;
+  if (uPass > 1.5) {
+    color = (1.0 - uSharp) * sampleAt(frag);
+    beta = uSharp;
+  } else {
   // n points outward; samples are pulled inward, so they stay in the texture.
   vec2 shift = -n * lens * uRefraction;
-  vec3 color = vec3(
+  color = vec3(
       sampleAt(frag + shift * (1.0 + uDispersion)).r,
       sampleAt(frag + shift).g,
       sampleAt(frag + shift * (1.0 - uDispersion)).b);
@@ -171,12 +185,15 @@ void main() {
                     smoothstep(0.0, 0.05, l));
   float washMix = l < uLumaTarget ? uLumaMix : uLumaMix * uLumaPull;
   color = clamp(mix(color, washed, washMix), 0.0, 1.0);
+  }
+  vec3 sharpPass = color;
   // Adaptive tint: the base alpha over dark content, rising to uAdaptiveMax
   // over bright content so the label keeps its contrast (mirrored by
   // liquidAdaptiveAlpha in Dart).
   float adapt = smoothstep(uLumaLow, uLumaHigh, backdropLuma(frag));
   float tintAlpha = mix(uTint.a, max(uAdaptiveMax, uTint.a), adapt);
   color = mix(color, uTint.rgb, tintAlpha);
+  beta *= 1.0 - tintAlpha;
 
   // Specular rim, lit from above and below: n points outward and y grows
   // downward, so the top edge has n.y < 0. The light is brightest at the edge
@@ -185,7 +202,8 @@ void main() {
   // every edge.
   // Over light content the light is weaker: uDimTop and uDimBottom take a
   // share of it per unit of the body's luma.
-  float bodyLuma = dot(color, vec3(0.2126, 0.7152, 0.0722));
+  float bodyLuma = dot(color, vec3(0.2126, 0.7152, 0.0722)) /
+                   (uPass > 1.5 ? max(1.0 - uSharp, 1e-3) : 1.0);
   float topW = pow(max(-n.y, 0.0), uRimExponent);
   float bottomW = pow(max(n.y, 0.0), uRimExponent);
   float top = topW * (1.0 - uDimTop * bodyLuma);
@@ -229,5 +247,7 @@ void main() {
   float d = length(p - lightPos) / glowR;
   color += vec3(uGlow * exp(-d * d));
 
-  fragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
+  fragColor = uPass > 0.5 && uPass < 1.5
+      ? vec4(sharpPass, 1.0)
+      : vec4(clamp(color, 0.0, 1.0), 1.0 - beta);
 }

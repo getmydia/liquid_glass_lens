@@ -73,6 +73,11 @@ void main() {
       p.dome,
       p.bottomShade,
       p.bottomShadeWidth,
+      p.lensExponent,
+      0, // single pass
+      p.sharpWeight,
+      0,
+      0,
     ]);
   });
 
@@ -87,7 +92,7 @@ void main() {
       glow: 0.3,
     );
     final floats = u.toFloats(const Size(100, 40));
-    expect(floats, hasLength(45));
+    expect(floats, hasLength(50));
     expect(floats.sublist(16, 25), [
       p.innerGlow,
       0.7,
@@ -195,7 +200,7 @@ void main() {
       profile: p,
     );
     final f = u.toFloats(const Size(100, 40));
-    expect(f, hasLength(45));
+    expect(f, hasLength(50));
     expect(p.distortion, greaterThan(0));
     expect(p.interactive, isFalse);
     expect(f[4], greaterThan(0)); // uRefraction
@@ -271,7 +276,24 @@ void main() {
       p.dome,
       p.bottomShade,
       p.bottomShadeWidth * 2,
+      p.lensExponent,
+      0,
+      p.sharpWeight,
+      0,
+      0,
     ]);
+    // Native iPhone glass bends the backdrop 0.68 of the corner radius
+    // inward at the rim, (1 - t)^2.55 across 0.543 of it.
+    expect(p.depth, 0.543);
+    expect(p.distortion * p.depth, closeTo(0.68, 0.005));
+    expect(p.lensExponent, 2.55);
+    // and keeps 0.305 of the bent backdrop's detail: two passes.
+    expect(p.twoPass, isTrue);
+    expect(u.toFloats(const Size(48, 48), pass: 1).sublist(46, 48), [
+      1,
+      p.sharpWeight,
+    ]);
+    expect(u.toFloats(const Size(48, 48), pass: 2).sublist(46, 48), [2, 0]);
     // Native glass maps black to 32 and white to 183 (8-bit sRGB).
     double grey(double v) =>
         v + p.frostMix * (p.frostTarget - v) + p.frostCurve * v * (1 - v);

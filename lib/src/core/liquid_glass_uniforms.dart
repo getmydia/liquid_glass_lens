@@ -65,7 +65,7 @@ class LiquidGlassUniforms {
   static double edgeBandFor(LiquidGlassProfile p, double radius, Size size) =>
       math.min(p.depth * radius, math.min(size.width, size.height) / 2);
 
-  List<double> toFloats(Size size) {
+  List<double> toFloats(Size size, {int pass = 0}) {
     final dpr = devicePixelRatio;
     final p = profile;
     final band = edgeBandFor(p, radius, size);
@@ -115,11 +115,20 @@ class LiquidGlassUniforms {
       p.dome,
       p.bottomShade,
       p.bottomShadeWidth * dpr,
+      p.lensExponent,
+      pass.toDouble(),
+      // The lights pass reads the already-mixed body: it keeps none of it
+      // through the blend.
+      pass == 2 ? 0 : p.sharpWeight,
+      0,
+      0,
     ];
   }
 
-  void applyTo(ui.FragmentShader shader, Size size) {
-    final floats = toFloats(size);
+  /// [pass]: 0 for a single-pass surface, 1 and 2 for the sharp and wide
+  /// passes of a [LiquidGlassProfile.twoPass] one.
+  void applyTo(ui.FragmentShader shader, Size size, {int pass = 0}) {
+    final floats = toFloats(size, pass: pass);
     for (var i = 0; i < floats.length; i++) {
       shader.setFloat(firstIndex + i, floats[i]);
     }
