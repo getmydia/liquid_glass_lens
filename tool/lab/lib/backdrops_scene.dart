@@ -84,17 +84,9 @@ class BackdropsScene extends StatelessWidget {
               onPressed: _noop,
             ),
             const SizedBox(width: 12),
-            GlassIconButton(
-              icon: const Icon(Icons.favorite_border),
-              diameter: 56,
-              onPressed: _noop,
-            ),
+            const _Circle(icon: Icons.favorite_border),
             const SizedBox(width: 12),
-            GlassIconButton(
-              icon: const Icon(Icons.info_outline),
-              diameter: 56,
-              onPressed: _noop,
-            ),
+            const _Circle(icon: Icons.info_outline),
             const SizedBox(width: 12),
             const GlassBadge(
               padding: EdgeInsets.symmetric(horizontal: 14, vertical: 8),
@@ -129,3 +121,20 @@ class BackdropsScene extends StatelessWidget {
 }
 
 void _noop() {}
+
+/// A 56-point circle of control glass with an icon: GlassIconButton caps its
+/// diameter at [GlassTokens.iconButtonSize], under the native scene's 56.
+class _Circle extends StatelessWidget {
+  const _Circle({required this.icon});
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: 56,
+    child: GlassSurface.control(
+      borderRadius: BorderRadius.circular(28),
+      child: Center(child: Icon(icon, color: Colors.white)),
+    ),
+  );
+}

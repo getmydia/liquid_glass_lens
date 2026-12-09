@@ -175,8 +175,10 @@ struct BackdropsScene: View {
   }
 
   func band(_ i: Int, @ViewBuilder _ ground: () -> some View) -> some View {
+    // Top-left aligned, so band 6 crops the backdrop from (0, 40) as the
+    // lab's scene does, not from its centre.
     ground()
-      .frame(width: 430, height: Self.band)
+      .frame(width: 430, height: Self.band, alignment: .topLeading)
       .clipped()
       .overlay(alignment: .topLeading) { row.at(24, 34) }
       .at(0, CGFloat(i) * Self.band)

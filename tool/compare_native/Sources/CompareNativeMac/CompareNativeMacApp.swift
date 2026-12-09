@@ -62,7 +62,8 @@ struct CompareNativeMacApp: App {
           KitScene(backdrop: Image(nsImage: loadBackdrop()))
         }
       }
-      .frame(width: 430, height: 800)
+      // The lens grid runs to y 920.
+      .frame(width: 430, height: lensScene ? 960 : 800)
       .task {
         // Long enough for the glass to settle after launch.
         try? await Task.sleep(for: .seconds(2))
