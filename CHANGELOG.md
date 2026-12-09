@@ -1,3 +1,42 @@
+## 0.3.0
+
+Control glass (`LiquidGlassProfile.lens`: buttons, chips, badges, pills) is
+fitted by least squares to SwiftUI's glass buttons over 54 flat grounds,
+measured, not tuned by eye (`tool/compare_native/fit`). The lab render
+matches the macOS capture at 0.9 of a level rms over every pixel of the
+24 grey grounds, and a real iPhone capture within 2.4 levels.
+
+- The fill is darker over dark content and lighter over light content than
+  0.2: black maps to 32 (was 67) and white to 183 (was 207), on a curve
+  that bows up (`frostCurve`). Colour is boosted over dark content and kept
+  over light (`frostChromaLight`).
+- A sharper line of light on the top and bottom edges with a shorter glow
+  (`rimExponent`), weaker over light content (`lightDimTop`,
+  `lightDimBottom`), a slight darkening toward the rim (`dome`) and inside
+  the bottom edge (`bottomShade`, `bottomShadeWidth`) over light content,
+  and faintly lit sides instead of a dark hairline.
+- The rim bends the backdrop as an iPhone's does, measured from striped
+  grounds at four phases a point apart: inward by 0.68 of the corner
+  radius at the edge, easing as `(1 - t)^2.55` across 0.543 of it
+  (`depth`, `distortion`, the new `lensExponent`), so the bend grows with
+  the control. 0.2 bent 0.18 of the radius over 0.4 of it.
+- The glass keeps 30.5% of the backdrop's detail, as native glass does: a
+  second backdrop pass blends in the backdrop averaged across the glass
+  (`sharpWeight`, `wideSigma`). Stripes of greys 30 and 225 read 102/138
+  under it; the iPhone reads 101/137, and 0.2 read 59/175.
+- A dragged `GlassSlider` knob is a lens again: it drew only its shadow,
+  since the clear knob handed the glass no child to paint. Held, it now
+  grows to 1.5 times its size and magnifies the track 1.4 times, as iOS
+  26's does (`LiquidGlassFilter.zoom`). Those two figures are estimates:
+  the system composites the native held knob, so no in-app capture sees it.
+- A tighter, lighter shadow cast only outside the glass
+  (`shadowUnderGlass: false`), so the glass no longer frosts its own
+  shadow.
+- New `LiquidGlassProfile` fields default to 0.2's behaviour; the other
+  profiles are unchanged and stay single-pass. `LiquidGlassUniforms.toFloats`
+  writes 13 more floats and takes the pass; the shader uses 15 of Metal's
+  31 buffer slots. Control glass costs three backdrop passes instead of two.
+
 ## 0.2.1
 
 - Liquid Glass renders on iOS and macOS again. 0.2.0's six new uniforms

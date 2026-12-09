@@ -190,7 +190,26 @@ void main() {
           ),
         ),
       );
-      expect(outerShadow(tester), LiquidGlassProfile.lens.shadow);
+      // The lens shadow is painted outside the glass only, so the glass
+      // does not frost it: a painter with the shape clipped out, not a
+      // DecoratedBox under the glass.
+      final paint = tester.widget<CustomPaint>(
+        find
+            .descendant(
+              of: find.byType(GlassSurface),
+              matching: find.byWidgetPredicate(
+                (w) =>
+                    w is CustomPaint &&
+                    w.painter.runtimeType.toString() == '_OutsideShadowPainter',
+              ),
+            )
+            .first,
+      );
+      expect(
+        (paint.painter as dynamic).shadows,
+        LiquidGlassProfile.lens.shadow,
+      );
+      expect(LiquidGlassProfile.lens.shadowUnderGlass, isFalse);
     });
 
     testWidgets('a modal casts the panel shadow', (tester) async {

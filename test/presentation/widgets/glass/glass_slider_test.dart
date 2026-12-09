@@ -1,3 +1,4 @@
+import 'dart:ui' as ui;
 import 'dart:ui' show SemanticsAction;
 
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +12,7 @@ import 'package:liquid_glass_lens/src/theme/glass_tokens.dart';
 import 'package:liquid_glass_lens/src/a11y/glass_accessibility.dart';
 import 'package:liquid_glass_lens/src/core/liquid_geometry.dart';
 import 'package:liquid_glass_lens/src/core/liquid_glass_profile.dart';
+import 'package:liquid_glass_lens/src/core/liquid_glass_support.dart';
 import 'package:liquid_glass_lens/src/kit/glass_slider.dart';
 import 'package:liquid_glass_lens/src/render/liquid_glass_filter.dart';
 import 'package:liquid_glass_lens/src/theme/glass_theme.dart';
@@ -178,11 +180,60 @@ void main() {
     await gesture.moveBy(const Offset(40, 0));
     await tester.pumpAndSettle();
     expect(values, isNotEmpty);
-    final scale = tester.widget<AnimatedScale>(find.byType(AnimatedScale));
-    expect(scale.scale, GlassTokens.pressScale);
+    // Held, the knob grows in layout and its lens magnifies the track.
+    const rest = Size(
+      LiquidGeometry.sliderKnobWidth,
+      LiquidGeometry.sliderKnobHeight,
+    );
+    expect(
+      tester.getSize(find.byType(LiquidGlassFilter)),
+      rest * GlassTokens.sliderHeldScale,
+    );
+    expect(
+      tester.widget<LiquidGlassFilter>(find.byType(LiquidGlassFilter)).zoom,
+      GlassTokens.sliderHeldZoom,
+    );
+    // Still centred on the track.
+    expect(
+      tester.getCenter(find.byType(LiquidGlassFilter)).dy,
+      tester.getCenter(find.byType(Slider)).dy,
+    );
     await gesture.up();
     await tester.pumpAndSettle();
-    expect(tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale, 1.0);
+    expect(tester.getSize(find.byType(LiquidGlassFilter)), rest);
+    expect(
+      tester.widget<LiquidGlassFilter>(find.byType(LiquidGlassFilter)).zoom,
+      1,
+    );
+  });
+
+  // The lens paints only with a child. 0.3.0 and earlier handed the dragged
+  // knob none, so on device it drew its shadow and nothing else.
+  testWidgets('the dragged knob keeps a child for the lens to paint', (
+    tester,
+  ) async {
+    final program = await tester.runAsync(
+      () => ui.FragmentProgram.fromAsset('shaders/liquid_glass.frag'),
+    );
+    LiquidGlassSupport.debugProgram = program;
+    addTearDown(() => LiquidGlassSupport.debugProgram = null);
+    await tester.pumpWidget(_host(liquid: true));
+    // flutter test has no Impeller, so painting the lens itself throws.
+    tester.takeException();
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(Slider)),
+    );
+    await gesture.moveBy(const Offset(40, 0));
+    await tester.pump();
+    tester.takeException();
+    expect(find.byKey(const Key('glass-slider-knob-fill')), findsNothing);
+    final filter = tester.widget<LiquidGlassFilter>(
+      find.byType(LiquidGlassFilter),
+    );
+    expect(filter.child, isNotNull);
+    await gesture.up();
+    await tester.pumpAndSettle();
+    tester.takeException();
   });
 
   testWidgets('Reduce Transparency swaps the lens for an opaque knob', (
@@ -394,12 +445,23 @@ void main() {
     });
   }
 
-  testWidgets('a disabled knob is half opaque and does not scale', (
+  testWidgets('a disabled knob is half opaque and does not grow', (
     tester,
   ) async {
     await tester.pumpWidget(_host(liquid: true, enabled: false));
     expect(tester.widget<Opacity>(find.byType(Opacity)).opacity, 0.5);
-    expect(tester.widget<AnimatedScale>(find.byType(AnimatedScale)).scale, 1.0);
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byType(Slider)),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSize(find.byType(LiquidGlassFilter)),
+      const Size(
+        LiquidGeometry.sliderKnobWidth,
+        LiquidGeometry.sliderKnobHeight,
+      ),
+    );
+    await gesture.up();
     await tester.pumpWidget(_host(liquid: true));
     expect(tester.widget<Opacity>(find.byType(Opacity)).opacity, 1.0);
   });

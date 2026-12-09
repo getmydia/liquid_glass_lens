@@ -11,7 +11,7 @@
 //                            plus 600 ms, print the result, then exit.
 //   LAB_GRID=true            start with the grid backdrop.
 //   LAB_SCROLL=<pixels>      initial scroll offset of the backdrop.
-//   LAB_SCENE=<grid|artwork|panel|osd|kit|kit_backdrop|kit_phone|hero>
+//   LAB_SCENE=<grid|artwork|panel|osd|kit|kit_backdrop|kit_phone|backdrops|calibration|lens|blur|slider|hero>
 //                            which scene to draw (default grid); hero is the
 //                            README hero frame, kit_backdrop the kit with no
 //                            controls (what tool/compare_native draws over)
@@ -43,6 +43,11 @@ import 'artwork_scene.dart';
 import 'hero_scene.dart';
 import 'lab_env.dart';
 import 'lab_glass.dart';
+import 'backdrops_scene.dart';
+import 'calibration_scene.dart';
+import 'blur_scene.dart';
+import 'slider_scene.dart';
+import 'lens_scene.dart';
 import 'kit_scene.dart';
 import 'osd_scene.dart';
 
@@ -152,6 +157,11 @@ class _LabState extends State<_Lab> {
             'kit' => const KitScene(),
             'kit_backdrop' => const KitScene(controls: false),
             'kit_phone' => const KitScene(phone: true),
+            'backdrops' => const BackdropsScene(),
+            'calibration' => const CalibrationScene(),
+            'lens' => const LensScene(),
+            'blur' => const BlurScene(),
+            'slider' => const SliderScene(),
             'hero' => const HeroScene(),
             _ => _gridScene(),
           }),

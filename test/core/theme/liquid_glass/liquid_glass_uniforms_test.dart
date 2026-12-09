@@ -65,6 +65,19 @@ void main() {
       p.frostMix,
       p.frostChroma,
       p.innerGlowWidth,
+      p.rimExponent,
+      p.lightDimTop,
+      p.lightDimBottom,
+      p.frostCurve,
+      p.frostChroma, // frostChromaLight unset: the chroma is constant
+      p.dome,
+      p.bottomShade,
+      p.bottomShadeWidth,
+      p.lensExponent,
+      0, // single pass
+      p.sharpWeight,
+      1, // zoom
+      0,
     ]);
   });
 
@@ -79,7 +92,7 @@ void main() {
       glow: 0.3,
     );
     final floats = u.toFloats(const Size(100, 40));
-    expect(floats, hasLength(37));
+    expect(floats, hasLength(50));
     expect(floats.sublist(16, 25), [
       p.innerGlow,
       0.7,
@@ -187,7 +200,7 @@ void main() {
       profile: p,
     );
     final f = u.toFloats(const Size(100, 40));
-    expect(f, hasLength(37));
+    expect(f, hasLength(50));
     expect(p.distortion, greaterThan(0));
     expect(p.interactive, isFalse);
     expect(f[4], greaterThan(0)); // uRefraction
@@ -200,7 +213,7 @@ void main() {
   });
 
   test(
-    'the kit frosts and lights its edges as the iPhone capture measures',
+    'the kit frosts and lights its edges as the native captures measure',
     () {
       for (final p in [LiquidGlassProfile.lens, LiquidGlassProfile.panel]) {
         // Frost, not darkening: the backdrop's luminance is pulled toward a
@@ -213,9 +226,12 @@ void main() {
         expect(p.rimWidth, lessThan(1));
         expect(p.sideLight, 0);
         expect(p.rimHairline, 0);
-        expect(p.sideShade, greaterThan(0));
         expect(p.innerGlow, greaterThan(0));
       }
+      // The panel keeps its dark side hairline; native controls measure a
+      // faint light one instead.
+      expect(LiquidGlassProfile.panel.sideShade, greaterThan(0));
+      expect(LiquidGlassProfile.lens.sideShade, lessThan(0));
       // Controls keep the backdrop almost sharp; panels blur it a little.
       expect(LiquidGlassProfile.lens.blurSigma, lessThan(1));
       expect(LiquidGlassProfile.panel.blurSigma, lessThan(3));
@@ -232,7 +248,75 @@ void main() {
       expect(p.sideShade, 0);
       expect(p.frostMix, 0);
       expect(p.innerGlowWidth, 0);
+      expect(p.frostCurve, 0);
+      expect(p.rimExponent, 2);
+      expect(p.lightDimTop, 0);
+      expect(p.lightDimBottom, 0);
+      expect(p.dome, 0);
+      expect(p.bottomShade, 0);
     }
+  });
+
+  test('the lens writes its measured frost and edge terms', () {
+    const p = LiquidGlassProfile.lens;
+    const u = LiquidGlassUniforms(
+      devicePixelRatio: 2,
+      radius: 24,
+      tint: Color(0x00000000),
+      profile: p,
+    );
+    final f = u.toFloats(const Size(48, 48));
+    expect(f.sublist(36), [
+      p.innerGlowWidth * 2,
+      p.rimExponent,
+      p.lightDimTop,
+      p.lightDimBottom,
+      p.frostCurve,
+      p.frostChromaLight,
+      p.dome,
+      p.bottomShade,
+      p.bottomShadeWidth * 2,
+      p.lensExponent,
+      0,
+      p.sharpWeight,
+      1, // zoom
+      0,
+    ]);
+    // Native iPhone glass bends the backdrop 0.68 of the corner radius
+    // inward at the rim, (1 - t)^2.55 across 0.543 of it.
+    expect(p.depth, 0.543);
+    expect(p.distortion * p.depth, closeTo(0.68, 0.005));
+    expect(p.lensExponent, 2.55);
+    // and keeps 0.305 of the bent backdrop's detail: two passes.
+    expect(p.twoPass, isTrue);
+    expect(u.toFloats(const Size(48, 48), pass: 1).sublist(46, 48), [
+      1,
+      p.sharpWeight,
+    ]);
+    expect(u.toFloats(const Size(48, 48), pass: 2).sublist(46, 48), [2, 0]);
+    // Native glass maps black to 32 and white to 183 (8-bit sRGB).
+    double grey(double v) =>
+        v + p.frostMix * (p.frostTarget - v) + p.frostCurve * v * (1 - v);
+    expect(grey(0) * 255, closeTo(31.6, 0.5));
+    expect(grey(1) * 255, closeTo(182.7, 0.5));
+    // Its shadow is cast outside the glass only.
+    expect(p.shadowUnderGlass, isFalse);
+  });
+
+  test('zoom is written and compared', () {
+    const a = LiquidGlassUniforms(
+      devicePixelRatio: 2,
+      radius: 12,
+      tint: Color(0x00000000),
+    );
+    const b = LiquidGlassUniforms(
+      devicePixelRatio: 2,
+      radius: 12,
+      tint: Color(0x00000000),
+      zoom: 1.4,
+    );
+    expect(b.toFloats(const Size(37, 24))[48], 1.4);
+    expect(a == b, isFalse);
   });
 
   test('the OSD profiles keep 0.1.0 and its two-way panel wash', () {

@@ -36,6 +36,7 @@ class LiquidGlassFilter extends SingleChildRenderObjectWidget {
     this.adaptiveLumaLow = GlassTokens.adaptiveLumaLow,
     this.adaptiveLumaHigh = GlassTokens.adaptiveLumaHigh,
     this.adaptiveRadius = GlassTokens.adaptiveRadius,
+    this.zoom = 1,
     super.child,
   });
 
@@ -62,6 +63,9 @@ class LiquidGlassFilter extends SingleChildRenderObjectWidget {
   /// pixels. Defaults to [GlassTokens.adaptiveRadius].
   final double adaptiveRadius;
 
+  /// Magnification of the backdrop through the glass, about its centre.
+  final double zoom;
+
   /// Share one backdrop pass with the enclosing `BackdropGroup`. Honoured
   /// only on the frosted path, without the lens.
   final bool grouped;
@@ -86,6 +90,7 @@ class LiquidGlassFilter extends SingleChildRenderObjectWidget {
       adaptiveLumaLow: adaptiveLumaLow,
       adaptiveLumaHigh: adaptiveLumaHigh,
       adaptiveRadius: adaptiveRadius,
+      zoom: zoom,
     );
   }
 
@@ -145,6 +150,9 @@ class RenderLiquidGlass extends RenderProxyBox {
     if (child == null) {
       layer = null;
       _lens.layer = null;
+      _wide.layer = null;
+      _wideBlur.layer = null;
+      _wideOpacity.layer = null;
       return;
     }
     final backdrop = layer ??= BackdropFilterLayer();
@@ -173,21 +181,58 @@ class RenderLiquidGlass extends RenderProxyBox {
     final program = LiquidGlassSupport.program;
     if (program == null) {
       _lens.layer = null;
+      _wide.layer = null;
+      _wideBlur.layer = null;
+      _wideOpacity.layer = null;
       super.paint(context, offset);
       return;
     }
     final shader = _shader ??= program.fragmentShader();
-    _uniforms.applyTo(shader, size);
+    final p = _uniforms.profile;
+    _uniforms.applyTo(shader, size, pass: p.twoPass ? 1 : 0);
     final lens = _lens.layer ??= BackdropFilterLayer();
     lens.filter = ui.ImageFilter.shader(shader);
-    context.pushLayer(lens, super.paint, offset);
+    if (!p.twoPass) {
+      _wide.layer = null;
+      _wideBlur.layer = null;
+      _wideOpacity.layer = null;
+      context.pushLayer(lens, super.paint, offset);
+      return;
+    }
+    final wideShader = _wideShader ??= program.fragmentShader();
+    _uniforms.applyTo(wideShader, size, pass: 2);
+    final blur = _wideBlur.layer ??= BackdropFilterLayer();
+    blur.filter = ui.ImageFilter.blur(sigmaX: p.wideSigma, sigmaY: p.wideSigma);
+    final lights = _wide.layer ??= BackdropFilterLayer();
+    lights.filter = ui.ImageFilter.shader(wideShader);
+    context.pushLayer(lens, (context, offset) {
+      // The wide average: the blurred backdrop over the sharp pass at
+      // 1 - sharpWeight, so the sharp pass keeps sharpWeight of its detail.
+      _wideOpacity.layer = context.pushOpacity(
+        offset,
+        ((1 - p.sharpWeight) * 255).round(),
+        (context, offset) => context.pushLayer(blur, (_, _) {}, offset),
+        oldLayer: _wideOpacity.layer,
+      );
+      context.pushLayer(lights, super.paint, offset);
+    }, offset);
   }
+
+  final LayerHandle<BackdropFilterLayer> _wide = LayerHandle();
+  final LayerHandle<BackdropFilterLayer> _wideBlur = LayerHandle();
+  final LayerHandle<OpacityLayer> _wideOpacity = LayerHandle();
+  ui.FragmentShader? _wideShader;
 
   @override
   void dispose() {
     _lens.layer = null;
+    _wide.layer = null;
+    _wideBlur.layer = null;
+    _wideOpacity.layer = null;
     _shader?.dispose();
     _shader = null;
+    _wideShader?.dispose();
+    _wideShader = null;
     super.dispose();
   }
 }

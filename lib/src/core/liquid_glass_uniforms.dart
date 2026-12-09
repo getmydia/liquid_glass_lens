@@ -23,6 +23,7 @@ class LiquidGlassUniforms {
     this.adaptiveLumaLow = GlassTokens.adaptiveLumaLow,
     this.adaptiveLumaHigh = GlassTokens.adaptiveLumaHigh,
     this.adaptiveRadius = GlassTokens.adaptiveRadius,
+    this.zoom = 1,
   });
 
   /// `uSize` (floats 0 and 1) is set by the engine for `ImageFilter.shader`.
@@ -59,13 +60,17 @@ class LiquidGlassUniforms {
   /// logical pixels.
   final double adaptiveRadius;
 
+  /// Magnification of the backdrop seen through the surface, about its
+  /// centre: 1 shows it at its own size.
+  final double zoom;
+
   /// The edge band for [p] on a surface of [size] with corner [radius],
   /// logical pixels: the kit's depth scaled by the corner radius, capped at
   /// half the short side so a capsule's band never crosses its centre.
   static double edgeBandFor(LiquidGlassProfile p, double radius, Size size) =>
       math.min(p.depth * radius, math.min(size.width, size.height) / 2);
 
-  List<double> toFloats(Size size) {
+  List<double> toFloats(Size size, {int pass = 0}) {
     final dpr = devicePixelRatio;
     final p = profile;
     final band = edgeBandFor(p, radius, size);
@@ -107,11 +112,28 @@ class LiquidGlassUniforms {
       p.frostMix,
       p.frostChroma,
       p.innerGlowWidth * dpr,
+      p.rimExponent,
+      p.lightDimTop,
+      p.lightDimBottom,
+      p.frostCurve,
+      p.frostChromaLight ?? p.frostChroma,
+      p.dome,
+      p.bottomShade,
+      p.bottomShadeWidth * dpr,
+      p.lensExponent,
+      pass.toDouble(),
+      // The lights pass reads the already-mixed body: it keeps none of it
+      // through the blend.
+      pass == 2 ? 0 : p.sharpWeight,
+      zoom,
+      0,
     ];
   }
 
-  void applyTo(ui.FragmentShader shader, Size size) {
-    final floats = toFloats(size);
+  /// [pass]: 0 for a single-pass surface, 1 and 2 for the sharp and wide
+  /// passes of a [LiquidGlassProfile.twoPass] one.
+  void applyTo(ui.FragmentShader shader, Size size, {int pass = 0}) {
+    final floats = toFloats(size, pass: pass);
     for (var i = 0; i < floats.length; i++) {
       shader.setFloat(firstIndex + i, floats[i]);
     }
@@ -130,7 +152,8 @@ class LiquidGlassUniforms {
       other.profile == profile &&
       other.adaptiveLumaLow == adaptiveLumaLow &&
       other.adaptiveLumaHigh == adaptiveLumaHigh &&
-      other.adaptiveRadius == adaptiveRadius;
+      other.adaptiveRadius == adaptiveRadius &&
+      other.zoom == zoom;
 
   @override
   int get hashCode => Object.hash(
@@ -145,5 +168,6 @@ class LiquidGlassUniforms {
     adaptiveLumaLow,
     adaptiveLumaHigh,
     adaptiveRadius,
+    zoom,
   );
 }
