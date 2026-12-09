@@ -55,5 +55,13 @@ for scene in kit backdrops calibration; do
   sips --matchTo "/System/Library/ColorSync/Profiles/sRGB Profile.icc" "$out" >/dev/null
   pkill -x CompareNativeMac 2>/dev/null || true
   rm -f "$idfile"
-  echo "capture: wrote $out ($(sips -g pixelWidth "$out" | awk '/pixelWidth/ { print $2 }') px wide)"
+  width=$(sips -g pixelWidth "$out" | awk '/pixelWidth/ { print $2 }')
+  # screencapture records at the scale of the display the window opened on;
+  # the fits in fit/ read 2x pixels.
+  if [ "$width" -lt 860 ]; then
+    echo "capture: $out is $width px wide, not 860: the window opened on a 1x display." >&2
+    echo "capture: make a Retina display the main display and run again." >&2
+    exit 1
+  fi
+  echo "capture: wrote $out ($width px wide)"
 done
